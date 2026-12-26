@@ -95,4 +95,5 @@ jobs:
       - name: Also builds for real iPhones (unsigned)
         run: |
           python3 www.py && npx cap sync ios
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/Slopeday.xcarchive -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          ls build/Slopeday.xcarchive/Products/Applications/App.app | head -40

@@ -1,0 +1,44 @@
+# Builds the iPhone app, signs it with Tim's Apple developer account and sends it to TestFlight. Only by hand:
+# Actions > TestFlight > Run workflow. Needs four repository secrets (Settings > Secrets and variables > Actions):
+#   APPLE_TEAM_ID   ten characters, developer.apple.com > Membership details
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY   App Store Connect API key with the role Admin; ASC_KEY is the text of the .p8 file
+# and an app with the bundle ID de.nickeltim.slopeday in App Store Connect.
+name: TestFlight
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults: { run: { working-directory: app } }
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - name: Are all secrets there?
+        working-directory: .
+        env: { ASC_KEY: '${{ secrets.ASC_KEY }}' }
+        run: for n in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY; do [ -n "${!n}" ] || { echo "::error::The secret $n is missing"; exit 1; }; done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && python3 www.py && npx cap sync ios
+      - name: Build
+        run: xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/Slopeday.xcarchive -derivedDataPath build CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Sign and upload
+        env: { ASC_KEY: '${{ secrets.ASC_KEY }}' }
+        run: |
+          K="$RUNNER_TEMP/key.p8"; (umask 077; printf '%s\n' "$ASC_KEY" > "$K")
+          cat > build/export.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string><key>teamID</key><string>$APPLE_TEAM_ID</string>
+          <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath build/Slopeday.xcarchive -exportOptionsPlist build/export.plist -exportPath build/out -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"
