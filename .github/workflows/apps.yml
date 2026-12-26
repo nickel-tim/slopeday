@@ -94,5 +94,5 @@ jobs:
           git add -A && git commit -qm "Ergebnis" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/checks/iphone
       - name: Also builds for real iPhones (unsigned)
         run: |
-          python3 www.py && npx cap copy ios
+          python3 www.py && npx cap sync ios
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
