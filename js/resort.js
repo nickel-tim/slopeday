@@ -76,15 +76,16 @@ var Resorts = (function () {
         R.base = d.base.map(function (b) { return { k: b[0], pts: line(b[1], false) }; });
         R.cont = d.cont.map(function (c) { return { h: c[0], pts: line(c[1], false) }; });
         var b = d.relief[1]; R.relief = { src: d.relief[0], a: xy({ lat: b[0], lon: b[1] }), b: xy({ lat: b[2], lon: b[3] }) };
-        var g = d.grid, bytes = atob(g[3]);
-        /* Height of any place, from the coarse grid */
-        R.height = function (lat, lon) {
-            var fx = (lon - g[2][1]) / (g[2][3] - g[2][1]) * (g[0] - 1), fy = (lat - g[2][0]) / (g[2][2] - g[2][0]) * (g[1] - 1);
-            if (fx < 0 || fy < 0 || fx >= g[0] - 1 || fy >= g[1] - 1) return null;
-            var x = Math.floor(fx), y = Math.floor(fy), u = fx - x, w = fy - y, i = y * g[0] + x;
-            function c(k) { return bytes.charCodeAt(k) * 10 + 400; }
-            return (c(i) * (1 - u) + c(i + 1) * u) * (1 - w) + (c(i + g[0]) * (1 - u) + c(i + g[0] + 1) * u) * w;
+        /* Terrain: heights on a grid of about 80 m. Between the points as the 3D view draws it: two triangles per cell */
+        var g = d.grid, gw = g[0], gh = g[1], bytes = atob(g[3]), Z = new Float32Array(gw * gh);
+        for (var y = 0, i = 0; y < gh; y++) for (var x = 0, h = g[4][y]; x < gw; x++, i++) { if (x) h += (bytes.charCodeAt(i) << 24) >> 24; Z[i] = h; }
+        var A = xy({ lat: g[2][0], lon: g[2][1] }), B = xy({ lat: g[2][2], lon: g[2][3] });
+        R.grid = { w: gw, h: gh, z: Z, x0: A.x, y0: A.y, dx: (B.x - A.x) / (gw - 1), dy: (B.y - A.y) / (gh - 1) };       // dy is negative: rows run south
+        R.ground = function (x, y) {
+            var fx = Math.max(0, Math.min(gw - 1.001, (x - A.x) / R.grid.dx)), fy = Math.max(0, Math.min(gh - 1.001, (y - A.y) / R.grid.dy)), ix = fx | 0, iy = fy | 0, u = fx - ix, w = fy - iy, k = iy * gw + ix;
+            return u + w <= 1 ? Z[k] + u * (Z[k + 1] - Z[k]) + w * (Z[k + gw] - Z[k]) : Z[k + gw + 1] + (1 - u) * (Z[k + gw] - Z[k + gw + 1]) + (1 - w) * (Z[k + 1] - Z[k + gw + 1]);
         };
+        R.height = function (lat, lon) { var q = fr.toXY(lat, lon); return q.x < A.x || q.x > B.x || q.y > A.y || q.y < B.y ? null : R.ground(q.x, q.y); };
         /* extent of slopes and lifts, metres; without area: the whole resort */
         R.box = function (area) {
             var o = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };

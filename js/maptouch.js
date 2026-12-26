@@ -17,6 +17,8 @@
  *   api.pan(dx, dy)            shift of the map in pixels
  *   api.zoomAbout(x, y, f)     zoom factor f around the picture point (x, y)
  *   api.redraw()               redraw (may be throttled)
+ *   api.tilt(dy), api.turn(a)  optional: two fingers up or down together tilt the map, turning them
+ *                              around each other turns it (radians). turn may return false: not now
  * ============================================================ */
 
 var MapTouch = (function () {
@@ -30,6 +32,7 @@ var MapTouch = (function () {
         var tapT = 0, tapX = 0, tapY = 0;
         var vx = 0, vy = 0, lastT = 0;   // swipe speed in px/ms
         var fling = null;
+        var two = null;                  // two fingers: { a, b: where they started, mode, turn: collected angle, on }
 
         function pos(e) {
             var r = el.getBoundingClientRect();
@@ -47,6 +50,7 @@ var MapTouch = (function () {
                 downT = Date.now(); downX = p.x; downY = p.y; moved = false; vx = vy = 0; lastT = 0;
             } else {
                 moved = true;            // second finger: no longer a tap
+                var l2 = ids(); two = { a: Object.assign({ id: l2[0] }, ptrs[l2[0]]), b: Object.assign({ id: l2[1] }, ptrs[l2[1]]), mode: api.tilt ? '' : 'zoom', turn: 0, on: false };
             }
         });
 
@@ -65,15 +69,30 @@ var MapTouch = (function () {
                     vx = 0.6 * vx + 0.4 * (dx / dt); vy = 0.6 * vy + 0.4 * (dy / dt);
                 }
                 lastT = now;
-                api.pan(dx, dy);
+                api.pan(dx, dy, cur.x, cur.y);
             } else if (list.length === 2) {
                 var other = ptrs[list[0] === String(e.pointerId) ? list[1] : list[0]];
                 var d0 = Math.hypot(prev.x - other.x, prev.y - other.y);
                 var d1 = Math.hypot(cur.x - other.x, cur.y - other.y);
                 var m0 = { x: (prev.x + other.x) / 2, y: (prev.y + other.y) / 2 };
                 var m1 = { x: (cur.x + other.x) / 2, y: (cur.y + other.y) / 2 };
-                api.pan(m1.x - m0.x, m1.y - m0.y);
+                ptrs[e.pointerId] = cur;
+                if (two && !two.mode) {  // what do these two want? Both up or down side by side: tilt. Anything else: zoom
+                    var pa = ptrs[two.a.id], pb = ptrs[two.b.id]; if (!pa || !pb) return;
+                    var ay = pa.y - two.a.y, by = pb.y - two.b.y, ax = pa.x - two.a.x, bx = pb.x - two.b.x, far = Math.max(Math.hypot(ax, ay), Math.hypot(bx, by));
+                    if (far < 9) return;
+                    if (ay * by > 0 && Math.min(Math.abs(ay), Math.abs(by)) > 4 && Math.abs(ax) + Math.abs(bx) < Math.abs(ay) + Math.abs(by)) two.mode = 'tilt';
+                    else if (Math.min(Math.abs(ay), Math.abs(by)) <= 4 && Math.abs(ax) + Math.abs(bx) < 8 && far < 22 && ay * by >= 0) return;      // one finger is only a little earlier
+                    else two.mode = 'zoom';
+                    return;
+                }
+                if (two && two.mode === 'tilt') { api.tilt(m1.y - m0.y); api.redraw(); return; }
+                api.pan(m1.x - m0.x, m1.y - m0.y, m1.x, m1.y);
                 if (d0 > 10 && d1 > 10) api.zoomAbout(m1.x, m1.y, d1 / d0);
+                if (api.turn && d1 > 40 && two) {
+                    var t = Math.atan2(cur.y - other.y, cur.x - other.x) - Math.atan2(prev.y - other.y, prev.x - other.x); t = Math.atan2(Math.sin(t), Math.cos(t));
+                    two.turn += t; if (!two.on && Math.abs(two.turn) > .14) two.on = true; else if (two.on) api.turn(t, m1.x, m1.y);      // a slight twist while zooming does not count
+                }
             }
             ptrs[e.pointerId] = cur;
             api.redraw();

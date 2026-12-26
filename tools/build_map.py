@@ -181,10 +181,13 @@ def build(key):
             g = [unpx(q[0] + X0 + dem.x0 + .5, q[1] + Y0 + dem.y0 + .5) for q in ln]
             if length(g) < 900: continue
             cont.append([lev, enc(simplify(g, 13 if lev % 500 else 9))])
-    # coarse heights for places off the slopes: 8 m steps
-    st = 4; G = np.clip(np.round((H[::st, ::st] - 400) / 10), 0, 255).astype(np.uint8); nw, se = unpx(X0 + dem.x0 + .5, Y0 + dem.y0 + .5), unpx(X0 + dem.x0 + .5 + (G.shape[1] - 1) * st, Y0 + dem.y0 + .5 + (G.shape[0] - 1) * st)
-    gi = io.BytesIO(); Image.fromarray(np.diff(G.astype(int), axis=1, prepend=0).astype(np.uint8)).save(gi, 'PNG', optimize=True)
-    import zlib
+    # heights for the 3D view and for places off the slopes: every 3rd pixel (about 80 m), one byte per
+    # point: difference to the left neighbour in metres, what does not fit is carried on to the next
+    st = 3; G = np.round(gaussian_filter(H, .9)[::st, ::st]).astype(int); B = np.zeros(G.shape, np.uint8); first = []
+    for y in range(G.shape[0]):
+        cur = int(G[y, 0]); first.append(cur)
+        for x in range(1, G.shape[1]): q = max(-128, min(127, int(G[y, x]) - cur)); B[y, x] = q & 255; cur += q
+    nw, se = unpx(X0 + dem.x0 + .5, Y0 + dem.y0 + .5), unpx(X0 + dem.x0 + .5 + (G.shape[1] - 1) * st, Y0 + dem.y0 + .5 + (G.shape[0] - 1) * st)
     runs.sort(key=lambda r: -r['h'][0]); lifts.sort(key=lambda l: (c['areas'].index(next(a for a in c['areas'] if l['a'] in a[1])), l['r'] or 'zz', l['n']))
     for r in runs:                                        # which mountain: the one of the nearest lift
         m = r['g'][len(r['g']) // 2]; r['a'] = min(lifts, key=lambda l: min(dist(m, l['g'][0]), dist(m, l['g'][-1]), dist(m, ((l['g'][0][0] + l['g'][-1][0]) / 2, (l['g'][0][1] + l['g'][-1][1]) / 2))))['a']
@@ -194,7 +197,7 @@ def build(key):
            'huts': [[h['n'], h['b'], enc([h['p']], [h['h']])] for h in sorted(huts, key=lambda h: h['n'])],
            'peaks': [[p['n'], enc([p['p']], [p['h']])] for p in sorted(peaks, key=lambda p: -p['h'])], 'places': [[p['n'], p['b'], enc([p['p']])] for p in places],
            'base': [[kd, enc(g)] for kd, g in base], 'cont': cont, 'relief': [relief, [*unpx(x0, y0), *unpx(x1, y1)]],
-           'grid': [G.shape[1], G.shape[0], [round(q, 6) for q in (*nw, *se)], base64.b64encode(G.tobytes()).decode()]}
+           'grid': [G.shape[1], G.shape[0], [round(q, 6) for q in (*nw, *se)], base64.b64encode(B.tobytes()).decode(), first]}
     s = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
     OUT.mkdir(exist_ok=True); (OUT / (key + '.js')).write_text('/* %s: map data (c) OpenStreetMap contributors, ODbL. Heights: Mapzen/Tilezen terrain tiles (data.gv.at, SRTM and others). Made by tools/build_map.py. */\nResorts.add(%s,%s);\n' % (c['name'], json.dumps(key), s))
     km = {d: sum(r['L'] for r in runs if r['d'] == d) / 1000 for d in 'brsfc'}

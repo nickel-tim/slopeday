@@ -20,7 +20,7 @@ OVER = """() => { const a = document.querySelector('#big').getBoundingClientRect
 ROWS = """() => { const r = [...document.querySelectorAll('.hrow')].map(e => e.getBoundingClientRect()).sort((a, b) => a.top - b.top); for (let i = 1; i < r.length; i++) if (r[i].top < r[i-1].bottom - 6) return false; return true; }"""
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox']); errs = []
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); errs = []
     def phone(w=390, h=844, dark=False, geo=None, lang='de'):
         kw = dict(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, locale='de-DE', color_scheme='dark' if dark else 'light')
         if geo: kw.update(geolocation={'latitude': geo[0], 'longitude': geo[1], 'accuracy': 5}, permissions=['geolocation'])
@@ -93,6 +93,28 @@ with sync_playwright() as p:
     A.go_back(); A.wait_for_timeout(200); check('the back button asks first', A.locator('#endOverlay').is_visible()); A.click('#endNo'); A.click('#btnStop'); A.click('#endYes'); A.wait_for_timeout(500); check('after the day: home', A.locator('#v-home.active').count() == 1 or A.locator('#sum').is_visible()); ca.close()
     c, pg = phone(); pg.evaluate("(() => { const R = Resorts.get('schladming'), s = Sim.create({ resort: R, meId: 'x', meName: 'x', lead: 0, end: 6000 }), pts = []; while (!s.done) { const m = s.step()[0]; if (s.t % 4 === 0) pts.push(m); } const d = Days.make({ resort: R.key, pts, c: Days.analyse(R, pts), others: [{ name: 'Anna', drop: 900, km: 7 }] }); window.saved = Days.save(d); })()"); pg.reload(); pg.wait_for_timeout(700)
     check('a stored day: home, list, page, delete', 'Letzter Skitag' in txt(pg, '#homeDay')); pg.click('[data-go="days"]'); check('list of days', pg.locator('.dayrow').count() == 1 and 'Höhenmeter bergab' in txt(pg, '#daysSub')); shot(pg, 'days'); pg.click('.dayrow'); pg.wait_for_timeout(500); check('page of the day from storage', 'Schladming' in txt(pg, '.sumwhen') and 'Anna' in txt(pg, '#sumBody')); pg.click('[data-act="del"]'); check('deleted', pg.evaluate("Days.list().length") == 0); c.close()
+
+    print('--- 3D view')
+    GRAB = "Object.defineProperty(window,'SkiMap',{configurable:true,set(v){let m=v.mount;v.mount=(e,o)=>{let r=m(e,o);(window.maps=window.maps||{})[e.id]=r;return r};this._s=v},get(){return this._s}})"
+    def view(pg, i='resortMap'): return pg.evaluate("i => maps[i].view()", i)
+    def two(pg, cd, a0, b0, a1, b1, n=14):
+        T = lambda t, q: cd.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(q)]}); T('touchStart', [a0, b0])
+        for i in range(1, n + 1): T('touchMove', [tuple(u + (v - u) * i / n for u, v in zip(p, q)) for p, q in ((a0, a1), (b0, b1))]); pg.wait_for_timeout(16)
+        T('touchEnd', []); pg.wait_for_timeout(500)
+    c, pg = phone(); pg.add_init_script(GRAB); pg.reload(); pg.wait_for_timeout(700); cd = c.new_cdp_session(pg)
+    pg.click('[data-res="kitzbuehel"]'); pg.wait_for_timeout(700); v0 = view(pg); check('starts flat, 3D not even loaded', v0['pitch'] == 0 and not v0['gl'])
+    q = pg.evaluate("() => { const R = Resorts.get('kitzbuehel'), v = maps.resortMap.view(), m = Terrain.camera(R, { ...v, pitch: 0, bearing: 0, h0: 0 }); return Math.max(...R.lifts.map(l => { const p = l.pts[0], a = m.to(p.x, p.y, p.h); return Math.hypot(a.x - (v.W / 2 + (p.x - v.cx) * v.k), a.y - (v.H / 2 - (p.y - v.cy) * v.k)); })); }"); check('flat and 3D agree at no tilt (px)', q < .5, q)
+    two(pg, cd, (130, 450), (260, 450), (130, 330), (260, 330)); v = view(pg); check('two fingers up tilt, without zooming', .5 < v['pitch'] < 1 and abs(v['k'] / v0['k'] - 1) < .01 and v['bearing'] == 0, v)
+    two(pg, cd, (130, 330), (260, 330), (130, 520), (260, 520)); check('two fingers down: flat again', view(pg)['pitch'] == 0 and pg.locator('#resortMap .map3d').inner_text() == '3D')
+    two(pg, cd, (150, 400), (240, 400), (100, 400), (290, 400)); v = view(pg); check('spreading still only zooms', v['pitch'] == 0 and v['k'] > v0['k'] * 1.4, v); pg.click('[data-ar=""]'); pg.wait_for_timeout(300)
+    for r in ('kitzbuehel', 'schladming'):
+        if r == 'schladming': pg.click('#resortMap .map3d'); pg.wait_for_timeout(2500); check('button back to flat, north up', view(pg)['pitch'] == 0 and view(pg)['bearing'] == 0); pg.click('#v-resort .x.round'); pg.click('[data-res="schladming"]'); pg.wait_for_timeout(700)
+        pg.click('#resortMap .map3d'); pg.wait_for_timeout(3500); q = pg.evaluate("r => { const R = Resorts.get(r), m = maps.resortMap, foot = document.querySelector('.resfoot').getBoundingClientRect().top; return R.lifts.filter(l => { const p = m.at(l.pts[0], l.pts[0].h); return p.x < 0 || p.x > innerWidth || p.y < 90 || p.y > foot; }).length; }", r)
+        check(r + ': 3D shows the whole resort', view(pg)['pitch'] > .9 and q == 0, q); shot(pg, '3d-' + r)
+    q = pg.evaluate("() => { const R = Resorts.get('schladming'), l = R.lifts.filter(l => l.kind !== 'carpet').sort((a, b) => b.len - a.len)[0]; maps.resortMap.show(l.pts, [160, 60, 330]); return l.name; }"); pg.wait_for_timeout(600)
+    n = pg.evaluate("q => { const R = Resorts.get('schladming'), l = R.lifts.find(l => l.name === q), p = l.pts[0], a = maps.resortMap.at(p), w = maps.resortMap.what(a.x, a.y); return w && w.lift ? w.lift.name : JSON.stringify(Object.keys(w || {})); }", q); check('a tap in 3D finds the lift', n == q, [n, q])
+    b0 = view(pg)['bearing']; two(pg, cd, (130, 350), (260, 350), (195, 285), (195, 415)); check('twisting turns the map', abs(view(pg)['bearing'] - b0) > .9); c.close()
+    c, pg = phone(); pg.add_init_script("HTMLCanvasElement.prototype.getContext = (f => function (t, o) { return t === 'webgl2' ? null : f.call(this, t, o); })(HTMLCanvasElement.prototype.getContext)"); pg.reload(); pg.wait_for_timeout(600); pg.click('[data-res="kitzbuehel"]'); pg.wait_for_timeout(500); pg.click('#resortMap .map3d'); pg.wait_for_timeout(500); check('phone without WebGL: button goes, flat map stays', not pg.locator('#resortMap .map3d').is_visible()); shot(pg, 'no-webgl'); c.close()
 
     print('--- Small phone (360 x 640), dark'); c, pg = phone(360, 640, True); shot(pg, 'small-home'); check('home fits', pg.evaluate(INSIDE, '#v-home [data-go="days"]')); pg.click('[data-res="kitzbuehel"]'); pg.wait_for_timeout(400); check('resort fits', pg.evaluate(INSIDE, '#btnDay')); shot(pg, 'small-resort'); pg.click('#btnDemo'); pg.wait_for_timeout(1300); until(pg, "!document.querySelector('#meetBar').hidden", 30, 5)
     check('live: buttons inside, nothing sideways', all(pg.evaluate(INSIDE, s) for s in ('#btnMeet', '#btnMsg', '#btnStop')) and pg.evaluate("document.documentElement.scrollWidth <= innerWidth") and not pg.evaluate(OVER)); shot(pg, 'small-live'); pg.click('[data-lv="map"]'); pg.wait_for_timeout(600); shot(pg, 'small-map'); c.close()

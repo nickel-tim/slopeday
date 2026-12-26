@@ -256,6 +256,13 @@ input[type=range]::-webkit-slider-thumb { border: 3px solid var(--ink); } input[
 
 /* Slope map */
 .skimap { position: relative; overflow: hidden; background: var(--land); } .skimap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.skimap .gl { visibility: hidden; background: linear-gradient(to bottom, #cfdde4, var(--land) 46%); } :root[data-theme="dark"] .skimap .gl { background: linear-gradient(to bottom, #050708, var(--land) 46%); }
+:root[data-theme="dark"] .live .mapfull .gl { background: linear-gradient(to bottom, #050708, var(--land) 46%); }
+.map3d { position: absolute; z-index: 3; right: 16px; bottom: 94px; width: 48px; height: 48px; border-radius: 24px; background: var(--card); color: var(--ink); font-size: 17px; font-weight: 650; }
+#resortMap .map3d { right: 24px; bottom: auto; top: calc(var(--top) + 98px); }
+#v-resort .mapfull { z-index: 1; }
+.maptip { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); top: calc(var(--top) + 160px); white-space: nowrap; padding: 11px 20px; border-radius: 22px; background: var(--ink); color: var(--bg); font-size: 16px; font-weight: 550; pointer-events: none; animation: tip 4.5s both; }
+@keyframes tip { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
 .mapfull { position: absolute !important; inset: 0; }
 #v-resort { padding: 0; }
 .maphead { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; padding: calc(var(--top) + 40px) 24px 0; pointer-events: none; }

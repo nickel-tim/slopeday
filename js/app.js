@@ -177,7 +177,7 @@
         Object.keys(rows).forEach(function (id) { if (!seen[id]) { rows[id].remove(); delete rows[id]; } });
     }
 
-    function dots() { var t = now(); return Object.keys(people).map(function (id) { var p = people[id]; return { lat: p.lat, lon: p.lon, name: id === me.id ? T('Du') : p.name, me: id === me.id, stale: t - p.seen > LOST_MS }; }); }
+    function dots() { var t = now(); return Object.keys(people).map(function (id) { var p = people[id]; return { lat: p.lat, lon: p.lon, name: id === me.id ? T('Du') : p.name, me: id === me.id, stale: t - p.seen > LOST_MS, h: p.st && p.st.mode === 'lift' ? p.st.h + 6 : null }; }); }
     function drawLive() {
         if (!liveMap) return; var on = meet && !meet.off, ds = dots();
         liveMap.set({ resort: R, people: ds, meet: on ? meet : null, way: on && way ? way.nodes : null });
@@ -257,7 +257,7 @@
     /* ---------------- Resort ---------------- */
     function setResort(k) { if (R && R.key === k) return; R = Resorts.get(k); store('ski:resort', k); area = null; }
     function resort() {
-        if (!resortMap) resortMap = SkiMap.mount($('resortMap'), { reserve: [[0, 0, 250, 122], [-90, 0, 90, 96]], onPick: function (q) { card($('resPick'), q, resortMap); syncRes(); } });
+        if (!resortMap) resortMap = SkiMap.mount($('resortMap'), { tilt: true, reserve: [[0, 0, 250, 122], [-90, 0, 90, 96]], onPick: function (q) { card($('resPick'), q, resortMap); syncRes(); } });
         $('resName').textContent = R.name; $('resSub').textContent = R.sub; $('resPick').hidden = true;
         $('resCount').textContent = T('{a} Lifte, {b} km', { a: R.lifts.filter(function (l) { return l.kind !== 'carpet'; }).length, b: Math.round(R.km) });
         $('areaChips').innerHTML = '<button data-ar="">' + T('Alles') + '</button>' + R.areas.map(function (a) { return '<button data-ar="' + a[1] + '">' + esc(a[0]) + '</button>'; }).join('');
@@ -306,7 +306,7 @@
         else if (isView('live')) { if (sim) stop(); else $('endOverlay').hidden = false; } else if (isView('list') || isView('lobby')) go('resort', true); else { go('home', true); stay = false; }
         if (stay) hist('page');
     });
-    function pane(n) { ['hill', 'map'].forEach(function (x) { $('lv-' + x).classList.toggle('active', x === n); }); document.querySelectorAll('[data-lv]').forEach(function (b) { var on = b.dataset.lv === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); if (n === 'map' && !liveMap) liveMap = SkiMap.mount($('liveMap'), { reserve: [[0, 0, 0, 132]], onPick: function (q) { card($('livePick'), q, liveMap, true); if (picking) { picking = false; } }, onMove: function () { $('btnAll').textContent = T('Zur Gruppe'); } }); render(); }
+    function pane(n) { ['hill', 'map'].forEach(function (x) { $('lv-' + x).classList.toggle('active', x === n); }); document.querySelectorAll('[data-lv]').forEach(function (b) { var on = b.dataset.lv === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); if (n === 'map' && !liveMap) liveMap = SkiMap.mount($('liveMap'), { tilt: true, reserve: [[0, 0, 0, 132]], onPick: function (q) { card($('livePick'), q, liveMap, true); if (picking) { picking = false; } }, onMove: function () { $('btnAll').textContent = T('Zur Gruppe'); } }); render(); }
     function chrome() { Theme.chrome($('sum').hidden && isView('live') && $('v-live').classList.contains('up') && $('lv-hill').classList.contains('active') ? '#c9f21d' : null); }
 
     /* Pocket: black and deaf, but the phone stays awake and keeps its GPS */
@@ -315,7 +315,7 @@
     function pocketLine() { var on = meet && !meet.off; $('pocketTxt').textContent = on ? meet.name + ', ' + eta(me.id) : T('Dein Standort läuft weiter.'); }
     function wake() { clearInterval(pkT); $('pocket').hidden = true; $('pocketOff').classList.remove('held'); chrome(); }
 
-    function redraw() { if (isView('home')) home(); if (isView('list')) lists(); if (isView('days')) days(); tileMaps.forEach(function (t) { t.m.draw(); }); [resortMap, liveMap, lobbyMap].forEach(function (m) { if (m) m.draw(); }); }
+    function redraw() { if (isView('home')) home(); if (isView('list')) lists(); if (isView('days')) days(); tileMaps.forEach(function (t) { t.m.draw(); }); [resortMap, liveMap, lobbyMap].forEach(function (m) { if (m) { m.relabel(); m.draw(); } }); }
     function relang() { syncMe(); redraw(); Msg.render(); if (isView('resort')) resort(); if (cur) drawDay(); render(); }
 
     function wire() {
