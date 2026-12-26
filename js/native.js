@@ -73,7 +73,7 @@ var Native = (function () {
     var FROM = HOME + 'update/', build = window.APP_BUILD || '', checked = 0;
     function mem(k, v) { try { if (v === undefined) return localStorage.getItem('upd:' + k); if (v === null) localStorage.removeItem('upd:' + k); else localStorage.setItem('upd:' + k, v); } catch (e) { return null; } }
     function less(a, b) { a = String(a).split('.'); b = String(b).split('.'); for (var i = 0; i < 2; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d < 0; } return false; }
-    if (on && mem('try')) { if (mem('try') !== build) mem('bad', mem('try')); mem('try', null); }
+    if (on && mem('try') && mem('try') !== build) { mem('bad', mem('try')); mem('try', null); }      // we are the old one again: the new one did not make it to booted()
     /* Start what was fetched last time */
     function apply() {
         var w = null; try { w = JSON.parse(mem('ready')); } catch (e) {} mem('ready', null); if (!w || !w.id || w.version === build || w.version === mem('bad')) return false;
@@ -88,7 +88,7 @@ var Native = (function () {
             var b = await P.CapacitorUpdater.download({ url: FROM + 'app.zip?v=' + n.version, version: n.version, checksum: n.sha256 }); mem('ready', JSON.stringify({ id: b.id, version: n.version }));
         } catch (e) { checked = 0; }                                                                      // no network: next time
     }
-    function booted() { if (!on) return; console.log('Slopeday ' + build); quiet(P.CapacitorUpdater.notifyAppReady()); setTimeout(freshen, 4000); }
+    function booted() { if (!on) return; mem('try', null); console.log('Slopeday ' + build); quiet(P.CapacitorUpdater.notifyAppReady()); setTimeout(freshen, 4000); }
 
     /* The part behind # of an invitation, from a link the app was opened with or that was pasted */
     function invite(u) { var m = String(u || '').match(/#(k=[^\s]{20,})/); return m ? m[1] : null; }
