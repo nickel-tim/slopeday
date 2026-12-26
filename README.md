@@ -53,7 +53,7 @@ Statische Seite, HTTPS nötig (sonst kein GPS). Cloudflare Workers: Repo verbind
 | `js/resort.js` | Karte auspacken, Netz aus Pisten und Liften, Wege und Zeiten |
 | `js/tracker.js` | aus GPS wird „im Lift“ oder „auf Piste 33“ |
 | `js/skimap.js` | Pistenplan zeichnen und bedienen |
-| `js/terrain.js` | the mountain in 3D (WebGL 2): ground, slopes, hanging lifts; same camera for the labels in `skimap.js` |
+| `js/terrain.js` | der Berg in 3D (WebGL 2): Gelände, Pisten, hängende Lifte |
 | `js/meet.js` | Treffpunkt vorschlagen |
 | `js/day.js`, `js/summary.js` | Skitag zählen, speichern, zeigen |
 | `js/sim.js` | Demo |
