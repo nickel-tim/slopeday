@@ -1,0 +1,66 @@
+# Slopeday — zusammen Ski fahren, ohne sich zu suchen
+
+Web-App für Gruppen im Skigebiet. Ein Link, kein Konto, keine Installation. Schwester der
+[Gruppenausfahrt](https://github.com/nickel-tim/groupride) für Rennradgruppen, mit eigenem Kern: Pisten und Lifte.
+
+**Skigebiete:** Kitzbühel (KitzSki) und Schladming (4-Berge-Skischaukel), mit Pisten, Liften, Hütten, Gipfeln und Höhen.
+
+## Was sie zeigt
+
+- **Pistenplan** – selbst gezeichnet, funktioniert ohne Netz. Antippen zeigt Länge, Höhenmeter, Fahrzeit des Lifts.
+- **Berg** – eine Linie ist der Berg, jeder sitzt auf seiner Höhe. Daneben steht der Lift oder die Piste. Neongelb bist du;
+  Blau, Rot und Schwarz gehören den Pisten.
+- **Im Lift** leuchtet der Bildschirm und zählt die Minuten bis oben. Bergab steht dort das Tempo.
+- **Treffpunkt** – schlägt vor, wo alle am schnellsten sind, und zeigt jedem Zeit und Weg über Pisten und Lifte.
+- **Nachrichten** mit einem Tipp. **Hilfe** nennt Ort und Koordinaten und wählt die Bergrettung (140) oder 112.
+- **Einstecken** – schwarzer Bildschirm, der nicht auf Berührungen reagiert, aber anbleibt.
+- **Seite des Tages** – Höhenmeter bergab, Pisten-km, Abfahrten, Spitze, Lifte, Pisten nach Farbe; als Bild teilbar.
+
+## Ausprobieren
+
+Skigebiet wählen → **Demo-Skitag ansehen**. Fünf Leute auf echten Liften und Pisten, mit GPS-Rauschen. Oder direkt per
+Adresse: `?demo=kitzbuehel`, `?demo=schladming`. Die Demo läuft nur auf dem Handy, nichts wird gesendet oder gespeichert.
+
+## Grenzen
+
+- **Bildschirm aus heißt Standort aus.** Das ist im Browser so. Dafür gibt es „Einstecken“; der Akku wird es merken. Wirklich
+  im Hintergrund kann das nur eine native App.
+- **Die Karte weiß nicht, was offen ist.** Es gilt, was vor Ort steht. Keine Lawinen-, Wetter- oder Sperrinformationen.
+- Zeiten zum Treffpunkt sind Schätzungen (entspanntes Tempo, kurze Schlange). In OpenStreetMap fehlende Fahrzeiten von Liften
+  sind nach Typ und Länge geschätzt.
+- Nebeneinander liegende Lifte und Pisten verwechselt die App gelegentlich.
+- In Kitzbühel sind Horn, Bichlalm, Gaisberg und Reith nicht auf Ski mit dem Hahnenkamm verbunden; dorthin gibt es keinen Weg.
+
+## Veröffentlichen
+
+Statische Seite, HTTPS nötig (sonst kein GPS). Cloudflare Workers: Repo verbinden, Build-Befehl leer, Deploy-Befehl
+`npx wrangler deploy`, für andere Branches `npx wrangler preview`. Oder den Ordner auf irgendeinen Webspace legen;
+`python3 build.py` faltet alles in eine Datei (`slopeday.html`).
+
+## Weiteres Skigebiet
+
+1. In `tools/resorts.json` Name und Rechteck `[Süd, West, Nord, Ost]` eintragen, in `tools/build_map.py` unter `CFG` Ausschnitt,
+   Bereiche und Filter (welche Lifte gehören dazu).
+2. Pushen. Die Action **Maps** lädt die Daten und baut `maps/<name>.js`.
+3. Das Skript in `index.html` einbinden. Für eine Demo in `js/sim.js` unter `CREW` eintragen, wer welche Lifte fährt.
+
+## Aufbau
+
+| Datei | Aufgabe |
+|---|---|
+| `js/resort.js` | Karte auspacken, Netz aus Pisten und Liften, Wege und Zeiten |
+| `js/tracker.js` | aus GPS wird „im Lift“ oder „auf Piste 33“ |
+| `js/skimap.js` | Pistenplan zeichnen und bedienen |
+| `js/meet.js` | Treffpunkt vorschlagen |
+| `js/day.js`, `js/summary.js` | Skitag zählen, speichern, zeigen |
+| `js/sim.js` | Demo |
+| `js/app.js` | Verdrahtung, Netzwerk, Ansichten |
+| `js/net.js`, `js/crypto.js` … | unverändert aus der Gruppenausfahrt |
+
+Prüfen: `python3 test/check.py` (braucht Playwright und Chrome).
+
+## Daten und Lizenzen
+
+Pisten, Lifte, Hütten, Orte: © OpenStreetMap-Mitwirkende, [ODbL](https://opendatacommons.org/licenses/odbl/). Das gilt auch für die
+daraus gebauten Dateien in `maps/`. Höhen: Terrain Tiles (Mapzen/Tilezen, u. a. data.gv.at und SRTM) über AWS Open Data.
+Schrift: Host Grotesk (OFL, `fonts/OFL.txt`). Kein offizielles Angebot der Skigebiete.

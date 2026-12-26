@@ -1,0 +1,8 @@
+{
+  // Static page, no server code: everything happens on the phones.
+  "name": "slopeday",
+  "compatibility_date": "2026-01-01",
+  "assets": { "directory": "." },
+  // Branches other than main are built with "npx wrangler preview" and get their own address.
+  "previews": {}
+}

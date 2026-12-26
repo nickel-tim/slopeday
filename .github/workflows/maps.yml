@@ -1,0 +1,26 @@
+# Downloads map data (OpenStreetMap, terrain heights) and builds maps/*.js from it.
+# Runs when the list of resorts or a script changes, or by hand: Actions > Maps > Run workflow.
+name: Maps
+on:
+  push:
+    branches: [main]
+    paths: ['tools/resorts.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  maps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy scipy pillow contourpy
+      - run: python3 tools/fetch.py
+      - run: python3 tools/build_map.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/raw maps
+          git diff --cached --quiet || git commit -m "Kartendaten aktualisiert"
+          git pull --rebase origin main
+          git push origin HEAD:main

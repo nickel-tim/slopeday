@@ -1,0 +1,12 @@
+.git
+.github
+.gitignore
+.assetsignore
+.wrangler
+node_modules
+tools
+test
+build.py
+README.md
+wrangler.jsonc
+slopeday.html

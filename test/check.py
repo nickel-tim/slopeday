@@ -1,0 +1,109 @@
+"""Clicks through the real page in Chrome.   python3 test/check.py       (needs Playwright + Chrome)
+
+Self-contained: starts its own small web server; the other phones are played by the test.
+Images end up in test/debug/.
+"""
+import functools, http.server, json, os, pathlib, re, sys, threading, time
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]; OUT = ROOT / 'test' / 'debug'; OUT.mkdir(exist_ok=True)
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT))); threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = 'http://127.0.0.1:%d/' % srv.server_port
+ok = []
+def check(n, c, info=''): ok.append(bool(c)); print('OK   ' if c else 'FAIL ', n, '' if c else info)
+
+INSIDE = "s => { const r = document.querySelector(s).getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.left >= 0 && r.right <= innerWidth + .5 && r.bottom <= innerHeight + .5; }"
+# text that is cut off or runs over its neighbour on the live screen
+OVER = """() => { const a = document.querySelector('#big').getBoundingClientRect(), b = document.querySelector('#bigUnit').getBoundingClientRect(); return a.right > b.left + 2 && a.bottom > b.top + 2 || b.right > innerWidth; }"""
+ROWS = """() => { const r = [...document.querySelectorAll('.hrow')].map(e => e.getBoundingClientRect()).sort((a, b) => a.top - b.top); for (let i = 1; i < r.length; i++) if (r[i].top < r[i-1].bottom - 6) return false; return true; }"""
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox']); errs = []
+    def phone(w=390, h=844, dark=False, geo=None, lang='de'):
+        kw = dict(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, locale='de-DE', color_scheme='dark' if dark else 'light')
+        if geo: kw.update(geolocation={'latitude': geo[0], 'longitude': geo[1], 'accuracy': 5}, permissions=['geolocation'])
+        c = b.new_context(**kw); pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: d.accept())
+        pg.goto(BASE + '?lang=' + lang); pg.wait_for_timeout(900); return c, pg
+    def txt(pg, s): return pg.inner_text(s)
+    def shot(pg, n): pg.wait_for_timeout(350); pg.screenshot(path=str(OUT / (n + '.png')))
+    def until(pg, js, sec=60, warp=20):
+        pg.click('[data-warp="%d"]' % warp); t = time.time()
+        while time.time() - t < sec and not pg.evaluate(js): pg.wait_for_timeout(250)
+        pg.click('[data-warp="1"]'); pg.wait_for_timeout(1100); return pg.evaluate(js)
+
+    print('--- Data')
+    c, pg = phone()
+    for k, lifts, slope in (('kitzbuehel', ['Hahnenkammbahn', 'Fleckalmbahn', '3S Bahn', 'Steinbergkogel', 'Hornbahn I'], '21'), ('schladming', ['Planaibahn I', 'Gipfelbahn Hochwurzen', 'Silver Jet', 'Hauser Kaiblingbahn'], '1')):
+        r = pg.evaluate("""([k, lifts, slope]) => { const R = Resorts.get(k), t = Resorts.reach(R, [[R.lifts.find(l => l.name === lifts[0]).n0, 0]]).t;
+          return { l: lifts.every(n => R.lifts.some(l => l.name === n)), up: R.lifts.every(l => l.h1 >= l.h0), s: R.groups.some(g => g.ref === slope), km: R.km, huts: R.huts.length, reach: R.lifts.filter(l => isFinite(t[l.n0])).length / R.lifts.length, hole: R.runs.some(r => r.pts.some(p => p.h < 500 || p.h > 2400)) }; }""", [k, lifts, slope])
+        check(k + ': known lifts and slopes, lifts go up, heights plausible', r['l'] and r['up'] and r['s'] and not r['hole'] and r['km'] > 100 and r['huts'] > 40, r)
+        check(k + ': the network is connected', r['reach'] > (.7 if k == 'kitzbuehel' else .99), r['reach'])
+    m = pg.evaluate("""() => { const out = {}; ['kitzbuehel', 'schladming'].forEach(k => { const R = Resorts.get(k), s = Sim.create({ resort: R, meId: 'x', meName: 'x', lead: 0, end: 3600 }), C = {}; let n = 0, good = 0, lifts = 0, seen = {};
+        while (!s.done) s.step().forEach(m => { const q = C[m.id] || (C[m.id] = Days.counter(R)), st = q.feed(m), p = s.crew.find(x => x.id === m.id), e = p.edge; if (!e || !e.by || p.wait > 0) return; n++; if (e.by.lift ? st.lift === e.by : st.run && st.run.grp === e.by.grp) good++; }); out[k] = good / n; }); return out; }""")
+    check('the tracker knows lift and slope from noisy positions', min(m.values()) > .85, m)
+
+    print('--- Home and resort')
+    check('home: both resorts, no demo button', pg.locator('.tile').count() == 2 and 'Demo' not in txt(pg, '#v-home') and pg.evaluate(INSIDE, '#v-home [data-go="days"]')); shot(pg, 'home')
+    pg.click('[data-res="schladming"]'); pg.wait_for_timeout(500); check('resort: name, map, start, demo', txt(pg, '#resName') == 'Schladming' and pg.evaluate(INSIDE, '#btnDay') and pg.locator('#btnDemo').is_visible()); shot(pg, 'resort')
+    pg.click('[data-go="list"]'); n = pg.locator('#listBox .lrun').count(); pg.click('[data-lt="runs"]'); check('lists of lifts and slopes', n > 30 and pg.locator('#listBox .lrun').count() > 60); shot(pg, 'list')
+    check('honest about what is open', 'nicht, was heute offen ist' in txt(pg, '#listNote') and 'planai.at' in txt(pg, '#listNote'))
+    pg.locator('#listBox .lrun').nth(2).click(); pg.wait_for_timeout(600); check('a slope from the list is marked on the map', pg.locator('#resPick').is_visible() and pg.locator('#resPick .badge').count() == 1); shot(pg, 'pick'); pg.click('#resPick [data-x]'); pg.click('#v-resort .x.round')
+
+    print('--- Demo in both resorts')
+    for k in ('kitzbuehel', 'schladming'):
+        pg.click('[data-res="%s"]' % k); pg.click('#btnDemo'); pg.wait_for_timeout(1500)
+        check(k + ': five people on the mountain, names do not cover each other', pg.locator('.hrow').count() == 5 and pg.evaluate(ROWS), txt(pg, '#hill'))
+        order = pg.evaluate("[...document.querySelectorAll('.hdot')].length"); check(k + ': everybody has a dot', order == 5)
+        check(k + ': a friend suggests a meeting point, everybody has a time to it', until(pg, "!document.querySelector('#meetBar').hidden", 30, 5) and pg.locator('.hrow i').count() == 5 and 'Min.' in txt(pg, '#meetBar'), txt(pg, '#v-live')); shot(pg, k + '-meet')
+        up = until(pg, "document.querySelector('#v-live').classList.contains('up')"); check(k + ': on a lift the screen lights up and counts minutes', up and 'Min. bis oben' in txt(pg, '#bigUnit') and not pg.evaluate(OVER), txt(pg, '#bigUnit')); shot(pg, k + '-up')
+        pg.click('[data-lv="map"]'); pg.wait_for_timeout(700); shot(pg, k + '-map'); pg.click('[data-lv="hill"]')
+        check(k + ': all of them get there', until(pg, "[...document.querySelectorAll('.hrow i')].filter(e => e.textContent === 'da').length === 4 && document.querySelector('#meetBar').innerText.includes('Du bist da')", 90), txt(pg, '#hill')); shot(pg, k + '-there')
+        check(k + ': large number and unit never collide', not pg.evaluate(OVER))
+        check(k + ': then they go on', until(pg, "document.querySelector('#meetBar').hidden", 60))
+        if k == 'kitzbuehel':
+            pg.click('#btnMeet'); pg.wait_for_timeout(300); check('suggestions: fastest first, within reach of all', pg.locator('#meetBest .lrun').count() == 6 and pg.locator('#meetBest .lv').first.inner_text().endswith('Min.')); shot(pg, 'suggest')
+            pg.fill('#meetFind', 'streifalm'); check('search finds a hut', 'Streifalm' in txt(pg, '#meetAll')); pg.click('#meetAll .lrun'); pg.wait_for_timeout(1200); check('your own meeting point counts for all', 'Streifalm' in txt(pg, '#meetBar'))
+            pg.click('#btnMsg'); check('six messages', pg.locator('#msgGrid button').count() == 6); pg.click('[data-msg="help"]'); pg.click('[data-msg="help"]'); check('help: says where you are and who to call', re.search(r'47\.\d{5} N 12\.\d{5} O', txt(pg, '#mfText')) and 'Bergrettung' in txt(pg, '#mfText'), txt(pg, '#mfText')); shot(pg, 'help'); pg.click('[data-mf="close"]')
+            pg.click('#btnPocket'); pg.mouse.click(195, 300); check('pocket: black and deaf', pg.locator('#pocket').is_visible()); shot(pg, 'pocket')
+            bx = pg.locator('#pocketOff').bounding_box(); pg.mouse.move(bx['x'] + 60, bx['y'] + 30); pg.mouse.down(); pg.wait_for_timeout(300); pg.mouse.up(); still = pg.locator('#pocket').is_visible(); pg.mouse.down(); pg.wait_for_timeout(1100); pg.mouse.up(); check('... a short touch does not wake it, holding does', still and not pg.locator('#pocket').is_visible())
+        pg.click('#btnStop'); pg.wait_for_selector('.sumbig'); d = pg.evaluate("[...document.querySelectorAll('.sumtile b')].map(e => e.textContent)"); check(k + ': page of the day with real numbers', int(txt(pg, '.sumbig b').replace('.', '')) > 400 and float(d[0].replace(',', '.')) > 2 and 20 < int(d[2]) < 90, d); shot(pg, k + '-day')
+        check(k + ': slider moves through the day', pg.evaluate("(() => { const a = document.querySelector('#sumT').textContent, s = document.querySelector('#sumPos'); s.value = 60; s.oninput(); return a !== document.querySelector('#sumT').textContent; })()"))
+        pg.click('#sumClose'); check(k + ': the demo is not stored', pg.evaluate("Days.list().length") == 0); pg.click('#v-resort .x.round')
+    png = pg.evaluate("(async () => { const R = Resorts.get('kitzbuehel'), s = Sim.create({ resort: R, meId: 'x', meName: 'x', lead: 0, end: 5000 }), pts = []; while (!s.done) { const m = s.step()[0]; if (s.t % 4 === 0) pts.push(m); } const c = Days.analyse(R, pts), d = Days.make({ resort: R.key, pts, c }); const f = await Summary.picture(d, c, R); return await new Promise(r => { const q = new FileReader(); q.onload = () => r(q.result); q.readAsDataURL(f); }); })()")
+    import base64; (OUT / 'share.png').write_bytes(base64.b64decode(png.split(',')[1])); check('picture to share', len(png) > 20000); c.close()
+
+    print('--- A real day: two phones, real positions')
+    start = (47.44319, 12.38934)                                                       # Hahnenkammbahn, base station
+    ca, A = phone(geo=start); A.click('[data-go="more"]'); A.fill('#inName', 'Tim'); A.press('#inName', 'Tab'); A.click('#v-more .x'); A.click('[data-res="kitzbuehel"]'); A.click('#btnDay'); A.wait_for_timeout(700)
+    check('lobby: you, QR code, link', 'bereit' in txt(A, '#lobbyList') and A.locator('#btnQr svg').count() == 1); A.evaluate("wireIn({ i: 'ben', n: '<b>Ben</b>', p: 1, pa: 47.4432, po: 12.3894, t: Date.now() })"); check('Ben arrives, his name stays plain text', 'zu zweit' in txt(A, '#lobbyTitle') and '<b>Ben</b>' in txt(A, '#lobbyList')); shot(A, 'lobby')
+    A.evaluate("Object.defineProperty(navigator, 'share', { value: d => { window.shared = d.url; return Promise.resolve(); }, configurable: true })"); A.click('#btnShare'); url = A.evaluate('shared'); check('link: key, resort and name behind the #', re.search(r'#k=[\w-]{20,}&r=kitzbuehel&n=Tim$', url), url)
+    cb = b.new_context(viewport={'width': 390, 'height': 844}, locale='de-DE', device_scale_factor=2); B = cb.new_page(); B.on('pageerror', lambda e: errs.append(str(e))); B.goto(url); B.wait_for_timeout(1000)
+    check('invited: who waits, which resort', txt(B, '#joinTitle') == 'Tim wartet auf dich.' and 'Kitzbühel' in txt(B, '#joinLead')); shot(B, 'join'); B.fill('#joinName', 'Ben'); B.click('#btnJoin'); B.wait_for_timeout(500); check('... one tap leads to the lobby of that resort', B.locator('#v-lobby.active').count() == 1 and txt(B, '#lobbyRes') == 'Kitzbühel'); cb.close()
+    A.click('#btnStart'); A.wait_for_timeout(500)
+    # time runs faster for the page: Tim rides up the Hahnenkammbahn, one position per second
+    A.evaluate("""() => { const R = Resorts.get('kitzbuehel'), l = R.lifts.find(x => x.name === 'Hahnenkammbahn'), a = l.pts[0], b = l.pts[l.pts.length - 1], t0 = Date.now() - 330000; window.feed = (f, s) => { const la = a.lat + f * (b.lat - a.lat), lo = a.lon + f * (b.lon - a.lon); wireIn({ i: 'ben', n: 'Ben', la: la, lo: lo, v: 5, t: t0 + s * 1000 }); }; for (let s = 0; s <= 330; s++) feed(s / 444, s); }"""); A.wait_for_timeout(1200)
+    check('Ben is seen in the lift by his positions alone', 'Hahnenkammbahn' in txt(A, '#hill') and '↑' in txt(A, '#hill'), txt(A, '#hill'))
+    A.evaluate("wireIn({ i: 'ben', n: 'Ben', la: 47.4309, lo: 12.3766, v: 5, t: Date.now(), m: { la: 47.42684, lo: 12.37279, n: 'Hahnenkammbahn', t: Date.now() } })"); A.wait_for_timeout(1300); check('his meeting point arrives with the position', A.locator('#meetBar').is_visible() and 'Hahnenkammbahn' in txt(A, '#meetBar') and 'Ben schlägt vor' in txt(A, '#msgBanner'), txt(A, '#v-live'))
+    A.evaluate("wireIn({ i: 'ben', n: 'Ben', la: 47.4309, lo: 12.3766, v: 5, t: Date.now() + 5, m: { la: 47.1, lo: 12.1, n: 'Alt', t: 5 } })"); check('an older one is ignored', 'Alt' not in txt(A, '#meetBar'))
+    A.evaluate("wireIn({ i: 'ben', n: 'Ben', q: 'help', mid: 'q1', t: Date.now() })"); check('a call for help takes the whole screen', A.locator('#msgFull').is_visible() and 'Ben' in txt(A, '#mfText') and '140' in txt(A, '#mfActs')); A.click('[data-mf="close"]')
+    for i in range(26):
+        ca.set_geolocation({'latitude': start[0] - i * .00004, 'longitude': start[1] - i * .00004, 'accuracy': 5}); A.wait_for_timeout(160)
+    A.go_back(); A.wait_for_timeout(200); check('the back button asks first', A.locator('#endOverlay').is_visible()); A.click('#endNo'); A.click('#btnStop'); A.click('#endYes'); A.wait_for_timeout(500); check('after the day: home', A.locator('#v-home.active').count() == 1 or A.locator('#sum').is_visible()); ca.close()
+    c, pg = phone(); pg.evaluate("(() => { const R = Resorts.get('schladming'), s = Sim.create({ resort: R, meId: 'x', meName: 'x', lead: 0, end: 6000 }), pts = []; while (!s.done) { const m = s.step()[0]; if (s.t % 4 === 0) pts.push(m); } const d = Days.make({ resort: R.key, pts, c: Days.analyse(R, pts), others: [{ name: 'Anna', drop: 900, km: 7 }] }); window.saved = Days.save(d); })()"); pg.reload(); pg.wait_for_timeout(700)
+    check('a stored day: home, list, page, delete', 'Letzter Skitag' in txt(pg, '#homeDay')); pg.click('[data-go="days"]'); check('list of days', pg.locator('.dayrow').count() == 1 and 'Höhenmeter bergab' in txt(pg, '#daysSub')); shot(pg, 'days'); pg.click('.dayrow'); pg.wait_for_timeout(500); check('page of the day from storage', 'Schladming' in txt(pg, '.sumwhen') and 'Anna' in txt(pg, '#sumBody')); pg.click('[data-act="del"]'); check('deleted', pg.evaluate("Days.list().length") == 0); c.close()
+
+    print('--- Small phone (360 x 640), dark'); c, pg = phone(360, 640, True); shot(pg, 'small-home'); check('home fits', pg.evaluate(INSIDE, '#v-home [data-go="days"]')); pg.click('[data-res="kitzbuehel"]'); pg.wait_for_timeout(400); check('resort fits', pg.evaluate(INSIDE, '#btnDay')); shot(pg, 'small-resort'); pg.click('#btnDemo'); pg.wait_for_timeout(1300); until(pg, "!document.querySelector('#meetBar').hidden", 30, 5)
+    check('live: buttons inside, nothing sideways', all(pg.evaluate(INSIDE, s) for s in ('#btnMeet', '#btnMsg', '#btnStop')) and pg.evaluate("document.documentElement.scrollWidth <= innerWidth") and not pg.evaluate(OVER)); shot(pg, 'small-live'); pg.click('[data-lv="map"]'); pg.wait_for_timeout(600); shot(pg, 'small-map'); c.close()
+
+    print('--- English'); c, pg = phone(lang='en'); st = pg.evaluate("I18n.staticKeys().filter(k => !I18n.has(k))"); check('every static text has an English entry', not st, st)
+    code = set()
+    for f in (ROOT / 'js').glob('*.js'):
+        if not f.name.startswith('i18n'): code |= {re.sub(r"\\(.)", r"\1", m) for m in re.findall(r"(?<![\w.$])T\(\s*'((?:[^'\\\n]|\\.)*)'", f.read_text())}
+    miss = [k for k in code if not pg.evaluate("k => I18n.has(k)", k)]; check('every text of the code has an English entry', not miss, miss)
+    GER = re.compile(r'\b(und|nicht|kein|der|die|das|ein|eine|für|mit|noch|Piste|Pisten|Lifte|Treffpunkt|Berg|Karte|Beenden|bis|Hütte|Höhenmeter|Abfahrten|Heute|Skitag)\b')
+    def scan(w): t = re.sub(r'(Verbindung|Panoramabahn|Skimovie).*', '', txt(pg, 'body')); g = set(GER.findall(t)); check('no German on screen: ' + w, not g, g)
+    scan('home'); pg.click('[data-res="kitzbuehel"]'); scan('resort'); pg.click('#btnDemo'); pg.wait_for_timeout(1200); until(pg, "!document.querySelector('#meetBar').hidden", 30, 5); scan('live'); shot(pg, 'en-live'); pg.click('#btnMeet'); scan('meeting point'); pg.click('#meetClose'); pg.click('#btnMsg'); scan('messages'); pg.click('#msgClose'); pg.click('#btnStop'); pg.wait_for_timeout(500); scan('day'); pg.click('#sumClose'); pg.click('#v-resort .x.round'); pg.click('#btnMe'); pg.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); scan('profile'); check('nothing asked for without a translation', not pg.evaluate("I18n.missing()"), pg.evaluate("I18n.missing()")); c.close()
+    check('no JavaScript errors', not errs, errs[:4]); b.close()
+print('\n%d of %d checks passed' % (sum(ok), len(ok))); sys.exit(0 if all(ok) else 1)

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f1f4f5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Slopeday</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<header id="net" hidden><span id="netTxt"></span></header>
+<main>
+
+    <!-- Home: where are you skiing? -->
+    <section class="view active" id="v-home">
+        <div class="vhead"><h1>Wo fahrt ihr heute?</h1><button class="avatar" id="btnMe" data-go="more" aria-label="Dein Profil"></button></div>
+        <div class="tiles" id="tiles"></div>
+        <button class="row" data-go="days"><span id="homeDay">Deine Skitage</span><b id="homeDayV"></b></button>
+    </section>
+
+    <!-- One resort: the slope map -->
+    <section class="view" id="v-resort">
+        <div class="mapfull" id="resortMap"></div>
+        <div class="maphead"><div><h1 id="resName"></h1><div class="sub1" id="resSub"></div></div><button class="x round" data-go="home" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="resfoot">
+            <div class="chips" id="areaChips"></div>
+            <div class="pick" id="resPick" hidden></div>
+            <div id="resActs">
+                <button class="row plain" data-go="list"><span>Pisten und Lifte</span><b id="resCount"></b></button>
+                <button class="row" id="btnDemo"><span>Demo-Skitag ansehen</span><b class="mut">mit fünf Leuten</b></button>
+                <button class="btn me" id="btnDay"><span>Skitag starten</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slopes and lifts as a list -->
+    <section class="view scroll" id="v-list">
+        <div class="vhead"><h1>Pisten und Lifte</h1><button class="x" data-go="resort" aria-label="Zurück"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div>
+        <div class="tabs" id="listTabs"><button data-lt="lifts" class="on">Lifte</button><button data-lt="runs">Pisten</button><button data-lt="huts">Hütten</button></div>
+        <div id="listBox"></div>
+        <div class="note" id="listNote"></div>
+    </section>
+
+    <!-- Before the start: who is here? -->
+    <section class="view" id="v-lobby">
+        <div class="vhead"><div><h1 id="lobbyTitle">Wer ist da?</h1><div class="sub1" id="lobbyRes"></div></div><button class="x" data-go="resort" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="lobbymap" id="lobbyMap"></div>
+        <div class="lobbylist" id="lobbyList"></div>
+        <div class="invitecard">
+            <button id="btnQr" aria-label="QR-Code groß anzeigen"></button>
+            <div><span>Noch jemand dabei?</span><button class="btn line small" id="btnShare">Link senden</button></div>
+        </div>
+        <div class="lobbyfoot"><button class="btn me" id="btnStart"><span>Los</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </section>
+
+    <!-- On the mountain -->
+    <section class="view live" id="v-live">
+        <div class="lpane active" id="lv-hill">
+            <div class="bigrow"><span class="bignum num" id="big">--</span><span class="bigunit" id="bigUnit">km/h</span></div>
+            <div class="nowrow"><div class="nowtxt num"><span id="nowL"></span><span id="nowR"></span></div><div class="nowbar" id="nowBar"><i id="nowFill"></i></div></div>
+            <button class="meetbar" id="meetBar" hidden></button>
+            <div class="hill" id="hill"></div>
+        </div>
+        <div class="lpane" id="lv-map">
+            <div class="mapfull" id="liveMap"></div>
+            <div class="mapcard num"><span class="mapbig" id="mapBig">--</span><span class="maptxt"><span id="mapL"></span><span id="mapR"></span></span></div>
+            <button class="mappill" id="btnAll"></button>
+            <div class="pick float" id="livePick" hidden></div>
+        </div>
+        <div id="simbar" hidden><span class="simtag">Demo</span><div class="tabs" role="group" aria-label="Zeitraffer"><button data-warp="1" class="on">×1</button><button data-warp="5">×5</button><button data-warp="20">×20</button></div></div>
+        <div class="acts"><button class="act me" id="btnMeet">Treffpunkt</button><button class="act" id="btnMsg">Nachricht</button></div>
+        <div class="livenav">
+            <button data-lv="hill" class="on" aria-pressed="true">Berg</button>
+            <button data-lv="map" aria-pressed="false">Karte</button>
+            <button id="btnPocket">Einstecken</button>
+            <button id="btnStop">Beenden</button>
+        </div>
+    </section>
+
+    <!-- All ski days -->
+    <section class="view scroll" id="v-days">
+        <div class="vhead"><div><h1 id="daysTitle"></h1><div class="sub1" id="daysSub"></div></div><button class="x" data-go="home" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div id="dayList"></div>
+    </section>
+
+    <!-- Profile -->
+    <section class="view scroll" id="v-more">
+        <div class="vhead"><div><h1 id="meTitle"></h1><div class="sub1">so sehen dich die anderen</div></div><button class="x" data-go="home" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <label class="field" for="inName"><span>Name</span><input type="text" id="inName" maxlength="14" placeholder="Dein Name" autocomplete="off"></label>
+        <div class="field"><span>Hell oder dunkel</span><div class="tabs" id="btnTheme" role="group" aria-label="Darstellung"><button data-th="auto">Auto</button><button data-th="sun">Hell</button><button data-th="dark">Dunkel</button></div></div>
+        <div class="field"><span>Sprache</span><div class="tabs" id="btnLang" role="group" aria-label="Sprache"><button data-lang="de">Deutsch</button><button data-lang="en">English</button></div></div>
+        <h2>Gut zu wissen</h2>
+        <details class="fold"><summary>So funktioniert es</summary><div class="note">
+            <p>Wähle dein Skigebiet und tippe auf „Skitag starten“. Schick den anderen den Link. Wer ihn öffnet, ist dabei, ohne Konto.</p>
+            <p>„Berg“ zeigt alle auf ihrer Höhe: Wer oben steht, steht oben. Daneben steht der Lift oder die Piste.</p>
+            <p>Im Lift leuchtet der Bildschirm und zählt die Minuten bis oben. Dann hast du die Hände frei.</p>
+            <p>„Treffpunkt“ schlägt vor, wo alle am schnellsten sind, und zeigt jedem den Weg über Pisten und Lifte.</p></div></details>
+        <details class="fold"><summary>Handy in der Tasche</summary><div class="note"><p>Ist der Bildschirm aus, bekommt der Browser keinen Standort mehr. Tippe vor der Abfahrt auf „Einstecken“: Der Bildschirm wird schwarz und reagiert nicht auf Berührungen, bleibt aber an.</p><p>Kälte leert den Akku. Trag das Handy am Körper.</p></div></details>
+        <details class="fold"><summary>Standort und Datenschutz</summary><div class="note"><p>Dich sieht nur deine Gruppe, und nur bis du den Skitag beendest. Positionen verlassen das Handy verschlüsselt. Der Schlüssel steht hinter dem # des Gruppenlinks und geht nie an einen Server.</p><p>Skitage liegen nur in diesem Browser.</p></div></details>
+        <details class="fold"><summary>Karte und Notfall</summary><div class="note"><p>Pisten, Lifte und Hütten kommen aus OpenStreetMap (© Mitwirkende, ODbL), die Höhen aus freien Geländedaten. Die Karte sagt nicht, ob eine Piste oder ein Lift offen ist. Es gilt, was vor Ort steht.</p><p>Bergrettung in Österreich: 140. Euronotruf: 112.</p></div></details>
+        <button class="row" id="btnNewRoom"><span>Neue Gruppe</span><b class="mut">neuer Link</b></button>
+        <div style="height:32px"></div>
+    </section>
+</main>
+
+<div id="msgBanner" class="msgbanner" aria-live="assertive"></div>
+<div id="msgFull" class="full" role="alertdialog" aria-modal="true" aria-labelledby="mfTitle" hidden>
+    <div class="mftop"><span id="mfIcon"></span><h1 id="mfTitle"></h1><p id="mfText"></p></div>
+    <div id="mfActs"></div>
+</div>
+<div id="msgPanel" class="page" role="dialog" aria-modal="true" aria-label="Nachricht an die Gruppe" hidden>
+    <div class="vhead"><h1>An alle</h1><button class="x" id="msgClose" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="msggrid" id="msgGrid"></div>
+</div>
+
+<!-- Choose a meeting point -->
+<div id="meetPage" class="page scroll" role="dialog" aria-modal="true" aria-label="Treffpunkt" hidden>
+    <div class="vhead"><h1>Wo trefft ihr euch?</h1><button class="x" id="meetClose" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <button class="btn line" id="meetOff" hidden>Treffpunkt aufheben</button>
+    <h2 class="first2">Am schnellsten für alle</h2>
+    <div id="meetBest"></div>
+    <button class="btn line" id="meetOnMap">Auf der Karte wählen</button>
+    <label for="meetFind">Hütte oder Lift suchen</label>
+    <input type="text" id="meetFind" placeholder="z. B. Streifalm" autocomplete="off">
+    <div id="meetAll"></div>
+</div>
+
+<div id="endOverlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Skitag beenden?"><h1>Fertig für heute?</h1>
+    <button class="btn go" id="endYes"><span>Ja, beenden</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn line" id="endNo">Weiterfahren</button></div></div>
+
+<!-- Page of a day -->
+<div id="sum" class="page scroll" role="dialog" aria-modal="true" aria-label="Skitag" hidden>
+    <button class="x sumx" id="sumClose" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div id="sumBody"></div><div class="note msg" id="sumMsg"></div><div class="sumacts" id="sumActs"></div>
+</div>
+
+<!-- Pocket mode: black, deaf to touches, but awake -->
+<div id="pocket" class="pocket" hidden><span id="pocketTxt"></span><button id="pocketOff"><i></i><b>Halten zum Aufwecken</b></button></div>
+
+<div id="joinView" class="page join" role="dialog" aria-modal="true" aria-label="Einladung" hidden>
+    <div class="joinart" id="joinArt"></div>
+    <div class="joinform"><h1 id="joinTitle"></h1><p class="lead" id="joinLead"></p>
+        <label for="joinName">Wie heißt du?</label><input type="text" id="joinName" maxlength="14" placeholder="Dein Name" autocomplete="nickname">
+        <button class="btn me" id="btnJoin"><span>Mitfahren</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="note">Deinen Standort sieht nur diese Gruppe, bis du den Skitag beendest.</div></div>
+</div>
+<div id="qrOverlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="QR-Code zum Beitreten"><h1>Scannen und mitfahren</h1><div id="qrBox"></div><div class="note">Der Code enthält den Gruppenschlüssel. Zeig ihn nur, wenn die Person wirklich mitfahren soll.</div><button class="btn line" id="btnQrClose">Schließen</button></div></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/i18n-en.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/crypto.js"></script>
+<script src="js/net.js"></script>
+<script src="js/sensors.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/maptouch.js"></script>
+<script src="js/resort.js"></script>
+<script src="maps/kitzbuehel.js"></script>
+<script src="maps/schladming.js"></script>
+<script src="js/tracker.js"></script>
+<script src="js/skimap.js"></script>
+<script src="js/day.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/messages.js"></script>
+<script src="js/meet.js"></script>
+<script src="js/summary.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

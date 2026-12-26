@@ -1,0 +1,78 @@
+/* ============================================================
+ * day.js -- a ski day in numbers, and where it is stored
+ * ============================================================
+ * Counts the way skiers count: only what you ski DOWN is height, the lift is a break.
+ * The recorded track runs once more through the tracker; from its states come the sections
+ * "lift" and "descent". A descent begins when you leave a lift and ends when you enter the next.
+ *
+ * Stored on this phone only (localStorage): your own track, and of the others nothing but the
+ * numbers that were on the screen anyway (name, height, kilometres).
+ *   ski:days            [{ id, resort, start, dur, drop, km, runs, who }]
+ *   ski:day:<id>        { p: [dt in 0.1 s, dlat, dlon ...], others: [...] }
+ * ============================================================ */
+
+var Days = (function () {
+    'use strict';
+
+    var IDX = 'ski:days', PFX = 'ski:day:';
+    function read(k) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+    function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+    /* Adds up while somebody skis; the same code serves the live screen and the page of the day */
+    function counter(R) {
+        var tr = Tracker.create(R), o = { drop: 0, dist: 0, runs: 0, top: 0, lifts: [], by: { b: 0, r: 0, s: 0 }, slopes: {}, high: -1e9, liftMs: 0, skiMs: 0, restMs: 0, prof: [] };
+        var last = null, peak = null, down = 0, inLift = null, vs = [], lastProf = 0, sm = null, desc = 0;
+        o.tracker = tr;
+        o.feed = function (f) {
+            var before = tr.state().t, s = tr.feed(f); if (s.t === before) return s;
+            var h = s.h, dt = last ? Math.min(20000, s.t - last.t) : 0;
+            if (h === null) return s;
+            sm = sm === null || s.mode === 'lift' ? h : sm + (h - sm) * .5;                          // steps between neighbouring slopes are no height
+            o.high = Math.max(o.high, sm);
+            if (s.mode === 'lift') {
+                if (inLift !== s.lift.id) { inLift = s.lift.id; o.lifts.push({ lift: s.lift, t: s.t, up: s.up }); if (desc > 40) o.runs++; desc = 0; }
+                peak = null; o.liftMs += dt;
+            } else {
+                if (inLift) { inLift = null; peak = sm; }
+                if (peak === null) peak = sm;
+                if (sm > peak + 8) peak = sm; else if (sm < peak - 3) { o.drop += peak - sm; desc += peak - sm; peak = sm; }
+                if (s.mode === 'stand') o.restMs += dt;
+                else if (last) {
+                    o.skiMs += dt; var d = Math.hypot(s.x - last.x, s.y - last.y); if (d < 45 * Math.max(1, dt / 1000)) { o.dist += d; if (s.run) { var c = s.run.d; if (o.by[c] !== undefined) o.by[c] += d; var g = s.run.grp, q = o.slopes[g.id] || (o.slopes[g.id] = { g: g, d: 0 }); q.d += d; } }
+                    vs.push(s.speed); if (vs.length > 5) vs.shift(); var m = vs.slice().sort(function (a, b) { return a - b; })[vs.length >> 1]; if (vs.length > 3 && m < 45) o.top = Math.max(o.top, m);    // median of five: one bad fix makes no record
+                }
+            }
+            if (s.t - lastProf > 8000) { lastProf = s.t; o.prof.push({ t: s.t, h: sm, up: s.mode === 'lift', lat: s.lat, lon: s.lon, lift: s.lift, run: s.run }); }
+            last = { t: s.t, x: s.x, y: s.y };
+            return s;
+        };
+        o.count = function () { return o.runs + (desc > 40 ? 1 : 0); };
+        return o;
+    }
+    function analyse(R, pts) { var c = counter(R); pts.forEach(function (p) { c.feed(p); }); return c; }
+
+    /* ---- Storage ---- */
+    function pack(pts) { var out = [], t = pts[0].t, la = 0, lo = 0; pts.forEach(function (p) { var a = Math.round(p.lat * 1e5), b = Math.round(p.lon * 1e5); out.push(Math.round((p.t - t) / 100), a - la, b - lo); t = p.t; la = a; lo = b; }); return out; }
+    function unpack(start, a) { var out = [], t = start, la = 0, lo = 0; for (var i = 0; i < a.length; i += 3) { t += a[i] * 100; la += a[i + 1]; lo += a[i + 2]; out.push({ t: t, lat: la / 1e5, lon: lo / 1e5 }); } return out; }
+    function list() { return (read(IDX) || []).slice().sort(function (a, b) { return b.start - a.start; }); }
+    function make(o) {                                              // o: { resort, pts, c: counter, others }
+        return { id: 'd' + Date.now().toString(36), resort: o.resort, start: o.pts[0].t, dur: o.pts[o.pts.length - 1].t - o.pts[0].t, drop: Math.round(o.c.drop), km: Math.round(o.c.dist / 100) / 10, runs: o.c.count(), top: Math.round(o.c.top * 10) / 10, who: (o.others || []).length + 1, p: pack(o.pts), others: o.others || [] };
+    }
+    function save(d) {
+        if (!write(PFX + d.id, { p: d.p, others: d.others })) return false;
+        var l = read(IDX) || [], e = {}; ['id', 'resort', 'start', 'dur', 'drop', 'km', 'runs', 'top', 'who'].forEach(function (k) { e[k] = d[k]; }); l.push(e);
+        if (!write(IDX, l)) { try { localStorage.removeItem(PFX + d.id); } catch (x) {} return false; }
+        return true;
+    }
+    function get(id) { var e = list().filter(function (x) { return x.id === id; })[0], b = e && read(PFX + id); if (!b) return null; e.p = b.p; e.others = b.others || []; return e; }
+    function remove(id) { try { localStorage.removeItem(PFX + id); } catch (e) {} write(IDX, (read(IDX) || []).filter(function (x) { return x.id !== id; })); }
+
+    /* Draft against an empty battery: cold phones die without warning */
+    function draft(resort, pts) { if (pts.length > 40) write('ski:draft', { resort: resort, start: pts[0].t, p: pack(pts) }); }
+    function takeDraft() { var d = read('ski:draft'); try { localStorage.removeItem('ski:draft'); } catch (e) {} return d ? { resort: d.resort, pts: unpack(d.start, d.p) } : null; }
+    function dropDraft() { try { localStorage.removeItem('ski:draft'); } catch (e) {} }
+
+    return { counter: counter, analyse: analyse, make: make, save: save, list: list, get: get, remove: remove, points: function (d) { return unpack(d.start, d.p); }, draft: draft, takeDraft: takeDraft, dropDraft: dropDraft };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = Days;
