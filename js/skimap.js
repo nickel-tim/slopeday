@@ -41,7 +41,7 @@ var SkiMap = (function () {
             return true;
         }
         function level() { var g = d.resort.ground(cx, cy); if (h0 === null) h0 = g; else if (Math.abs(g - h0) > 1.5) { h0 += (g - h0) * .22; draw(); } }
-        function limit() { var v = d.resort && d.resort.box(); if (!v) return; k = Math.max(0.55 * Math.min(W / (v.x1 - v.x0), H / (v.y1 - v.y0)), Math.min(0.9, k)); cx = Math.max(v.x0 - 1500, Math.min(v.x1 + 1500, cx)); cy = Math.max(v.y0 - 1500, Math.min(v.y1 + 1500, cy)); }
+        function limit() { var v = d.resort && d.resort.box(); if (!v) return; k = Math.max((pitch ? 0.3 : 0.55) * Math.min(W / (v.x1 - v.x0), H / (v.y1 - v.y0)), Math.min(0.9, k)); var mg = pitch ? Math.max(1500, .4 * H / k) : 1500; cx = Math.max(v.x0 - mg, Math.min(v.x1 + mg, cx)); cy = Math.max(v.y0 - mg, Math.min(v.y1 + mg, cy)); }
         function draw() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; paint(); }); }
 
         /* b: { x0, x1, y0, y1 } in metres, p: [top, side, bottom] free space in pixels */
@@ -60,8 +60,8 @@ var SkiMap = (function () {
             var R = d.resort, q = []; R.runs.concat(R.lifts).forEach(function (l) { l.pts.forEach(function (o, i) { if ((i % 3 === 0 || i === l.pts.length - 1) && o.x >= b.x0 && o.x <= b.x1 && o.y >= b.y0 && o.y <= b.y1) q.push([o.x, o.y, o.h]); }); });
             if (q.length < 4 || w < 1600) [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].forEach(function (c) { q.push([c[0], c[1], R.ground(c[0], c[1])]); });
             t.k *= .6;
-            for (var n = 0; n < 9; n++) {
-                var c = { cx: t.cx, cy: t.cy, k: t.k, pitch: pt, bearing: br, W: W, H: H, h0: R.ground(t.cx, t.cy) }, m = Terrain.camera(R, c), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, out = false;
+            for (var n = 0; n < 18; n++) {
+                var c = { cx: t.cx, cy: t.cy, k: t.k, pitch: pt, bearing: br, W: W, H: H, h0: R.ground(t.cx, t.cy) }, m = Terrain.camera(R, Object.assign({}, c, { pitch: Terrain.safePitch(R, c, pt) })), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, out = false;
                 q.forEach(function (o) { var z = m.to(o[0], o[1], o[2]); if (!z) { out = true; return; } x0 = Math.min(x0, z.x); x1 = Math.max(x1, z.x); y0 = Math.min(y0, z.y); y1 = Math.max(y1, z.y); });
                 if (out) { t.k *= .6; continue; }
                 var mx = (x0 + x1) / 2 - (p[1] + pw / 2), my = (y0 + y1) / 2 - (p[0] + ph / 2), a = m.plane(W / 2 + mx * .8, H / 2 + my * .8), z = m.plane(W / 2, H / 2); t.cx += a.x - z.x; t.cy += a.y - z.y;
@@ -146,7 +146,7 @@ var SkiMap = (function () {
             }
             function lifts3() { return R.lifts.filter(function (l) { return l.kind !== 'carpet'; }); }
             var lifts = cam ? lifts3() : R.lifts.filter(function (l) { return (l.kind !== 'carpet' || k > .09) && seen(box(l)); });
-            var taken = (typeof o.reserve === 'function' ? o.reserve() : o.reserve || []).map(function (q) { return { x: q[0] < 0 ? W + q[0] : q[0], y: q[1], w: q[2] || W, h: q[3] }; });
+            var taken = (typeof o.reserve === 'function' ? o.reserve(H) : o.reserve || []).map(function (q) { return { x: q[0] < 0 ? W + q[0] : q[0], y: q[1], w: q[2] || W, h: q[3] }; });
             function free(b2) { if (b2.x < 2 || b2.y < 2 || b2.x + b2.w > W - 2 || b2.y + b2.h > H - 2) return false; for (var i = 0; i < taken.length; i++) { var t = taken[i]; if (b2.x < t.x + t.w && b2.x + b2.w > t.x && b2.y < t.y + t.h && b2.y + b2.h > t.y) return false; } return true; }
             function take(b2) { taken.push(b2); }
             function text(s, x, y, px, col, wgt, align, halo) { g.font = (wgt || 500) + ' ' + px + 'px ' + FONT; g.textAlign = align || 'left'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = halo || land; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); }
@@ -157,13 +157,16 @@ var SkiMap = (function () {
             var ppl = d.people.map(function (p) { var q = R.frame.toXY(p.lat, p.lon), z = S(q.x, q.y, p.h); return { p: p, x: z.x, y: z.y, off: z.off, r: p.me ? 14 : 10 }; });
             ppl.forEach(function (q) { take({ x: q.x - q.r, y: q.y - q.r, w: 2 * q.r, h: 2 * q.r }); });
             var mt = null; if (d.meet) { var mq = R.frame.toXY(d.meet.lat, d.meet.lon); mt = S(mq.x, mq.y); take({ x: mt.x - 14, y: mt.y - 34, w: 28, h: 40 }); }
-            var names = [];
+            var names = [], pins = [];
             if (mt && d.meet.name) { var tw2 = width(d.meet.name, 16, 600), mb = null; [[14, -30], [-18 - tw2, -30], [-tw2 / 2 - 3, -58], [-tw2 / 2 - 3, 9], [14, -52], [-18 - tw2, -52]].some(function (c) { mb = { x: mt.x + c[0], y: mt.y + c[1], w: tw2 + 6, h: 22 }; return free(mb); }) || (mb.x = mt.x + 14, mb.y = mt.y - 30); take(mb); names.push([d.meet.name, mb.x + 2, mb.y + 11, 16, 600, 'left']); }
             ppl.slice().sort(function (a, b) { return (b.p.me ? 1 : 0) - (a.p.me ? 1 : 0); }).forEach(function (q) {
                 if (!q.p.name) return; var s = q.p.name, px = q.p.me ? 17 : 16, tw = width(s, px, q.p.me ? 650 : 550);
                 [[q.x + q.r + 6, q.y, 'left', q.x + q.r + 4], [q.x - q.r - 6, q.y, 'right', q.x - q.r - 8 - tw], [q.x, q.y - q.r - 12, 'center', q.x - tw / 2], [q.x, q.y + q.r + 13, 'center', q.x - tw / 2]].some(function (c) {
                     var b2 = { x: c[3], y: c[1] - 10, w: tw + 4, h: 20 }; if (!free(b2)) return false; take(b2); names.push([s, c[0], c[1], px, q.p.me ? 650 : 550, c[2]]); return true; });
             });
+
+            // stops of a planned route
+            (d.stops || []).forEach(function (q) { var z = S(q.x, q.y); if (z.off) return; var b2 = { x: z.x - 13, y: z.y - 13, w: 26, h: 26 }; if (!free(b2)) { b2.y -= 20; b2.x += 14; } take(b2); pins.push([q.n, b2.x + 13, b2.y + 13]); });
 
             // numbers of the slopes
             if (!o.bare && k > .024) R.groups.slice().sort(function (a, b) { return b.len - a.len; }).forEach(function (q) {
@@ -188,6 +191,7 @@ var SkiMap = (function () {
             if (!o.bare && k > .03) R.peaks.forEach(function (p) { var s = p.name + ' ' + Math.round(p.h), tw = width(s, 13, 500), z = S(p.x, p.y), x = z.x, y = z.y, b2 = { x: x - 6, y: y - 8, w: tw + 20, h: 17 }; if (z.off || !free(b2)) return; take(b2); g.beginPath(); g.moveTo(x - 5, y + 4); g.lineTo(x, y - 5); g.lineTo(x + 5, y + 4); g.closePath(); g.fillStyle = mut; g.fill(); text(s, x + 9, y, 13, mut, 500); });
 
             if (mt) { g.beginPath(); g.moveTo(mt.x, mt.y); g.lineTo(mt.x, mt.y - 32); g.lineTo(mt.x + 1, mt.y - 32); g.lineWidth = 6; g.strokeStyle = land; g.stroke(); g.beginPath(); g.moveTo(mt.x, mt.y); g.lineTo(mt.x, mt.y - 32); g.lineWidth = 3; g.strokeStyle = ink; g.stroke(); g.beginPath(); g.moveTo(mt.x, mt.y - 33); g.lineTo(mt.x - 17, mt.y - 26); g.lineTo(mt.x, mt.y - 19); g.closePath(); g.fillStyle = ink; g.fill(); g.beginPath(); g.arc(mt.x, mt.y, 5, 0, 7); g.fill(); }
+            pins.forEach(function (n) { g.beginPath(); g.arc(n[1], n[2], 13, 0, 7); g.fillStyle = me; g.fill(); g.lineWidth = 2.5; g.strokeStyle = ink; g.stroke(); g.font = '650 15px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#0b0d0f'; g.fillText(n[0], n[1], n[2] + 1); });
             names.forEach(function (n) { text(n[0], n[1], n[2], n[3], ink, n[4], n[5]); });
             ppl.sort(function (a, b) { return (a.p.me ? 1 : 0) - (b.p.me ? 1 : 0); }).forEach(function (q) {
                 g.globalAlpha = q.p.stale || q.off ? .45 : 1; g.beginPath(); g.arc(q.x, q.y, q.r + 3, 0, 7); g.fillStyle = q.p.me ? ink : land; g.fill(); g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fillStyle = q.p.me ? me : ink; g.fill(); g.globalAlpha = 1;

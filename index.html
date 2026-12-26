@@ -30,13 +30,43 @@
     <section class="view" id="v-resort">
         <div class="mapfull" id="resortMap"></div>
         <div class="maphead"><div><h1 id="resName"></h1><div class="sub1" id="resSub"></div></div><button class="x round" data-go="home" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-        <div class="resfoot">
-            <div class="chips" id="areaChips"></div>
-            <div class="pick" id="resPick" hidden></div>
-            <div id="resActs">
-                <button class="row plain" data-go="list"><span>Pisten und Lifte</span><b id="resCount"></b></button>
+        <div class="sheet" id="resSheet">
+            <button class="lip"><i></i></button>
+            <div class="peek">
+                <div class="pick" id="resPick" hidden></div>
+                <div id="resActs">
+                    <div class="chips hscroll" id="areaChips"></div>
+                    <button class="btn me" id="btnDay"><span>Skitag starten</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                </div>
+            </div>
+            <div class="more" id="resMore">
+                <button class="row" data-go="route"><span>Route planen</span><b class="mut" id="routeN"></b></button>
+                <button class="row" data-go="list"><span>Pisten und Lifte</span><b id="resCount"></b></button>
                 <button class="row" id="btnDemo"><span>Demo-Skitag ansehen</span><b class="mut">mit fünf Leuten</b></button>
-                <button class="btn me" id="btnDay"><span>Skitag starten</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Plan a route (js/route.js) -->
+    <section class="view" id="v-route">
+        <div class="mapfull" id="routeMap"></div>
+        <div class="maphead"><div><h1>Route</h1></div><button class="x round" id="routeClose" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="sheet" id="routeSheet">
+            <button class="lip"><i></i></button>
+            <div class="peek">
+                <div id="routeSum"></div>
+                <button class="btn me" id="routeGo" hidden><span>Los, führ mich</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+            <div class="more scrolls">
+                <button class="btn line" id="routeEnd" hidden>Navigation beenden</button>
+                <div id="routeStops"></div>
+                <input type="text" id="routeFind" aria-label="Piste, Lift oder Hütte suchen" placeholder="Piste, Lift oder Hütte suchen" autocomplete="off">
+                <div id="routeHits"></div>
+                <button class="switchrow" id="routeEasy" aria-pressed="false"><span><b>Schwarze Pisten meiden</b><small>Für den Weg zwischen deinen Stopps</small></span><i class="switch"></i></button>
+                <button class="switchrow" id="routeVoice" aria-pressed="true"><span><b>Ansagen</b><small>Sagt dir kurz vorher, wo es abgeht</small></span><i class="switch"></i></button>
+                <button class="btn line" id="routeSend" hidden>An die Gruppe schicken</button>
+                <button class="row del" id="routeClear" hidden><span>Route leeren</span></button>
+                <p class="note">Die App weiß nicht, was heute offen ist. Es gilt, was vor Ort steht.</p>
             </div>
         </div>
     </section>
@@ -63,22 +93,26 @@
 
     <!-- On the mountain -->
     <section class="view live" id="v-live">
-        <div class="livemap">
-            <div class="mapfull" id="liveMap"></div>
-            <div class="mapcard num">
-                <div class="maprow"><span class="mapbig"><b id="big">--</b><small id="bigUnit"></small></span><span class="maptxt"><span id="nowL"></span><span id="nowR"></span></span></div>
-                <div class="nowbar" id="nowBar" hidden><i id="nowFill"></i></div>
-            </div>
+        <div class="mapfull" id="liveMap"></div>
+        <div class="mapcard num" id="topCard">
+            <div class="maprow"><span class="mapbig"><b id="big">--</b><small id="bigUnit"></small></span><span class="maptxt"><span id="nowL"></span><span id="nowR"></span></span></div>
             <button class="meetbar" id="meetBar" hidden></button>
-            <button class="mappill" id="btnAll"></button>
-            <div class="pick float" id="livePick" hidden></div>
+            <div class="nowbar" id="nowBar" hidden><i id="nowFill"></i></div>
         </div>
-        <div class="who" id="who"></div>
-        <div id="simbar" hidden><span class="simtag">Demo</span><div class="tabs" role="group" aria-label="Zeitraffer"><button data-warp="1" class="on">×1</button><button data-warp="5">×5</button><button data-warp="20">×20</button></div></div>
-        <div class="acts"><button class="act me" id="btnMeet">Treffpunkt</button><button class="act" id="btnMsg">Nachricht</button></div>
-        <div class="livenav">
-            <button id="btnPocket" class="inweb">Einstecken</button>
-            <button id="btnStop">Beenden</button>
+        <button class="mappill" id="btnAll"></button>
+        <div class="pick float" id="livePick" hidden></div>
+        <div id="simbar" hidden><div class="tabs" role="group" aria-label="Zeitraffer"><button data-warp="1" class="on">×1</button><button data-warp="5">×5</button><button data-warp="20">×20</button></div></div>
+        <div class="sheet" id="liveSheet">
+            <button class="lip"><i></i></button>
+            <div class="more">
+                <div class="who hscroll" id="who"></div>
+                <div class="acts"><button class="act me" id="btnMeet">Treffpunkt</button><button class="act" id="btnMsg">Nachricht</button></div>
+                <div class="livenav">
+                    <button data-go="route">Route</button>
+                    <button id="btnPocket" class="inweb">Einstecken</button>
+                    <button id="btnStop">Beenden</button>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -112,6 +146,7 @@
             <p>Die Karte zeigt alle. Unter der Karte steht, wer gerade auf welcher Piste oder in welchem Lift ist. Tippe auf einen Namen, um hinzuspringen.</p>
             <p>Im Lift leuchtet der Bildschirm und zählt die Minuten bis oben. Dann hast du die Hände frei.</p>
             <p>„3D“ auf der Karte stellt den Berg auf. Zwei Finger nach oben oder unten kippen ihn, eine Drehung dreht ihn.</p>
+            <p>„Route“ plant deinen Tag: Tippe Lifte, Pisten und Hütten an. Unterwegs zeigt und sagt dir die App, wo es weitergeht. Fährst du woanders, rechnet sie neu.</p>
             <p>„Treffpunkt“ schlägt vor, wo alle am schnellsten sind, und zeigt jedem den Weg über Pisten und Lifte.</p></div></details>
         <details class="fold"><summary>Handy in der Tasche</summary><div class="note"><p class="inapp">Sperr das Handy und steck es ein. Die Gruppe sieht dich weiter, und Nachrichten kommen als Mitteilung an.</p><p class="inweb">Ist der Bildschirm aus, bekommt der Browser keinen Standort mehr. Tippe vor der Abfahrt auf „Einstecken“: Der Bildschirm wird schwarz und reagiert nicht auf Berührungen, bleibt aber an.</p><p>Kälte leert den Akku. Trag das Handy am Körper.</p></div></details>
         <details class="fold"><summary>Standort und Datenschutz</summary><div class="note"><p>Dich sieht nur deine Gruppe, und nur bis du den Skitag beendest. Positionen verlassen das Handy verschlüsselt. Der Schlüssel steht hinter dem # des Gruppenlinks und geht nie an einen Server.</p><p>Skitage liegen nur auf diesem Handy, außer du legst ein Konto an.</p></div></details>
@@ -185,6 +220,8 @@
 <script src="js/ui.js"></script>
 <script src="js/messages.js"></script>
 <script src="js/meet.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/route.js"></script>
 <script src="js/summary.js"></script>
 <script src="js/account.js"></script>
 <script src="js/app.js"></script>

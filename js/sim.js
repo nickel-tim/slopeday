@@ -52,6 +52,7 @@ var Sim = (function () {
         }
         function think(p) {
             if (sim.meet) { p.plan = p.node === sim.meet.node ? [] : route(p, sim.meet.node) || []; p.there = !p.plan.length; if (p.there) p.wait = 1e9; return; }
+            var gd = p.me && sim.guide ? sim.guide(p.node) : null; if (gd) { p.plan = gd; return; }                // follows the route you planned
             for (var i = 0; i < 6; i++) {
                 var l = p.go[p.next++ % p.go.length]; if (p.node === l.n1) continue;
                 var w = p.node === l.n0 ? [] : route(p, l.n0); if (!w) continue;
@@ -62,6 +63,7 @@ var Sim = (function () {
             sim.meet = m; sim.meetAt = sim.t; sim.all = null;
             crew.forEach(function (p) { p.there = false; if (p.wait > 1e6) p.wait = 5 + rnd() * 20; p.plan = p.edge ? [p.edge] : []; p.redo = true; if (!p.edge) p.plan = []; });
         };
+        sim.lead = function (f) { sim.guide = f; crew.forEach(function (p) { if (p.me && !sim.meet) { p.redo = true; p.plan = []; } }); };       // f(node) -> edges or null
         function move(p) {
             if (p.wait > 0) { p.wait--; p.v = 0; return; }
             if (!p.edge) {

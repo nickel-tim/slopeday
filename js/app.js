@@ -67,6 +67,7 @@
     async function onWire(str) { var m = await Crypt.open(key, str); if (m && m.i && m.i !== me.id) receive(m); }
     function receive(m) {
         if (m.q) { Msg.receive(m); return; }
+        if (m.rt) { if (running) offered(m); return; }
         if (!isLive()) { lobbyGet(m); return; }
         if (typeof m.la !== 'number' || typeof m.lo !== 'number') return;
         heard(m.i, typeof m.n === 'string' ? m.n.slice(0, 14) : T('Gast'), { lat: m.la, lon: m.lo, speed: typeof m.v === 'number' ? m.v : null, ele: typeof m.e === 'number' ? m.e : null, t: typeof m.t === 'number' ? m.t : Date.now() });
@@ -89,6 +90,7 @@
         if (c.accuracy > 120) return;                                  // in a cabin made of metal GPS sometimes only guesses
         heard(me.id, me.name, f); var l = track[track.length - 1]; if (!l || t - l.t > 3500) track.push({ lat: f.lat, lon: f.lon, t: t });
         if (Date.now() - lastSend > SEND_MS) { lastSend = Date.now(); Net.poke(); sendMine(); }
+        if (Native.away()) { calc(); navTick(); var gd = coming(); if (gd) Route.say(gd, people[me.id].st); }
         if ((document.hidden || Native.away()) && Date.now() - lastDraft > 60000) { lastDraft = Date.now(); Days.draft(R.key, track); }
     }
     function onGpsError(m, no) { if (no && Native.on && confirm(m + '\n\n' + T('Einstellungen öffnen?'))) Native.settings(); UI.net('err', m); lobbyNote = m; if (!running) lobbyDraw(); }
@@ -125,14 +127,35 @@
         Object.keys(people).forEach(function (id) {
             var p = people[id]; if (there(p)) { etas[id] = 0; if (id === me.id) way = null; return; }
             var res = Resorts.reach(R, p.count.tracker.entry()); etas[id] = res.t[meet.spot.node];
-            if (id === me.id) { var n = Resorts.trail(res, meet.spot.node); way = n ? { nodes: n, legs: Resorts.legs(R, res, n) } : null; }
+            if (id === me.id) { var n = Resorts.trail(res, meet.spot.node); way = n ? { nodes: n, edges: Route.edges(res, meet.spot.node) } : null; }
         });
     }
-    function eta(id) { var t = etas[id]; return t === undefined ? '' : t === 0 ? T('da') : isFinite(t) ? T('{n} Min.', { n: UI.mins(t) }) : '–'; }
-    function legsHtml(max) {
-        if (!way || !way.legs.length) return '';
-        var l = way.legs, cut = l.length > max; return l.slice(0, max).map(function (x) { return x.lift ? UI.badge(x.what, true) + '<em>' + esc(x.what.name) + '</em>' : UI.badge(x.what, true) + (x.what.ref ? '' : '<em>' + esc(UI.label(x.what)) + '</em>'); }).join('') + (cut ? '<em>…</em>' : '');
+    /* Guidance along your route; a meeting point goes first, the route waits */
+    var rs = null, lastNav = 0;
+    function navTick() {
+        var p = people[me.id]; if (!Route.on() || !p || !p.st || Date.now() - lastNav < (sim ? 300 : 1200)) return; lastNav = Date.now(); if (meet && !meet.off) return;
+        rs = Route.update(p.st, p.count.tracker.entry()) || rs;
+        if (rs && rs.done) { rs = null; Route.end(); if (sim) sim.lead(null); Msg.note(T('Route geschafft'), T('Du bist alles gefahren.'), 'ok'); }
     }
+    function coming() { var p = people[me.id], on = meet && !meet.off, ed = on ? way && way.edges : rs && rs.edges; return p && p.st && ed && ed.length ? Route.guide(R, ed, p.st) : null; }
+    function stepHtml(g, st) {
+        if (!g) return ''; var a = Math.max(-150, Math.min(150, g.deg)), up = st.mode === 'lift';
+        return '<span class="turn">' + (g.last ? UI.icon('flag') : g.lift ? UI.icon('lift') : '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(' + Math.round(up ? 0 : a) + 'deg)"><path d="M12 20V4M5 11l7-7 7 7"/></svg>') + '</span><span class="tstep"><b class="num">' + (up ? T('Oben') : g.m < 25 ? T('Jetzt') : UI.dist(g.m)) + '</b><em>' + (g.last ? T('bis zum Ziel') : (g.lift ? T('zum') : up ? T('weiter auf') : Route.word(g)) + ' ' + UI.badge(g.what, true) + ' ' + esc(g.what.name || (g.what.ref ? '' : UI.label(g.what)))) + '</em></span>';
+    }
+    function startRoute(stops, easy) {
+        if (!isLive()) { Route.end(); pending = { stops: stops, easy: easy }; go('lobby'); return; }
+        Route.go(R, stops, easy); rs = null; lastNav = 0; if (sim) sim.lead(Route.ahead); go('live'); toGroup();
+    }
+    function endRoute() { Route.end(); rs = null; if (sim) sim.lead(null); go('live'); }
+    var pending = null;
+    function offered(m) {                                              // somebody sends a route
+        var l = m.rt && m.rt.r === R.key ? Route.read(m.rt.s) : []; if (!l.length || seenRt === m.i + m.t) return; seenRt = m.i + m.t; var easy = !!m.rt.e, el = $('livePick'), n = typeof m.n === 'string' ? m.n.slice(0, 14) : T('Gast');
+        open = null; el._h = null; el.classList.remove('person'); el.innerHTML = '<div class="pt"><b>' + T('{n} schickt eine Route', { n: esc(n) }) + '</b><button class="x" data-x aria-label="' + esc(T('Schließen')) + '">' + UI.icon('x') + '</button></div><p>' + l.map(function (x) { return esc(x.name); }).join(', ') + '</p><button class="btn me" data-m><span>' + T('Mitfahren') + '</span>' + UI.icon('arrow') + '</button>'; el.hidden = false;
+        el.querySelector('[data-x]').onclick = function () { el.hidden = true; }; el.querySelector('[data-m]').onclick = function () { el.hidden = true; Route.adopt(l, easy); startRoute(l, easy); };
+        if (Native.on) { Native.buzz(); Native.notify(T('{n} schickt eine Route', { n: n }), l.map(function (x) { return x.name; }).join(', ')); }
+    }
+    var seenRt = '';
+    function eta(id) { var t = etas[id]; return t === undefined ? '' : t === 0 ? T('da') : isFinite(t) ? T('{n} Min.', { n: UI.mins(t) }) : '–'; }
 
     /* ---------------- Live screen ---------------- */
     function render() {
@@ -148,8 +171,10 @@
         html('nowL', o.l); $('nowR').textContent = o.r; $('nowBar').hidden = o.part === null; $('nowFill').style.width = Math.round((o.part || 0) * 100) + '%';
         if ($('v-live').classList.contains('up') !== up) { $('v-live').classList.toggle('up', up); chrome(); }
         calc();
-        var on = meet && !meet.off; $('meetBar').hidden = !on; $('v-live').classList.toggle('meeting', !!on);
-        if (on) html('meetBar', '<b>' + esc(meet.name) + '</b><strong class="num">' + (there(mine || {}) ? T('Du bist da') : eta(me.id)) + '</strong>' + (way ? '<span class="legs">' + legsHtml(7) + '</span>' : ''));
+        navTick(); var on = meet && !meet.off, gd = coming(), nv = !on && Route.on(); $('meetBar').hidden = !on && !nv; $('topCard').classList.toggle('guided', !!(on || nv));
+        if (on) html('meetBar', stepHtml(there(mine || {}) ? null : gd, s) + '<b class="to">' + esc(meet.name) + '</b><strong class="num">' + (there(mine || {}) ? T('Du bist da') : eta(me.id)) + '</strong>');
+        else if (nv) html('meetBar', !rs ? '<b class="to">' + T('Suche den Weg …') + '</b><strong></strong>' : (rs.edges ? stepHtml(gd, s) : '') + '<b class="to">' + T('{a} von {b}: {n}', { a: rs.n, b: rs.of, n: esc(rs.stop.name) }) + '</b><strong class="num">' + (rs.edges ? Route.time(rs.secs) : T('kein Weg')) + '</strong>');
+        if (gd && s && (!sim || warp === 1)) Route.say(gd, s);
         whoRow(on); drawLive(); if (open !== null) personCard();
     }
     function html(id, h) { var el = $(id); if (el._h !== h) { el.innerHTML = h; el._h = h; } }
@@ -167,7 +192,7 @@
     /* Numbers of the day so far. His phone sends its own, they also cover the time before you joined; until then what was seen here. */
     function sums(p) { var c = p.count; return p.sum ? { drop: p.sum[0], dist: p.sum[1], runs: p.sum[2], top: p.sum[3] / 10 } : { drop: c.drop, dist: c.dist, runs: c.count(), top: c.top }; }
     var open = null;                                                   // whose card is open
-    function jump(id) { if (!people[id] || !people[id].st) return; open = id; follow = false; liveMap.free(); liveMap.set({ pick: null }); render(); }
+    function jump(id) { if (!people[id] || !people[id].st) return; open = id; follow = false; liveMap.free(); liveMap.set({ pick: null }); render(); liveMap.free(); personCard(); }
     function personCard() {
         var el = $('livePick'), p = people[open]; if (!p) { open = null; el.hidden = true; return; }
         var w = place(p), s = p.st, q = sums(p), t = now(), gone = t - p.seen > LOST_MS, mine = people[me.id], me2 = open === me.id, on = meet && !meet.off;
@@ -178,7 +203,7 @@
             '<div class="pstats">' + n(gone ? '–' : v, T('jetzt'), 'km/h') + n(UI.thou(q.drop), T('bergab'), 'm') + n(I18n.num(q.dist / 1000, 1), T('auf Pisten'), 'km') + n(q.runs, T('Abfahrten')) + n(Math.round(q.top * 3.6), T('Spitze'), 'km/h') + n(s.h === null ? '–' : UI.thou(s.h), T('Höhe'), 'm') + '</div>' +
             (far !== null || on ? '<p>' + (far !== null ? T('{d} von dir entfernt', { d: UI.dist(far) }) : '') + (on && !gone && eta(open) ? (far !== null ? ', ' : '') + T('{t} zum Treffpunkt', { t: eta(open) }) : '') + '</p>' : ''));
         el.classList.add('person'); el.hidden = false;
-        if (Date.now() - liveMap.moved() > 15000) liveMap.show([{ lat: p.lat, lon: p.lon }], [on ? 250 : 180, 60, 330], 700);
+        if (Date.now() - liveMap.moved() > 15000) liveMap.show([{ lat: p.lat, lon: p.lon }], room(30), 700);
     }
     function closePerson() { if (open === null) return; open = null; $('livePick').hidden = true; toGroup(); }
     function toGroup() { if (open !== null) { open = null; $('livePick').hidden = true; } follow = true; if (liveMap) liveMap.free(); render(); }
@@ -186,9 +211,9 @@
     function dots() { var t = now(); return Object.keys(people).map(function (id) { var p = people[id]; return { id: id, lat: p.lat, lon: p.lon, name: id === me.id ? T('Du') : p.name, me: id === me.id, stale: t - p.seen > LOST_MS, h: p.st && p.st.mode === 'lift' ? p.st.h + 6 : null }; }); }
     function drawLive() {
         if (!liveMap) return; var on = meet && !meet.off, ds = dots();
-        liveMap.set({ resort: R, people: ds, meet: on ? meet : null, way: on && way ? way.nodes : null });
-        if (follow && ds.length && Date.now() - liveMap.moved() > 15000) { var pts = ds.filter(function (d) { return !d.stale; }).map(function (d) { return { lat: d.lat, lon: d.lon }; }); if (on) pts.push({ lat: meet.lat, lon: meet.lon }); liveMap.show(pts, [on ? 250 : 190, 60, 70], 1100); }
-        $('btnAll').textContent = follow ? T('Ganzes Gebiet') : T('Zur Gruppe');
+        liveMap.set({ resort: R, people: ds, meet: on ? meet : null, way: on ? way && way.nodes : Route.on() && rs && rs.all && rs.all.length > 1 ? rs.all : null });
+        if (follow && ds.length && Date.now() - liveMap.moved() > 15000) { var pts = ds.filter(function (d) { return !d.stale; }).map(function (d) { return { lat: d.lat, lon: d.lon }; }); if (on) pts.push({ lat: meet.lat, lon: meet.lon }); liveMap.show(pts, room(), 1100); }
+        var wide = follow && Date.now() - liveMap.moved() > 15000, ba = $('btnAll'); if (ba._w !== wide || !ba.firstChild) { ba._w = wide; ba.classList.toggle('sq', wide); ba.innerHTML = wide ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>' : esc(T('Zur Gruppe')); if (wide) ba.setAttribute('aria-label', T('Ganzes Gebiet')); else ba.removeAttribute('aria-label'); }
     }
     /* Card for what was tapped on a map */
     function card(el, q, map, live) {
@@ -197,9 +222,10 @@
         if (q.hut) { t = q.hut.name; sub = (q.hut.bar ? T('Bar') : T('Hütte')) + ', ' + UI.thou(q.hut.h) + ' m'; s = Resorts.spots(R).filter(function (x) { return x.id === q.hut.id; })[0]; }
         else if (q.lift) { t = q.lift.name; sub = UI.kind(q.lift) + ', ' + T('{n} Min.', { n: Math.round(q.lift.min) || 1 }) + ', ' + T('{n} m hoch', { n: UI.thou(q.lift.h1 - q.lift.h0) }); s = Resorts.spots(R).filter(function (x) { return x.id === q.lift.id + (q.end || 'top'); })[0]; }
         else { t = UI.label(q.group); sub = UI.color(q.group.d) + ', ' + UI.dist(q.group.len) + ', ' + T('von {a} auf {b} m', { a: UI.thou(q.group.top), b: UI.thou(q.group.low) }); }
-        el.innerHTML = '<div class="pt">' + (w ? UI.badge(w) : '<span class="badge lift">' + UI.icon('hut') + '</span>') + '<b>' + esc(t) + '</b><button class="x" data-x aria-label="' + esc(T('Schließen')) + '">' + UI.icon('x') + '</button></div><p>' + esc(sub) + '</p>' + (live && s ? '<button class="btn me" data-m><span>' + (q.lift ? T('Hier treffen: {k}', { k: Meet.kind(s) }) : T('Hier treffen')) + '</span>' + UI.icon('arrow') + '</button>' : '');
+        el.innerHTML = '<div class="pt">' + (w ? UI.badge(w) : '<span class="badge lift">' + UI.icon('hut') + '</span>') + '<b>' + esc(t) + '</b><button class="x" data-x aria-label="' + esc(T('Schließen')) + '">' + UI.icon('x') + '</button></div><p>' + esc(sub) + '</p>' + '<button class="btn line" data-r>' + (live ? T('Dorthin führen') : T('Zur Route hinzufügen')) + '</button>' + (live && s ? '<button class="btn me" data-m><span>' + (q.lift ? T('Hier treffen: {k}', { k: Meet.kind(s) }) : T('Hier treffen')) + '</span>' + UI.icon('arrow') + '</button>' : '');
         el.hidden = false; map.set({ pick: w || null });
-        el.querySelector('[data-x]').onclick = function () { card(el, null, map); syncRes(); }; var b = el.querySelector('[data-m]'); if (b) b.onclick = function () { card(el, null, map); chosen(s); follow = true; liveMap.free(); render(); };
+        el.querySelector('[data-x]').onclick = function () { card(el, null, map); syncRes(); }; el.querySelector('[data-r]').onclick = function () { var id = (w || q.hut).id; card(el, null, map); if (live) startRoute([Route.stop(R, id)], false); else { syncRes(); Route.add(id); go('route'); } };
+        var b = el.querySelector('[data-m]'); if (b) b.onclick = function () { card(el, null, map); chosen(s); follow = true; liveMap.free(); render(); };
     }
 
     /* ---------------- Demo ---------------- */
@@ -218,10 +244,11 @@
     function syncWarp() { document.querySelectorAll('[data-warp]').forEach(function (b) { b.classList.toggle('on', +b.dataset.warp === warp); }); }
 
     /* ---------------- A day from start to end ---------------- */
-    function fresh() { people = {}; track = []; meet = null; etas = {}; way = null; follow = true; open = null; $('livePick').hidden = true; if (liveMap) { liveMap.free(); liveMap.set({ pick: null, way: null, meet: null }); } }
+    function fresh() { people = {}; track = []; meet = null; etas = {}; way = null; follow = true; open = null; rs = null; Route.end(); $('livePick').hidden = true; if (liveMap) { liveMap.free(); liveMap.set({ pick: null, way: null, meet: null }); } }
     async function start() {
         if (isLive() || !R) return; lobbyClose(true); fresh(); running = true; if (myFix && Date.now() - (myFix.timestamp || 0) < 15000) onFix(myFix);
         go('live'); Sensors.keepAwake(true); Native.ready(); if (!Sensors.startGps(onFix, onGpsError)) UI.net('err', T('Kein GPS verfügbar')); startNet();
+        if (pending) { var q = pending; pending = null; Route.go(R, q.stops, q.easy); render(); }
     }
     function stop() {
         var demoRun = !!sim, t = now(), mine = people[me.id], others = Object.keys(people).filter(function (id) { return id !== me.id; }).map(function (id) { var p = people[id]; return { name: p.name, drop: Math.round(p.count.drop), km: Math.round(p.count.dist / 100) / 10 }; });
@@ -263,14 +290,15 @@
     /* ---------------- Resort ---------------- */
     function setResort(k) { if (R && R.key === k) return; R = Resorts.get(k); store('ski:resort', k); area = null; }
     function resort() {
-        if (!resortMap) resortMap = SkiMap.mount($('resortMap'), { tilt: true, reserve: [[0, 0, 250, 122], [-90, 0, 90, 96]], onPick: function (q) { card($('resPick'), q, resortMap); syncRes(); } });
+        if (!resortMap) resSheet = Sheet.make($('resSheet'), { changed: function () { if (resortMap && isView('resort') && $('resPick').hidden && !resortMap.moved()) showArea(); } }); resSheet.fresh();
+        if (!resortMap) resortMap = SkiMap.mount($('resortMap'), { tilt: true, onMove: function () { resSheet.close(); }, reserve: function (H) { return [[0, 0, 250, 122], [-90, 0, 90, 156], [0, H - resSheet.height(), 0, 900]]; }, onPick: function (q) { card($('resPick'), q, resortMap); syncRes(); } });
         $('resName').textContent = R.name; $('resSub').textContent = R.sub; $('resPick').hidden = true;
         $('resCount').textContent = T('{a} Lifte, {b} km', { a: R.lifts.filter(function (l) { return l.kind !== 'carpet'; }).length, b: Math.round(R.km) });
         $('areaChips').innerHTML = '<button data-ar="">' + T('Alles') + '</button>' + R.areas.map(function (a) { return '<button data-ar="' + a[1] + '">' + esc(a[0]) + '</button>'; }).join('');
-        resortMap.set({ resort: R, pick: null }); syncRes(); showArea();
+        resortMap.free(); resSheet.open(); resortMap.set({ resort: R, pick: null }); syncRes(); showArea(); var rn = Route.count(); $('routeN').textContent = rn ? rn === 1 ? T('1 Stopp') : T('{n} Stopps', { n: rn }) : T('mit Navigation');
     }
-    function showArea() { document.querySelectorAll('[data-ar]').forEach(function (b) { b.classList.toggle('on', b.dataset.ar === (area || '')); }); requestAnimationFrame(function () { resortMap.fit(R.box(area), [120, 30, document.querySelector('.resfoot').offsetHeight + 14]); }); }
-    function syncRes() { var p = !$('resPick').hidden; $('resActs').hidden = p; $('areaChips').hidden = p; }
+    function showArea() { document.querySelectorAll('[data-ar]').forEach(function (b) { b.classList.toggle('on', b.dataset.ar === (area || '')); }); resortMap.free(); requestAnimationFrame(function () { resortMap.fit(R.box(area), [120, 30, resSheet.height() + 14]); }); }
+    function syncRes() { var p = !$('resPick').hidden; $('resActs').hidden = $('resMore').hidden = p; }
     function lists() {
         document.querySelectorAll('[data-lt]').forEach(function (b) { b.classList.toggle('on', b.dataset.lt === listTab); }); var h = '';
         if (listTab === 'huts') h = R.huts.map(function (x) { return '<button class="lrun" data-hut="' + x.id + '"><span class="badge lift">' + UI.icon(x.bar ? 'drink' : 'hut') + '</span><span><b>' + esc(x.name) + '</b><small>' + (x.bar ? T('Bar') : T('Hütte')) + '</small></span><span class="lv num">' + UI.thou(x.h) + ' m</span></button>'; }).join('');
@@ -298,11 +326,11 @@
     }
 
     /* ---------------- Pages ---------------- */
-    var VIEWS = ['home', 'resort', 'list', 'lobby', 'live', 'days', 'more', 'account', 'users'];
+    var VIEWS = ['home', 'resort', 'list', 'lobby', 'live', 'days', 'more', 'account', 'users', 'route'];
     function isView(v) { return $('v-' + v).classList.contains('active'); }
     function go(v, back) {
         VIEWS.forEach(function (x) { $('v-' + x).classList.toggle('active', x === v); }); $('v-' + v).scrollTop = 0; document.body.dataset.view = v; document.body.classList.toggle('riding', v === 'live'); if (v !== 'lobby') lobbyClose(isLive()); chrome();
-        if (v === 'home') home(); if (v === 'resort') resort(); if (v === 'list') lists(); if (v === 'lobby') lobbyOpen(); if (v === 'days') days(); if (v === 'account') Account.draw(); if (v === 'users') Account.drawUsers($('usersRoot')); if (v === 'live') { mountLive(); render(); }
+        if (v === 'home') home(); if (v === 'resort') resort(); if (v === 'list') lists(); if (v === 'lobby') lobbyOpen(); if (v === 'days') days(); if (v === 'account') Account.draw(); if (v === 'route') Route.open(); if (v !== 'lobby' && v !== 'live') pending = null; if (v === 'users') Account.drawUsers($('usersRoot')); if (v === 'live') { mountLive(); liveSheet.open(); render(); }
         if (!back) hist(v === 'home' ? 'home' : 'page');
     }
     function hist(w) { if (w === 'page' && !(history.state && history.state.gr)) history.pushState({ gr: 1 }, ''); }
@@ -310,10 +338,18 @@
     window.addEventListener('popstate', function () {
         if (history.state && history.state.gr) return; var stay = true;
         if (!$('pocket').hidden) { /* asleep */ } else if (!$('msgPanel').hidden) $('msgPanel').hidden = true; else if (!$('meetPage').hidden) Meet.hide(); else if (!$('sum').hidden) { closeDay(); stay = !isView('home'); }
-        else if (isView('live')) { if (sim) stop(); else $('endOverlay').hidden = false; } else if (isView('list') || isView('lobby')) go('resort', true); else if (isView('users')) go('account', true); else if (isView('account')) go('more', true); else { go('home', true); stay = false; }
+        else if (isView('live')) { if (sim) stop(); else $('endOverlay').hidden = false; } else if (isView('list') || isView('lobby')) go('resort', true); else if (isView('users')) go('account', true); else if (isView('route')) go(isLive() ? 'live' : 'resort', true); else if (isView('account')) go('more', true); else { go('home', true); stay = false; }
         if (stay) hist('page');
     });
-    function mountLive() { if (!liveMap) liveMap = SkiMap.mount($('liveMap'), { tilt: true, reserve: function () { return [[0, 0, 0, $('meetBar').hidden ? 132 : 218]]; }, onPick: function (q) { if (q && q.person && !picking) { jump(q.person); return; } if (q && q.person) q = null; open = null; $('livePick').classList.remove('person'); $('livePick')._h = null; card($('livePick'), q, liveMap, true); picking = false; }, onMove: function () { $('btnAll').textContent = T('Zur Gruppe'); } }); }
+    var liveSheet = null, resSheet = null;
+    function topH() { return $('topCard').offsetTop + $('topCard').offsetHeight; }
+    /* Free space of the live map: below the card, above the sheet (or the card of a friend) */
+    function room(x) { var h = $('livePick').hidden ? liveSheet.height() : $('livePick').offsetHeight + 16; return [topH() + 40, 50, h + (x || 60)]; }
+    function mountLive() {
+        if (liveMap) { liveSheet.fresh(); return; }
+        liveSheet = Sheet.make($('liveSheet'), { changed: function () { if (isLive()) drawLive(); } });
+        liveMap = SkiMap.mount($('liveMap'), { tilt: true, reserve: function (H) { return [[0, 0, 0, topH() + 4], [0, H - liveSheet.height(), 0, 900]]; }, onPick: function (q) { if (q && q.person && !picking) { jump(q.person); return; } if (q && q.person) q = null; open = null; $('livePick').classList.remove('person'); $('livePick')._h = null; card($('livePick'), q, liveMap, true); picking = false; }, onMove: function () { liveSheet.close(); $('btnAll').textContent = T('Zur Gruppe'); $('btnAll').classList.remove('sq'); } });
+    }
     function chrome() { Theme.chrome(); }
 
     /* Pocket: black and deaf, but the phone stays awake and keeps its GPS */
@@ -326,21 +362,23 @@
         var on = Account.ready(), a = Account.me(); $('accRow').hidden = !on; $('accLine').textContent = a ? a.email : T('Skitage sichern'); document.querySelector('.savehint').hidden = !on || !!a || !Days.list().length;
         if (isView('account')) Account.draw(); if (isView('days') && $('sum').hidden) days(); if (isView('home')) home();
     }
-    function redraw() { if (isView('account')) Account.draw(); if (isView('users')) Account.drawUsers($('usersRoot')); if (isView('home')) home(); if (isView('list')) lists(); if (isView('days')) days(); tileMaps.forEach(function (t) { t.m.draw(); }); [resortMap, liveMap, lobbyMap].forEach(function (m) { if (m) { m.relabel(); m.draw(); } }); }
+    function redraw() { $('btnAll')._w = null; if (liveSheet) liveSheet.fresh(); if (resSheet) resSheet.fresh(); if (isView('account')) Account.draw(); if (isView('route')) Route.redraw(); if (isView('users')) Account.drawUsers($('usersRoot')); if (isView('home')) home(); if (isView('list')) lists(); if (isView('days')) days(); tileMaps.forEach(function (t) { t.m.draw(); }); [resortMap, liveMap, lobbyMap].forEach(function (m) { if (m) { m.relabel(); m.draw(); } }); }
     function relang() { syncMe(); redraw(); Msg.render(); if (isView('resort')) resort(); if (cur) drawDay(); render(); }
 
     function wire() {
         document.addEventListener('click', function (e) {
             var b = e.target.closest && e.target.closest('[data-go],[data-res],[data-ar],[data-lt],[data-lift],[data-grp],[data-hut],[data-day],[data-warp],[data-who]'); if (!b) return; var d = b.dataset;
             if (d.go) go(d.go); else if (d.res) { setResort(d.res); go('resort'); } else if (d.who) jump(d.who); else if (d.ar !== undefined) { area = d.ar || null; showArea(); } else if (d.lt) { listTab = d.lt; lists(); } else if (d.warp) { warp = +d.warp; syncWarp(); } else if (d.day) { var x = Days.get(d.day); if (x) openDay(x); else { b.classList.add('wait'); Account.fetchDay(d.day).then(function (y) { b.classList.remove('wait'); if (isView('days')) openDay(y); }, function (e) { b.classList.remove('wait'); alert(e.message || T('Keine Verbindung.')); }); } }
-            else { go('resort'); var q = d.lift ? { lift: R.lifts.filter(function (l) { return l.id === d.lift; })[0] } : d.grp ? { group: R.groups.filter(function (g) { return g.id === d.grp; })[0] } : { hut: R.huts.filter(function (h) { return h.id === d.hut; })[0] }; card($('resPick'), q, resortMap); syncRes(); requestAnimationFrame(function () { requestAnimationFrame(function () { resortMap.show(q.lift ? q.lift.pts : q.group ? [].concat.apply([], q.group.runs.map(function (r) { return r.pts; })) : [q.hut], [130, 50, document.querySelector('.resfoot').offsetHeight + 30], 1100); }); }); }
+            else { go('resort'); var q = d.lift ? { lift: R.lifts.filter(function (l) { return l.id === d.lift; })[0] } : d.grp ? { group: R.groups.filter(function (g) { return g.id === d.grp; })[0] } : { hut: R.huts.filter(function (h) { return h.id === d.hut; })[0] }; card($('resPick'), q, resortMap); syncRes(); requestAnimationFrame(function () { requestAnimationFrame(function () { resortMap.show(q.lift ? q.lift.pts : q.group ? [].concat.apply([], q.group.runs.map(function (r) { return r.pts; })) : [q.hut], [130, 50, resSheet.height() + 30], 1100); }); }); }
         });
         $('btnPaste').onclick = pasteLink; $('btnDay').onclick = function () { go('lobby'); }; $('btnDemo').onclick = demo; $('btnStart').onclick = start; $('btnShare').onclick = function () { share(this); }; $('livePick').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closePerson(); }); $('who').addEventListener('click', function (e) { if (e.target.closest('.hinvite')) share(e.target); });
         $('btnQr').onclick = function () { $('qrBox').innerHTML = QR.svg(link()); $('qrOverlay').hidden = false; }; $('btnQrClose').onclick = function () { $('qrOverlay').hidden = true; };
         $('btnStop').onclick = function () { if (sim) stop(); else $('endOverlay').hidden = false; }; $('endYes').onclick = function () { $('endOverlay').hidden = true; stop(); }; $('endNo').onclick = function () { $('endOverlay').hidden = true; };
         ['endOverlay', 'qrOverlay'].forEach(function (id) { $(id).addEventListener('click', function (e) { if (e.target === this) this.hidden = true; }); });
-        $('btnMeet').onclick = function () { Meet.show(); hist('page'); }; $('meetBar').onclick = function () { toGroup(); };
-        $('btnAll').onclick = function () { if (open !== null) { closePerson(); return; } if (follow && Date.now() - liveMap.moved() > 15000) { follow = false; liveMap.fit(R.box(), [150, 20, 40]); $('btnAll').textContent = T('Zur Gruppe'); } else { follow = true; liveMap.free(); drawLive(); } };
+        $('btnMeet').onclick = function () { Meet.show(); hist('page'); }; $('meetBar').onclick = function () { if (Route.on() && !(meet && !meet.off)) go('route'); else toGroup(); }; $('routeClose').onclick = function () { go(isLive() ? 'live' : 'resort'); };
+        Route.init({ resort: function () { return R; }, live: isLive, people: function () { return isLive() ? dots() : []; }, here: function () { var p = isLive() && people[me.id], e = p && p.st && p.st.x !== null ? p.count.tracker.entry() : []; return e.length ? e : null; }, start: startRoute, stop: endRoute,
+            send: function (l, easy) { if (sim) return; var m = { i: me.id, n: me.name, t: Date.now(), rt: { r: R.key, e: easy ? 1 : 0, s: l } }; publish(m); setTimeout(function () { publish(m); }, 1500); } });
+        $('btnAll').onclick = function () { if (open !== null) { closePerson(); return; } if (follow && Date.now() - liveMap.moved() > 15000) { follow = false; liveMap.fit(R.box(), room(20)); drawLive(); } else { follow = true; liveMap.free(); drawLive(); } };
         $('btnPocket').onclick = pocket; var po = $('pocketOff'); po.addEventListener('pointerdown', function (e) { e.preventDefault(); po.classList.add('held'); held = setTimeout(wake, 900); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { po.addEventListener(n, function () { clearTimeout(held); po.classList.remove('held'); }); });
         $('sumClose').onclick = function () { closeDay(); redraw(); };
         $('sumActs').addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'share') Summary.share(cur.d, cur.c, cur.R).catch(function () { $('sumMsg').textContent = T('Teilen nicht möglich.'); }); else if (b.dataset.act === 'keep') { closeDay(); go('account'); } else if (b.dataset.act === 'again') { closeDay(); demo(); } else if (confirm(T('Diesen Skitag löschen?'))) { var gone = cur.d.id; Days.remove(gone); Account.removed(gone); closeDay(); go(isView('days') ? 'days' : 'home'); } });

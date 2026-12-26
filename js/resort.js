@@ -174,18 +174,6 @@ var Resorts = (function () {
         var out = [to]; while (res.prev[out[0]] >= 0) out.unshift(res.prev[out[0]]);
         return out;
     }
-    /* The way in steps: [{ lift | group, len, min }], short bits left out */
-    function legs(R, res, nodes) {
-        var out = [];
-        for (var k = 1; k < nodes.length; k++) {
-            var e = res.by[nodes[k]], l = e.by; if (!l) continue;
-            var g = l.lift ? l : l.grp, a = R.N[nodes[k - 1]], b = R.N[nodes[k]], d = Math.hypot(a.x - b.x, a.y - b.y), last = out[out.length - 1];
-            if (last && last.what === g) last.len += d; else out.push({ what: g, lift: !!l.lift, len: d });
-        }
-        out = out.filter(function (x) { return x.lift || x.len > 140; });
-        return out.filter(function (x, i) { return !i || out[i - 1].what !== x.what; });
-    }
-
     /* Places where a group can meet: huts and lift stations */
     function spots(R) {
         if (R.spots) return R.spots;
@@ -197,7 +185,7 @@ var Resorts = (function () {
         return R.spots;
     }
 
-    return { add: add, list: list, get: get, has: has, at: at, reach: reach, trail: trail, legs: legs, spots: spots };
+    return { add: add, list: list, get: get, has: has, at: at, reach: reach, trail: trail, spots: spots };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = Resorts;

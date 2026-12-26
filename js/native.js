@@ -46,6 +46,8 @@ var Native = (function () {
     function notify(title, body, urgent) { if (!on || !away) return; nid++; if (C.getPlatform() === 'android') { quiet(P.Phone.notify({ id: nid, title: title, body: body, channel: urgent ? 'help' : 'group' })); return; } quiet(P.LocalNotifications.schedule({ notifications: [{ id: nid, title: title, body: body, channelId: urgent ? 'help' : 'group' }] })); }
     function clearNotes() { quiet(C.getPlatform() === 'android' ? P.Phone.clear() : P.LocalNotifications.removeAllDeliveredNotifications()); }
 
+    /* Voice of the phone, also with the screen off. false: not here, the page does it */
+    function speak(t, lang) { if (C.getPlatform() !== 'android') return false; quiet(P.Phone.speak({ text: t, lang: lang })); return true; }
     function buzz(urgent) { quiet(urgent ? P.Haptics.vibrate({ duration: 900 }) : P.Haptics.notification({ type: 'WARNING' })); }
 
     /* ---- Sharing ---- */
@@ -75,5 +77,5 @@ var Native = (function () {
     }
 
     return { on: on, away: function () { return away; }, base: function () { return on ? HOME : location.origin + location.pathname; }, gps: gps, stopGps: stopGps, settings: function () { return P.BackgroundGeolocation.openSettings(); },
-             ready: ready, notify: notify, buzz: buzz, shareLink: shareLink, sharePicture: sharePicture, bar: bar, invite: invite, init: init };
+             ready: ready, notify: notify, buzz: buzz, speak: speak, shareLink: shareLink, sharePicture: sharePicture, bar: bar, invite: invite, init: init };
 })();

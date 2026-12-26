@@ -53,6 +53,10 @@ Statische Seite, HTTPS nötig (sonst kein GPS). Cloudflare Workers: Repo verbind
 | `js/resort.js` | Karte auspacken, Netz aus Pisten und Liften, Wege und Zeiten |
 | `js/tracker.js` | aus GPS wird „im Lift“ oder „auf Piste 33“ |
 | `js/skimap.js` | Pistenplan zeichnen und bedienen |
+| `js/route.js` | Route planen, unterwegs führen, ansagen |
+| `js/sheet.js` | die Leiste unten, die sich wegschieben lässt |
+| `js/account.js`, `api/` | freiwilliges Konto: Skitage sichern, Neuigkeiten, Nutzerliste |
+| `js/native.js`, `app/` | Android- und iPhone-App um denselben Code |
 | `js/terrain.js` | der Berg in 3D (WebGL 2): Gelände, Pisten, hängende Lifte |
 | `js/meet.js` | Treffpunkt vorschlagen |
 | `js/day.js`, `js/summary.js` | Skitag zählen, speichern, zeigen |
@@ -67,3 +71,16 @@ Prüfen: `python3 test/check.py` (braucht Playwright und Chrome).
 Pisten, Lifte, Hütten, Orte: © OpenStreetMap-Mitwirkende, [ODbL](https://opendatacommons.org/licenses/odbl/). Das gilt auch für die
 daraus gebauten Dateien in `maps/`. Höhen: Terrain Tiles (Mapzen/Tilezen, u. a. data.gv.at und SRTM) über AWS Open Data.
 Schrift: Host Grotesk (OFL, `fonts/OFL.txt`). Kein offizielles Angebot der Skigebiete.
+
+## Konto einschalten
+
+Ohne diese beiden Geheimnisse zeigt die App kein Konto an. Cloudflare-Dashboard: Workers > slopeday > Settings > Variables and Secrets, Typ „Secret“:
+
+- `RESEND_API_KEY`: Schlüssel von resend.com, verschickt die Anmeldecodes
+- `ADMIN_EMAIL`: Wer sich mit dieser Adresse anmeldet, sieht unter Profil > Konto die Nutzerliste
+
+Vorher die Datenschutzerklärung (`DATENSCHUTZ-ENTWURF.md`) ausfüllen und verlinken. Test: `python3 test/account.py`.
+
+## Apps
+
+Ein Push auf den Branch `apps` baut beide Apps und fährt im Simulator einen Skitag mit gesperrtem Handy (`.github/workflows/apps.yml`, `app/check/`). Ergebnisse: `git fetch origin "+refs/checks/*:refs/checks/*"`.
