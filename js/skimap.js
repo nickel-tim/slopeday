@@ -237,7 +237,7 @@ var SkiMap = (function () {
             if (ter) return !ter.lost(); if (!window.Terrain) return false;
             gc = document.createElement('canvas'); gc.setAttribute('aria-hidden', 'true'); gc.className = 'gl'; root.insertBefore(gc, cv);
             try { ter = Terrain.create(gc); } catch (e) { ter = null; if (window.console) console.warn(e); }
-            if (!ter) { gc.remove(); gc = null; if (btn) btn.hidden = true; return false; }
+            if (!ter) { gc.remove(); gc = null; if (btn && !btn.hidden) { btn.hidden = true; tip(T('3D geht in diesem Browser nicht')); } return false; }
             return true;
         }
         function flatten() { pitch = 0; bearing = 0; cam = null; h0 = null; }
@@ -263,7 +263,10 @@ var SkiMap = (function () {
         }
         function hint() {
             var n = 0; try { n = +localStorage.getItem('ski:tip3d') || 0; localStorage.setItem('ski:tip3d', n + 1); } catch (e) {} if (n > 2) return;
-            var h = document.createElement('div'); h.className = 'maptip'; h.textContent = T('Mit zwei Fingern kippen und drehen'); root.appendChild(h); setTimeout(function () { h.remove(); }, 4500);
+            tip(T('Mit zwei Fingern kippen und drehen'));
+        }
+        function tip(s) {
+            var h = document.createElement('div'); h.className = 'maptip'; h.textContent = s; root.appendChild(h); setTimeout(function () { h.remove(); }, 4500);
         }
         if (o.tilt) { btn = document.createElement('button'); btn.className = 'map3d'; btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(goal ? !goal.p : undefined); }); root.appendChild(btn); label(); }
         if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(root);
