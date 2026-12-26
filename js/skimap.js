@@ -146,7 +146,7 @@ var SkiMap = (function () {
             }
             function lifts3() { return R.lifts.filter(function (l) { return l.kind !== 'carpet'; }); }
             var lifts = cam ? lifts3() : R.lifts.filter(function (l) { return (l.kind !== 'carpet' || k > .09) && seen(box(l)); });
-            var taken = (o.reserve || []).map(function (q) { return { x: q[0] < 0 ? W + q[0] : q[0], y: q[1], w: q[2] || W, h: q[3] }; });
+            var taken = (typeof o.reserve === 'function' ? o.reserve() : o.reserve || []).map(function (q) { return { x: q[0] < 0 ? W + q[0] : q[0], y: q[1], w: q[2] || W, h: q[3] }; });
             function free(b2) { if (b2.x < 2 || b2.y < 2 || b2.x + b2.w > W - 2 || b2.y + b2.h > H - 2) return false; for (var i = 0; i < taken.length; i++) { var t = taken[i]; if (b2.x < t.x + t.w && b2.x + b2.w > t.x && b2.y < t.y + t.h && b2.y + b2.h > t.y) return false; } return true; }
             function take(b2) { taken.push(b2); }
             function text(s, x, y, px, col, wgt, align, halo) { g.font = (wgt || 500) + ' ' + px + 'px ' + FONT; g.textAlign = align || 'left'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = halo || land; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); }

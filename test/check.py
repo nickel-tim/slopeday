@@ -16,8 +16,7 @@ def check(n, c, info=''): ok.append(bool(c)); print('OK   ' if c else 'FAIL ', n
 
 INSIDE = "s => { const r = document.querySelector(s).getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.left >= 0 && r.right <= innerWidth + .5 && r.bottom <= innerHeight + .5; }"
 # text that is cut off or runs over its neighbour on the live screen
-OVER = """() => { const a = document.querySelector('#big').getBoundingClientRect(), b = document.querySelector('#bigUnit').getBoundingClientRect(); return a.right > b.left + 2 && a.bottom > b.top + 2 || b.right > innerWidth; }"""
-ROWS = """() => { const r = [...document.querySelectorAll('.hrow')].map(e => e.getBoundingClientRect()).sort((a, b) => a.top - b.top); for (let i = 1; i < r.length; i++) if (r[i].top < r[i-1].bottom - 6) return false; return true; }"""
+OVER = """() => { const a = document.querySelector('.mapbig').getBoundingClientRect(), b = document.querySelector('.maptxt').getBoundingClientRect(); return a.right > b.left + 2 || b.right > innerWidth; }"""
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); errs = []
@@ -54,12 +53,12 @@ with sync_playwright() as p:
     print('--- Demo in both resorts')
     for k in ('kitzbuehel', 'schladming'):
         pg.click('[data-res="%s"]' % k); pg.click('#btnDemo'); pg.wait_for_timeout(1500)
-        check(k + ': five people on the mountain, names do not cover each other', pg.locator('.hrow').count() == 5 and any(pg.evaluate(ROWS) or pg.wait_for_timeout(500) for _ in range(8)), txt(pg, '#hill'))
+        check(k + ': map right away, four friends below it with slope or lift', pg.locator('#who [data-who]').count() == 4 and pg.locator('#who .badge').count() > 0 and pg.locator('#liveMap canvas').first.is_visible(), txt(pg, '#who')); pg.click('#who [data-who] >> nth=1'); pg.wait_for_timeout(700); check(k + ': a tap on a name jumps there', pg.locator('#livePick').is_visible() and ' m' in txt(pg, '#livePick p'), txt(pg, '#v-live')); shot(pg, k + '-jump'); pg.click('#livePick [data-x]')
         order = pg.evaluate("[...document.querySelectorAll('.hdot')].length"); check(k + ': everybody has a dot', order == 5)
-        check(k + ': a friend suggests a meeting point, everybody has a time to it', until(pg, "!document.querySelector('#meetBar').hidden", 30, 5) and pg.locator('.hrow i').count() == 5 and 'Min.' in txt(pg, '#meetBar'), txt(pg, '#v-live')); shot(pg, k + '-meet')
-        up = until(pg, "document.querySelector('#v-live').classList.contains('up')"); check(k + ': on a lift the screen lights up and counts minutes', up and 'Min. bis oben' in txt(pg, '#bigUnit') and not pg.evaluate(OVER), txt(pg, '#bigUnit')); shot(pg, k + '-up')
-        pg.click('[data-lv="map"]'); pg.wait_for_timeout(700); shot(pg, k + '-map'); pg.click('[data-lv="hill"]')
-        check(k + ': all of them get there', until(pg, "[...document.querySelectorAll('.hrow i')].filter(e => e.textContent === 'da').length === 4 && document.querySelector('#meetBar').innerText.includes('Du bist da')", 90), txt(pg, '#hill')); shot(pg, k + '-there')
+        check(k + ': a friend suggests a meeting point, everybody has a time to it', until(pg, "!document.querySelector('#meetBar').hidden", 30, 5) and pg.locator('#who i').count() == 4 and 'Min.' in txt(pg, '#meetBar'), txt(pg, '#v-live')); shot(pg, k + '-meet')
+        up = until(pg, "document.querySelector('#v-live').classList.contains('up')"); check(k + ': on a lift the screen lights up and counts minutes', up and 'Min.' in txt(pg, '#bigUnit') and 'bis' in txt(pg, '#nowR') and not pg.evaluate(OVER), txt(pg, '#bigUnit')); shot(pg, k + '-up')
+        pg.click('#liveMap .map3d'); pg.wait_for_timeout(2500); shot(pg, k + '-map'); pg.click('#liveMap .map3d')
+        check(k + ': all of them get there', until(pg, "[...document.querySelectorAll('#who i')].filter(e => e.textContent === 'da').length === 3 && document.querySelector('#meetBar').innerText.includes('Du bist da')", 90), txt(pg, '#who')); shot(pg, k + '-there')
         check(k + ': large number and unit never collide', not pg.evaluate(OVER))
         check(k + ': then they go on', until(pg, "document.querySelector('#meetBar').hidden", 60))
         if k == 'kitzbuehel':
@@ -84,7 +83,7 @@ with sync_playwright() as p:
     A.click('#btnStart'); A.wait_for_timeout(500)
     # time runs faster for the page: Tim rides up the Hahnenkammbahn, one position per second
     A.evaluate("""() => { const R = Resorts.get('kitzbuehel'), l = R.lifts.find(x => x.name === 'Hahnenkammbahn'), a = l.pts[0], b = l.pts[l.pts.length - 1], t0 = Date.now() - 330000; window.feed = (f, s) => { const la = a.lat + f * (b.lat - a.lat), lo = a.lon + f * (b.lon - a.lon); wireIn({ i: 'ben', n: 'Ben', la: la, lo: lo, v: 5, t: t0 + s * 1000 }); }; for (let s = 0; s <= 330; s++) feed(s / 444, s); }"""); A.wait_for_timeout(1200)
-    check('Ben is seen in the lift by his positions alone', 'Hahnenkammbahn' in txt(A, '#hill') and '↑' in txt(A, '#hill'), txt(A, '#hill'))
+    check('Ben is seen in the lift by his positions alone', 'Hahnenkammbahn' in txt(A, '#who') and '↑' in txt(A, '#who'), txt(A, '#who'))
     A.evaluate("wireIn({ i: 'ben', n: 'Ben', la: 47.4309, lo: 12.3766, v: 5, t: Date.now(), m: { la: 47.42684, lo: 12.37279, n: 'Hahnenkammbahn', t: Date.now() } })"); A.wait_for_timeout(1300); check('his meeting point arrives with the position', A.locator('#meetBar').is_visible() and 'Hahnenkammbahn' in txt(A, '#meetBar') and 'Ben schlägt vor' in txt(A, '#msgBanner'), txt(A, '#v-live'))
     A.evaluate("wireIn({ i: 'ben', n: 'Ben', la: 47.4309, lo: 12.3766, v: 5, t: Date.now() + 5, m: { la: 47.1, lo: 12.1, n: 'Alt', t: 5 } })"); check('an older one is ignored', 'Alt' not in txt(A, '#meetBar'))
     A.evaluate("wireIn({ i: 'ben', n: 'Ben', q: 'help', mid: 'q1', t: Date.now() })"); check('a call for help takes the whole screen', A.locator('#msgFull').is_visible() and 'Ben' in txt(A, '#mfText') and '140' in txt(A, '#mfActs')); A.click('[data-mf="close"]')
@@ -117,7 +116,7 @@ with sync_playwright() as p:
     c, pg = phone(); pg.add_init_script("HTMLCanvasElement.prototype.getContext = (f => function (t, o) { return t === 'webgl2' ? null : f.call(this, t, o); })(HTMLCanvasElement.prototype.getContext)"); pg.reload(); pg.wait_for_timeout(600); pg.click('[data-res="kitzbuehel"]'); pg.wait_for_timeout(500); pg.click('#resortMap .map3d'); pg.wait_for_timeout(500); check('phone without WebGL: button goes, says why, flat map stays', '3D geht' in txt(pg, '#resortMap') and not pg.locator('#resortMap .map3d').is_visible()); shot(pg, 'no-webgl'); c.close()
 
     print('--- Small phone (360 x 640), dark'); c, pg = phone(360, 640, True); shot(pg, 'small-home'); check('home fits', pg.evaluate(INSIDE, '#v-home [data-go="days"]')); pg.click('[data-res="kitzbuehel"]'); pg.wait_for_timeout(400); check('resort fits', pg.evaluate(INSIDE, '#btnDay')); shot(pg, 'small-resort'); pg.click('#btnDemo'); pg.wait_for_timeout(1300); until(pg, "!document.querySelector('#meetBar').hidden", 30, 5)
-    check('live: buttons inside, nothing sideways', all(pg.evaluate(INSIDE, s) for s in ('#btnMeet', '#btnMsg', '#btnStop')) and pg.evaluate("document.documentElement.scrollWidth <= innerWidth") and not pg.evaluate(OVER)); shot(pg, 'small-live'); pg.click('[data-lv="map"]'); pg.wait_for_timeout(600); shot(pg, 'small-map'); c.close()
+    check('live: buttons inside, nothing sideways', all(pg.evaluate(INSIDE, s) for s in ('#btnMeet', '#btnMsg', '#btnStop')) and pg.evaluate("document.documentElement.scrollWidth <= innerWidth") and not pg.evaluate(OVER)); shot(pg, 'small-live'); c.close()
 
     print('--- English'); c, pg = phone(lang='en'); st = pg.evaluate("I18n.staticKeys().filter(k => !I18n.has(k))"); check('every static text has an English entry', not st, st)
     code = set()

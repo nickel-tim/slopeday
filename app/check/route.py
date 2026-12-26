@@ -2,6 +2,6 @@
 import sys
 A, B = (47.44397, 12.39187, 765), (47.42684, 12.37279, 1660)
 up = int(sys.argv[1]) if len(sys.argv) > 1 else 400
-for i in range(2 * up):
-    f = i / up if i < up else 2 - i / up
+for i in range(4 * up):
+    f = 1 - abs(i % (2 * up) / up - 1)
     print(*('%.6f' % (a + (b - a) * f) for a, b in zip(A, B)))

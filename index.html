@@ -63,23 +63,20 @@
 
     <!-- On the mountain -->
     <section class="view live" id="v-live">
-        <div class="lpane active" id="lv-hill">
-            <div class="bigrow"><span class="bignum num" id="big">--</span><span class="bigunit" id="bigUnit">km/h</span></div>
-            <div class="nowrow"><div class="nowtxt num"><span id="nowL"></span><span id="nowR"></span></div><div class="nowbar" id="nowBar"><i id="nowFill"></i></div></div>
-            <button class="meetbar" id="meetBar" hidden></button>
-            <div class="hill" id="hill"></div>
-        </div>
-        <div class="lpane" id="lv-map">
+        <div class="livemap">
             <div class="mapfull" id="liveMap"></div>
-            <div class="mapcard num"><span class="mapbig" id="mapBig">--</span><span class="maptxt"><span id="mapL"></span><span id="mapR"></span></span></div>
+            <div class="mapcard num">
+                <div class="maprow"><span class="mapbig"><b id="big">--</b><small id="bigUnit"></small></span><span class="maptxt"><span id="nowL"></span><span id="nowR"></span></span></div>
+                <div class="nowbar" id="nowBar" hidden><i id="nowFill"></i></div>
+            </div>
+            <button class="meetbar" id="meetBar" hidden></button>
             <button class="mappill" id="btnAll"></button>
             <div class="pick float" id="livePick" hidden></div>
         </div>
+        <div class="who" id="who"></div>
         <div id="simbar" hidden><span class="simtag">Demo</span><div class="tabs" role="group" aria-label="Zeitraffer"><button data-warp="1" class="on">×1</button><button data-warp="5">×5</button><button data-warp="20">×20</button></div></div>
         <div class="acts"><button class="act me" id="btnMeet">Treffpunkt</button><button class="act" id="btnMsg">Nachricht</button></div>
         <div class="livenav">
-            <button data-lv="hill" class="on" aria-pressed="true">Berg</button>
-            <button data-lv="map" aria-pressed="false">Karte</button>
             <button id="btnPocket" class="inweb">Einstecken</button>
             <button id="btnStop">Beenden</button>
         </div>
@@ -100,7 +97,7 @@
         <h2>Gut zu wissen</h2>
         <details class="fold"><summary>So funktioniert es</summary><div class="note">
             <p>Wähle dein Skigebiet und tippe auf „Skitag starten“. Schick den anderen den Link. Wer ihn öffnet, ist dabei, ohne Konto.</p>
-            <p>„Berg“ zeigt alle auf ihrer Höhe: Wer oben steht, steht oben. Daneben steht der Lift oder die Piste.</p>
+            <p>Die Karte zeigt alle. Unter der Karte steht, wer gerade auf welcher Piste oder in welchem Lift ist. Tippe auf einen Namen, um hinzuspringen.</p>
             <p>Im Lift leuchtet der Bildschirm und zählt die Minuten bis oben. Dann hast du die Hände frei.</p>
             <p>„3D“ auf der Karte stellt den Berg auf. Zwei Finger nach oben oder unten kippen ihn, eine Drehung dreht ihn.</p>
             <p>„Treffpunkt“ schlägt vor, wo alle am schnellsten sind, und zeigt jedem den Weg über Pisten und Lifte.</p></div></details>

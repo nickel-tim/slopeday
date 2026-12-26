@@ -117,15 +117,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .avatar { flex: none; width: 48px; height: 48px; border-radius: 24px; background: var(--ink); color: var(--onink); font-size: 18px; font-weight: 550; }
 .mapattr { position: absolute; right: 0; bottom: 0; z-index: 2; font-size: 12px; color: var(--ink); background: color-mix(in srgb, var(--land) 80%, transparent); padding: 3px 8px; text-decoration: none; }
 .mappill { position: absolute; z-index: 3; height: 48px; padding: 0 20px; border-radius: 24px; background: var(--card); color: var(--ink); font-size: 17px; font-weight: 550; }
-.lpane { display: none; flex: 1; min-height: 0; flex-direction: column; }
-.lpane.active { display: flex; }
-.bigrow { flex: none; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 24px; }
-.bignum { font-size: min(49vw, 22.5vh, 190px); line-height: .76; font-weight: 400; letter-spacing: -.075em; margin-left: -.04em; white-space: nowrap; }
-.bignum.long { font-size: min(43vw, 20vh, 168px); }
-.bignum.stale { color: var(--mut); opacity: .6; }
-.bigunit { font-size: 18px; line-height: 1; color: var(--mut); }
-.nowrow { flex: none; margin: 26px 24px 0; }
-.nowtxt { display: flex; justify-content: space-between; gap: 12px; font-size: 19px; font-weight: 550; }
 .nowbar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 10px; overflow: hidden; }
 .nowbar i { display: block; height: 100%; border-radius: 3px; background: var(--ink); }
 .acts { flex: none; display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; padding: 12px 16px 6px; }
@@ -294,30 +285,11 @@ input[type=range]::-webkit-slider-thumb { border: 3px solid var(--ink); } input[
 .acts { grid-template-columns: 1fr 1fr; }
 .live .mapfull { --bg: #f1f4f5; --card: #fff; --land: #e9eef0; --ink: #0b0d0f; --mut: #566067; --me: #c9f21d; }
 :root[data-theme="dark"] .live .mapfull { --bg: #0b0d0f; --card: #1c2125; --land: #171c1f; --ink: #f3f4f4; --mut: #a2aaaf; }
-#lv-hill { padding-top: calc(var(--top) + 46px); }
-#lv-map { position: relative; }
-.bigunit { text-align: right; max-width: 110px; }
 .bignum.mid { font-size: min(30vw, 16vh, 122px); } .mapbig.mid { font-size: 40px; }
-.nowrow { margin-top: 24px; } .nowtxt > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .nowtxt > span:last-child { flex: none; }
-.nowtxt .badge { margin: -4px 8px -2px 0; }
 .meetbar { flex: none; margin: 14px 16px 0; padding: 12px 18px; border-radius: 24px; background: var(--card); color: var(--ink); text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; }
 .meetbar b { font-size: 20px; font-weight: 600; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .meetbar strong { font-size: 24px; font-weight: 550; letter-spacing: -.03em; }
 .legs { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; overflow: hidden; flex-wrap: wrap; max-height: 26px; font-size: 15px; color: var(--mut); }
 .legs em { font-style: normal; }
-.hill { position: relative; flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; }
-.hillin { position: relative; min-height: 100%; }
-.hillin > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hline { stroke: var(--ink); stroke-width: 3; } .htick { stroke: var(--ink); stroke-width: 1.5; } .hconn { fill: none; stroke: var(--field); stroke-width: 1.5; }
-.hdot { fill: var(--ink); stroke: var(--bg); stroke-width: 5; transition: cy .9s linear; } .hdot.me { fill: var(--me); stroke: var(--ink); stroke-width: 3; } .hdot.gone { opacity: .4; }
-.hflag { fill: var(--ink); }
-.hillin .tk { position: absolute; left: 5px; font-size: 12px; color: var(--mut); transform: translateY(-50%); }
-.hrow { position: absolute; left: 112px; right: 24px; height: 52px; margin-top: -26px; display: flex; align-items: center; gap: 10px; transition: top .8s ease-in-out; }
-.hrow > span { flex: 1; min-width: 0; } .hrow b { display: block; font-size: 22px; line-height: 1.15; font-weight: 500; letter-spacing: -.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hrow.me b { font-weight: 650; font-size: 25px; }
-.hrow small { display: flex; align-items: center; gap: 6px; font-size: 15px; line-height: 1.3; color: var(--mut); white-space: nowrap; overflow: hidden; } .hrow small em { font-style: normal; overflow: hidden; text-overflow: ellipsis; }
-.hrow small .badge { min-width: 20px; height: 18px; padding: 0 6px; font-size: 12px; border-radius: 9px; }
-.hrow i { flex: none; font-style: normal; font-size: 21px; font-weight: 500; letter-spacing: -.02em; }
-.hrow.gone { opacity: .55; }
-.hinvite { position: absolute; left: 112px; bottom: 0; min-height: 48px; font-size: 17px; color: var(--mut); }
 .livenav { gap: 22px; }
 .mappill { right: 16px; bottom: 34px; }
 .mapcard { z-index: 3; } .maptxt { min-width: 0; } .maptxt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .maptxt .badge { display: inline-flex; margin: 0 7px 0 0; } .maptxt span:first-child .badge { vertical-align: -5px; }
@@ -339,8 +311,24 @@ body.riding:has(#simbar:not([hidden])) .msgbanner { bottom: calc(var(--bot) + 21
 .sumgap h2 { padding-top: 24px; }
 .sumbig { display: block; padding-right: 40px; } .sumbig b { display: block; font-size: min(33vw, 134px); line-height: .82; } .sumbig b.long { font-size: min(27vw, 110px); } .sumbig span { display: block; margin-top: 20px; font-size: 18px; } .sumwhen { margin-top: 6px; }
 .srow > .badge { flex: none; }
-@media (max-height: 700px) { #lv-hill { padding-top: calc(var(--top) + 28px); } .bignum { font-size: min(40vw, 19vh, 150px); } .nowrow { margin-top: 16px; } .act { height: 62px; } h1 { font-size: 36px; } }
+@media (max-height: 700px) { .act { height: 58px; } h1 { font-size: 36px; } }
 .mywhere { display: block; margin-top: 16px; font-size: 19px; line-height: 1.35; letter-spacing: 0; opacity: .8; }
 
 /* Installed app or web page */
 html:not([data-app]) .inapp, html[data-app] .inweb { display: none !important; }
+
+/* Live screen: the map, who is where, two buttons */
+.livemap { position: relative; flex: 1; min-height: 0; }
+.mapcard { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding: 0 22px; overflow: hidden; }
+.maprow { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.mapbig { flex: none; display: flex; align-items: baseline; gap: 6px; font-size: 58px; } .mapbig b { font-weight: 400; } .mapbig b.mid { font-size: 42px; } .mapbig small { font-size: 17px; letter-spacing: 0; font-weight: 500; }
+.mapcard .nowbar { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; height: 7px; border-radius: 0; } .mapcard .nowbar i { border-radius: 0; }
+.livemap .meetbar { position: absolute; z-index: 3; left: 16px; right: 16px; top: calc(var(--top) + 132px); margin: 0; }
+.who { flex: none; display: flex; gap: 4px; overflow-x: auto; padding: 8px 12px 0; scrollbar-width: none; } .who::-webkit-scrollbar { display: none; }
+.who button { flex: none; min-height: 56px; padding: 6px 12px; border-radius: 18px; text-align: left; color: var(--ink); } .who button:active { background: var(--card); }
+.who b { display: block; font-size: 17px; font-weight: 600; } .who small { display: flex; align-items: center; gap: 6px; min-height: 22px; font-size: 15px; color: var(--mut); white-space: nowrap; } .who em, .who i { font-style: normal; } .who i { color: var(--ink); font-weight: 550; }
+.who .badge { min-width: 20px; height: 20px; padding: 0 7px; font-size: 13px; border-radius: 10px; } .who .gone { opacity: .6; } .who .hinvite { font-size: 17px; color: var(--mut); }
+.pick.float p .badge { display: inline-flex; vertical-align: -5px; margin-right: 4px; }
+body.riding .msgbanner { bottom: calc(var(--bot) + 240px); } body.riding:has(#simbar:not([hidden])) .msgbanner { bottom: calc(var(--bot) + 286px); }
+.hline { stroke: var(--ink); stroke-width: 3; } .hdot { fill: var(--ink); stroke: var(--bg); stroke-width: 5; } .hdot.me { fill: var(--me); stroke: var(--ink); stroke-width: 3; }
+.who em.ln { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }

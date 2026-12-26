@@ -6,7 +6,7 @@ on:
     branches: [apps]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write      # pictures and the test app go to refs/checks/*, which is no branch
 concurrency:
   group: apps-${{ github.ref }}
   cancel-in-progress: true
@@ -51,6 +51,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-check, path: app/check/out }
+      - name: Put results where they can be fetched without a login
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp -r check/out/. /tmp/res/ 2>/dev/null; cp out/Slopeday-Test.apk /tmp/res/ 2>/dev/null; cd /tmp/res && ls -la
+          git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Ergebnis" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/checks/android
 
   iphone:
     runs-on: macos-26
@@ -71,6 +77,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone-check, path: app/check/out }
+      - name: Put results where they can be fetched without a login
+        if: always()
+        run: |
+          mkdir -p /tmp/res && cp -r check/out/. /tmp/res/ 2>/dev/null; cp out/Slopeday-Test.apk /tmp/res/ 2>/dev/null; cd /tmp/res && ls -la
+          git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Ergebnis" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/checks/iphone
       - name: Also builds for real iPhones (unsigned)
         run: |
           python3 www.py && npx cap copy ios
