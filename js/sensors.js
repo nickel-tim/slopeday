@@ -33,6 +33,7 @@ var Sensors = (function () {
     /* ---------- GPS ---------- */
     function startGps(cb, errCb) {
         onPos = cb; onErr = errCb;
+        if (window.Native && Native.on) return Native.gps(function (pos) { lastSpeed = pos.coords.speed || 0; if (pos.coords.heading !== null && lastSpeed >= HEAD_MIN_SPEED) gpsHeading = pos.coords.heading; if (onPos) onPos(pos); }, function (m, no) { if (onErr) onErr(m, no); });
         if (watchId !== null) return true;                 // already running (from the meeting point into the ride)
         if (!navigator.geolocation) {
             if (onErr) onErr(T('Dieser Browser hat keine Geolocation-API.'));
@@ -56,6 +57,7 @@ var Sensors = (function () {
     }
 
     function stopGps() {
+        if (window.Native && Native.on) { Native.stopGps(); return; }
         if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
         watchId = null;
     }
@@ -124,6 +126,7 @@ var Sensors = (function () {
        Without it the phone locks after seconds, and in many browsers
        the GPS stream dies with it. */
     async function keepAwake(on) {
+        if (window.Native && Native.on) return false;      // the app keeps its position with the screen off, the battery is worth more
         wantAwake = !!on;
         try {
             if (!('wakeLock' in navigator)) return false;

@@ -341,3 +341,6 @@ body.riding:has(#simbar:not([hidden])) .msgbanner { bottom: calc(var(--bot) + 21
 .srow > .badge { flex: none; }
 @media (max-height: 700px) { #lv-hill { padding-top: calc(var(--top) + 28px); } .bignum { font-size: min(40vw, 19vh, 150px); } .nowrow { margin-top: 16px; } .act { height: 62px; } h1 { font-size: 36px; } }
 .mywhere { display: block; margin-top: 16px; font-size: 19px; line-height: 1.35; letter-spacing: 0; opacity: .8; }
+
+/* Installed app or web page */
+html:not([data-app]) .inapp, html[data-app] .inweb { display: none !important; }

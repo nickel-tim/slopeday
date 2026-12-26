@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Slopeday</string>
+    <string name="title_activity_main">Slopeday</string>
+    <string name="package_name">de.nickeltim.slopeday</string>
+    <string name="custom_url_scheme">de.nickeltim.slopeday</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">Standort während des Skitags</string>
+    <string name="capacitor_background_geolocation_notification_icon">drawable/ic_stat_slopeday</string>
+    <string name="capacitor_background_geolocation_notification_color">#0b0d0f</string>
+</resources>

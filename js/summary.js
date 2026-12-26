@@ -74,6 +74,7 @@ var Summary = (function () {
     }
     function share(d, c, R) {
         return picture(d, c, R).then(function (b) {
+            if (window.Native && Native.on) return Native.sharePicture(b);
             var f = new File([b], 'slopeday.png', { type: 'image/png' });
             if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).catch(function (e) { if (e.name !== 'AbortError') throw e; });
             var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'slopeday.png'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 1500);

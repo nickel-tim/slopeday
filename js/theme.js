@@ -22,9 +22,10 @@ var Theme = (function () {
         return c === 'auto' ? (mq && mq.matches ? 'dark' : 'sun') : c;
     }
     /* Colour of the phone's own status bar: that of the page, or the given one (climb) */
-    function chrome(color) {
+    function chrome(color) {                                            // in the app: signs of the status bar in the right colour
         var mt = document.querySelector('meta[name=theme-color]');
-        if (mt && document.body) mt.setAttribute('content', color || getComputedStyle(document.body).backgroundColor);
+        if (mt && document.body) mt.setAttribute('content', color = color || getComputedStyle(document.body).backgroundColor);
+        if (window.Native && color) Native.bar(color);
     }
     function apply() { document.documentElement.setAttribute('data-theme', resolved()); chrome(); }
     function set(c) {

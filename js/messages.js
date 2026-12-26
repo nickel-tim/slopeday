@@ -75,7 +75,8 @@ var Msg = (function () {
                  '<button class="btn go mid" data-mf="map">' + T('Auf der Karte zeigen') + '</button><button class="btn line" data-mf="close">' + T('Verstanden') + '</button>' + (m.q === 'help' ? '<a class="btn line" href="tel:140">' + T('Bergrettung 140 anrufen') + '</a>' : ''), m.q === 'help' ? 0 : FULL_MS);
         } else banner(name, text(m.q), c.i);
         if (cfg && cfg.log) cfg.log(m.i, name, m.q, now);
-        if (navigator.vibrate) { try { navigator.vibrate(c.urgent ? [200, 80, 200, 80, 200] : [90]); } catch (x) {} }
+        if (window.Native && Native.on) { Native.buzz(c.urgent); var at = cfg && cfg.place ? cfg.place(m.i) : ''; Native.notify(name, text(m.q) + (at ? '\n' + at : ''), c.urgent); }
+        else if (navigator.vibrate) { try { navigator.vibrate(c.urgent ? [200, 80, 200, 80, 200] : [90]); } catch (x) {} }
         return true;
     }
 

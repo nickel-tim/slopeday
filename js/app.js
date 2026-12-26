@@ -32,8 +32,8 @@
     function setName(n) { me.name = n || me.name; $('inName').value = me.name; store('rname', me.name); syncMe(); }
 
     /* ---------------- Group ---------------- */
-    async function initRoom() {
-        var fr = new URLSearchParams(location.hash.replace(/^#/, '')), who = (fr.get('n') || '').trim().slice(0, 14), res = fr.get('r');
+    async function initRoom(from) {                                    // from: an invitation the app was opened with
+        var fr = new URLSearchParams(from || location.hash.replace(/^#/, '')), who = (fr.get('n') || '').trim().slice(0, 14), res = fr.get('r');
         secret = fr.get('k'); var invited = !!secret && secret.length >= 20;
         if (!invited) secret = store('ski:room') || Crypt.newSecret();
         store('ski:room', secret); if (Resorts.has(res)) setResort(res);
@@ -41,7 +41,13 @@
         topic = 'slopeday/v1/' + await Crypt.roomId(secret); key = await Crypt.aesKey(secret);
         if (invited && who !== store('rname')) showJoin(who);
     }
-    function link() { var n = store('rname'); return location.origin + location.pathname + '#k=' + secret + '&r=' + (R ? R.key : '') + (n ? '&n=' + encodeURIComponent(n) : ''); }
+    function link() { var n = store('rname'); return Native.base() + '#k=' + secret + '&r=' + (R ? R.key : '') + (n ? '&n=' + encodeURIComponent(n) : ''); }
+    async function invited(h) {                                        // an invitation while the app is already open
+        if (running) { Msg.note(T('Einladung'), T('Beende zuerst deinen Skitag.'), 'flag'); return; }
+        if (sim) stop(); if (!$('sum').hidden) closeDay(); if (new URLSearchParams(h).get('k') !== secret) { lobbyClose(); stopNet(); }
+        await initRoom(h); if ($('joinView').hidden) go(R ? 'lobby' : 'home');
+    }
+    function pasteLink() { var u = prompt(T('Füge den Link ein, den du bekommen hast:'), ''); if (!u) return; var h = Native.invite(u); if (h) invited(h); else alert(T('Das ist kein Einladungslink von Slopeday.')); }
     var joinFrom = '';
     function showJoin(who) { joinFrom = who; $('joinTitle').textContent = who ? T('{name} wartet auf dich.', { name: who }) : T('Du bist eingeladen.'); $('joinLead').textContent = R ? T('Skitag in {r}. Ihr seht live, wer wo ist. Ohne Konto, ohne Installation.', { r: R.name }) : T('Ihr seht live, wer wo ist. Ohne Konto, ohne Installation.'); $('joinName').value = store('rname') || ''; $('joinView').hidden = false; drawJoin(); }
     function drawJoin() {
@@ -49,7 +55,7 @@
         $('joinArt').innerHTML = '<svg aria-hidden="true"><path class="hline" d="M46 0V' + H + '"/>' + (joinFrom ? '<circle class="hdot" cx="46" cy="' + (H - 170) + '" r="10"/><text x="84" y="' + (H - 162) + '">' + esc(joinFrom) + '</text>' : '') + '<circle class="hdot me" cx="46" cy="' + (H - 80) + '" r="16"/><text class="me" x="84" y="' + (H - 70) + '">' + esc(n) + '</text></svg>';
     }
     async function share(btn) {
-        var u = link(); try { if (navigator.share) { await navigator.share({ title: 'Slopeday', url: u }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+        var u = link(); if (Native.on) { try { await Native.shareLink(u); } catch (e) { prompt(T('Diesen Link weitergeben:'), u); } return; } try { if (navigator.share) { await navigator.share({ title: 'Slopeday', url: u }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
         try { await navigator.clipboard.writeText(u); btn.textContent = T('Link kopiert'); setTimeout(function () { btn.textContent = T('Link senden'); }, 1800); } catch (e) { prompt(T('Diesen Link weitergeben:'), u); }
     }
 
@@ -74,15 +80,17 @@
         var p = people[id]; if (!p) p = people[id] = { id: id, count: Days.counter(R) };
         p.name = name; p.seen = f.t; p.st = p.count.feed(f); p.lat = f.lat; p.lon = f.lon; return p;
     }
+    var lastDraft = 0;
     function onFix(pos) {
         myFix = pos; UI.net(Net.online() || !isLive() ? 'online' : 'wait', T('kein Netz, nur eigene Daten'));
         if (!running) { lobbyDraw(); return; }
         var c = pos.coords, t = pos.timestamp || Date.now(), f = { lat: c.latitude, lon: c.longitude, speed: c.speed !== null && !isNaN(c.speed) ? c.speed : null, ele: c.altitude, t: t };
         if (c.accuracy > 120) return;                                  // in a cabin made of metal GPS sometimes only guesses
         heard(me.id, me.name, f); var l = track[track.length - 1]; if (!l || t - l.t > 3500) track.push({ lat: f.lat, lon: f.lon, t: t });
-        if (Date.now() - lastSend > SEND_MS) { lastSend = Date.now(); sendMine(); }
+        if (Date.now() - lastSend > SEND_MS) { lastSend = Date.now(); Net.poke(); sendMine(); }
+        if (document.hidden && Date.now() - lastDraft > 60000) { lastDraft = Date.now(); Days.draft(R.key, track); }
     }
-    function onGpsError(m) { UI.net('err', m); lobbyNote = m; if (!running) lobbyDraw(); }
+    function onGpsError(m, no) { if (no && Native.on && confirm(m + '\n\n' + T('Einstellungen öffnen?'))) Native.settings(); UI.net('err', m); lobbyNote = m; if (!running) lobbyDraw(); }
 
     /* Where is somebody, in words */
     function place(p, short) {
@@ -106,7 +114,7 @@
         if (!m.off) {
             var q = R.frame.toXY(m.lat, m.lon), s = Resorts.spots(R).filter(function (x) { return Math.hypot(x.x - q.x, x.y - q.y) < 25 && x.name === m.name; })[0], n = s ? s.node : (R.near(q.x, q.y, 800)[0] || {}).i;
             m.spot = s || { id: 'x', name: m.name, kind: 'me', node: n, x: q.x, y: q.y, lat: m.lat, lon: m.lon, h: n === undefined ? null : R.N[n].h }; m.x = q.x; m.y = q.y; m.h = m.spot.h;
-            if (by) { Msg.note(T('{n} schlägt vor', { n: by }), m.name, 'flag'); if (navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (e) {} } }
+            if (by) { Msg.note(T('{n} schlägt vor', { n: by }), m.name, 'flag'); if (Native.on) { Native.buzz(); Native.notify(T('{n} schlägt vor', { n: by }), m.name); } else if (navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (e) {} } }
         } else if (by && old && !old.off) Msg.note(by, T('Treffpunkt aufgehoben'), 'flag');
         render();
     }
@@ -215,7 +223,7 @@
     function fresh() { people = {}; track = []; meet = null; etas = {}; way = null; follow = true; Object.keys(rows).forEach(function (id) { rows[id].remove(); }); rows = {}; $('livePick').hidden = true; if (liveMap) { liveMap.free(); liveMap.set({ pick: null, way: null, meet: null }); } }
     async function start() {
         if (isLive() || !R) return; lobbyClose(true); fresh(); running = true; if (myFix && Date.now() - (myFix.timestamp || 0) < 15000) onFix(myFix);
-        go('live'); pane('hill'); Sensors.keepAwake(true); if (!Sensors.startGps(onFix, onGpsError)) UI.net('err', T('Kein GPS verfügbar')); startNet();
+        go('live'); pane('hill'); Sensors.keepAwake(true); Native.ready(); if (!Sensors.startGps(onFix, onGpsError)) UI.net('err', T('Kein GPS verfügbar')); startNet();
     }
     function stop() {
         var demoRun = !!sim, t = now(), mine = people[me.id], others = Object.keys(people).filter(function (id) { return id !== me.id; }).map(function (id) { var p = people[id]; return { name: p.name, drop: Math.round(p.count.drop), km: Math.round(p.count.dist / 100) / 10 }; });
@@ -300,6 +308,7 @@
         if (!back) hist(v === 'home' ? 'home' : 'page');
     }
     function hist(w) { if (w === 'page' && !(history.state && history.state.gr)) history.pushState({ gr: 1 }, ''); }
+    Native.init({ invited: invited, back: function () { if (!$('endOverlay').hidden || !$('qrOverlay').hidden) { $('endOverlay').hidden = $('qrOverlay').hidden = true; return true; } if (!(history.state && history.state.gr)) return false; history.back(); return true; }, awake: function () { if (running) { Net.poke(); render(); } } });
     window.addEventListener('popstate', function () {
         if (history.state && history.state.gr) return; var stay = true;
         if (!$('pocket').hidden) { /* asleep */ } else if (!$('msgPanel').hidden) $('msgPanel').hidden = true; else if (!$('meetPage').hidden) Meet.hide(); else if (!$('sum').hidden) { closeDay(); stay = !isView('home'); }
@@ -324,7 +333,7 @@
             if (d.go) go(d.go); else if (d.res) { setResort(d.res); go('resort'); } else if (d.lv) pane(d.lv); else if (d.ar !== undefined) { area = d.ar || null; showArea(); } else if (d.lt) { listTab = d.lt; lists(); } else if (d.warp) { warp = +d.warp; syncWarp(); } else if (d.day) { var x = Days.get(d.day); if (x) openDay(x); }
             else { go('resort'); var q = d.lift ? { lift: R.lifts.filter(function (l) { return l.id === d.lift; })[0] } : d.grp ? { group: R.groups.filter(function (g) { return g.id === d.grp; })[0] } : { hut: R.huts.filter(function (h) { return h.id === d.hut; })[0] }; card($('resPick'), q, resortMap); syncRes(); requestAnimationFrame(function () { requestAnimationFrame(function () { resortMap.show(q.lift ? q.lift.pts : q.group ? [].concat.apply([], q.group.runs.map(function (r) { return r.pts; })) : [q.hut], [130, 50, document.querySelector('.resfoot').offsetHeight + 30], 1100); }); }); }
         });
-        $('btnDay').onclick = function () { go('lobby'); }; $('btnDemo').onclick = demo; $('btnStart').onclick = start; $('btnShare').onclick = function () { share(this); }; $('hill').addEventListener('click', function (e) { if (e.target.closest('.hinvite')) share(e.target); });
+        $('btnPaste').onclick = pasteLink; $('btnDay').onclick = function () { go('lobby'); }; $('btnDemo').onclick = demo; $('btnStart').onclick = start; $('btnShare').onclick = function () { share(this); }; $('hill').addEventListener('click', function (e) { if (e.target.closest('.hinvite')) share(e.target); });
         $('btnQr').onclick = function () { $('qrBox').innerHTML = QR.svg(link()); $('qrOverlay').hidden = false; }; $('btnQrClose').onclick = function () { $('qrOverlay').hidden = true; };
         $('btnStop').onclick = function () { if (sim) stop(); else $('endOverlay').hidden = false; }; $('endYes').onclick = function () { $('endOverlay').hidden = true; stop(); }; $('endNo').onclick = function () { $('endOverlay').hidden = true; };
         ['endOverlay', 'qrOverlay'].forEach(function (id) { $(id).addEventListener('click', function (e) { if (e.target === this) this.hidden = true; }); });

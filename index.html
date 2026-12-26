@@ -23,6 +23,7 @@
         <div class="vhead"><h1>Wo fahrt ihr heute?</h1><button class="avatar" id="btnMe" data-go="more" aria-label="Dein Profil"></button></div>
         <div class="tiles" id="tiles"></div>
         <button class="row" data-go="days"><span id="homeDay">Deine Skitage</span><b id="homeDayV"></b></button>
+        <button class="row inapp" id="btnPaste"><span>Einladungslink einfügen</span><b class="mut">zur Gruppe</b></button>
     </section>
 
     <!-- One resort: the slope map -->
@@ -79,7 +80,7 @@
         <div class="livenav">
             <button data-lv="hill" class="on" aria-pressed="true">Berg</button>
             <button data-lv="map" aria-pressed="false">Karte</button>
-            <button id="btnPocket">Einstecken</button>
+            <button id="btnPocket" class="inweb">Einstecken</button>
             <button id="btnStop">Beenden</button>
         </div>
     </section>
@@ -103,8 +104,8 @@
             <p>Im Lift leuchtet der Bildschirm und zählt die Minuten bis oben. Dann hast du die Hände frei.</p>
             <p>„3D“ auf der Karte stellt den Berg auf. Zwei Finger nach oben oder unten kippen ihn, eine Drehung dreht ihn.</p>
             <p>„Treffpunkt“ schlägt vor, wo alle am schnellsten sind, und zeigt jedem den Weg über Pisten und Lifte.</p></div></details>
-        <details class="fold"><summary>Handy in der Tasche</summary><div class="note"><p>Ist der Bildschirm aus, bekommt der Browser keinen Standort mehr. Tippe vor der Abfahrt auf „Einstecken“: Der Bildschirm wird schwarz und reagiert nicht auf Berührungen, bleibt aber an.</p><p>Kälte leert den Akku. Trag das Handy am Körper.</p></div></details>
-        <details class="fold"><summary>Standort und Datenschutz</summary><div class="note"><p>Dich sieht nur deine Gruppe, und nur bis du den Skitag beendest. Positionen verlassen das Handy verschlüsselt. Der Schlüssel steht hinter dem # des Gruppenlinks und geht nie an einen Server.</p><p>Skitage liegen nur in diesem Browser.</p></div></details>
+        <details class="fold"><summary>Handy in der Tasche</summary><div class="note"><p class="inapp">Sperr das Handy und steck es ein. Die Gruppe sieht dich weiter, und Nachrichten kommen als Mitteilung an.</p><p class="inweb">Ist der Bildschirm aus, bekommt der Browser keinen Standort mehr. Tippe vor der Abfahrt auf „Einstecken“: Der Bildschirm wird schwarz und reagiert nicht auf Berührungen, bleibt aber an.</p><p>Kälte leert den Akku. Trag das Handy am Körper.</p></div></details>
+        <details class="fold"><summary>Standort und Datenschutz</summary><div class="note"><p>Dich sieht nur deine Gruppe, und nur bis du den Skitag beendest. Positionen verlassen das Handy verschlüsselt. Der Schlüssel steht hinter dem # des Gruppenlinks und geht nie an einen Server.</p><p class="inweb">Skitage liegen nur in diesem Browser.</p><p class="inapp">Skitage liegen nur auf diesem Handy.</p></div></details>
         <details class="fold"><summary>Karte und Notfall</summary><div class="note"><p>Pisten, Lifte und Hütten kommen aus OpenStreetMap (© Mitwirkende, ODbL), die Höhen aus freien Geländedaten. Die Karte sagt nicht, ob eine Piste oder ein Lift offen ist. Es gilt, was vor Ort steht.</p><p>Bergrettung in Österreich: 140. Euronotruf: 112.</p></div></details>
         <button class="row" id="btnNewRoom"><span>Neue Gruppe</span><b class="mut">neuer Link</b></button>
         <div style="height:32px"></div>
@@ -154,6 +155,7 @@
 </div>
 <div id="qrOverlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="QR-Code zum Beitreten"><h1>Scannen und mitfahren</h1><div id="qrBox"></div><div class="note">Der Code enthält den Gruppenschlüssel. Zeig ihn nur, wenn die Person wirklich mitfahren soll.</div><button class="btn line" id="btnQrClose">Schließen</button></div></div>
 
+<script src="js/native.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/i18n-en.js"></script>
 <script src="js/geo.js"></script>

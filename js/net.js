@@ -100,7 +100,7 @@ var Net = (function () {
         client = null;
         brokerIdx++;
         state('retry', BROKERS[brokerIdx % BROKERS.length]);
-        setTimeout(openBroker, 2500);
+        setTimeout(function () { if (!client) openBroker(); }, 2500);
     }
 
     /* ---------------- own relay ---------------- */
@@ -121,7 +121,7 @@ var Net = (function () {
             ws = null;
             if (closed) return;
             state('retry', url);
-            setTimeout(connectRelay, 2500);
+            setTimeout(function () { if (!ws) connectRelay(); }, 2500);
         };
         ws.onerror   = function () { try { ws.close(); } catch (e) {} };
     }
@@ -154,11 +154,15 @@ var Net = (function () {
         client = null; ws = null;
     }
 
+    /* Timers sleep while the phone is in a pocket, positions do not: use them to get back into the net */
+    var poked = 0;
+    function poke() { if (closed || online() || Date.now() - poked < 12000) return; poked = Date.now(); if (mode === 'relay') { if (!ws) connectRelay(); } else if (!client) { if (window.mqtt) openBroker(); else connectMqtt(); } }
+
     function online() {
         return mode === 'relay' ? !!(ws && ws.readyState === 1)
                                 : !!(client && client.connected);
     }
 
-    return { start: start, publish: publish, stop: stop, online: online,
+    return { start: start, poke: poke, publish: publish, stop: stop, online: online,
              mode: function () { return mode; } };
 })();
