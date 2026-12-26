@@ -4,7 +4,7 @@
  * The map fills the screen, everything else lies in a sheet on top of it. Swiping it down or moving the map
  * slides it away, swiping up or a tap on its lip brings it back.
  *
- *   <div class="sheet"><button class="lip"></button><div class="peek">stays</div><div class="more">goes</div></div>
+ *   <div class="drawer"><button class="lip"></button><div class="peek">stays</div><div class="more">goes</div></div>
  *
  * --sh on the parent is the visible height; the buttons on the map stand on it.
  * ============================================================ */

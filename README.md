@@ -83,4 +83,4 @@ Vorher die Datenschutzerklärung (`DATENSCHUTZ-ENTWURF.md`) ausfüllen und verli
 
 ## Apps
 
-Ein Push auf den Branch `apps` baut beide Apps und fährt im Simulator einen Skitag mit gesperrtem Handy (`.github/workflows/apps.yml`, `app/check/`). Ergebnisse: `git fetch origin "+refs/checks/*:refs/checks/*"`.
+Ein Push auf den Branch `apps` baut beide Apps. Von Hand gestartet (Actions > Apps > Run workflow) fährt der Simulator dazu einen Skitag mit gesperrtem Handy (`.github/workflows/apps.yml`, `app/check/`). Ergebnisse: `git fetch origin "+refs/checks/*:refs/checks/*"`.
