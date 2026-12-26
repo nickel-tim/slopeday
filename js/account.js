@@ -83,10 +83,10 @@ var Account = (function () {
     function draw() {
         if (!root) return; var h = st.msg ? '<p class="accmsg' + (st.err ? ' err' : '') + '" role="status">' + esc(st.msg) + '</p>' : '', a = document.activeElement, had = a && root.contains(a) && a.id;
         if (!me && st.step === 1) h = '<p class="lead">' + T('Deine Skitage auf jedem Handy. Ohne Konto liegen sie nur auf diesem. Zum Mitfahren brauchst du keins.') + '</p>' + h +
-            '<label for="accMail">' + T('E-Mail-Adresse') + '</label><input type="email" id="accMail" autocomplete="email" inputmode="email" placeholder="du@beispiel.at" value="' + esc(st.email) + '">' +
+            '<label for="accMail">' + T('E-Mail-Adresse') + '</label><input type="email" id="accMail" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="du@beispiel.at">' +
             sw('news', st.news, T('Neuigkeiten per E-Mail'), newsText()) +
             '<button class="btn go" data-acc="start"' + (st.wait ? ' disabled' : '') + '>' + T('Code per E-Mail senden') + '</button><details class="fold"><summary>' + T('Was gespeichert wird') + '</summary>' + what() + '</details>';
-        else if (!me) h += '<p class="lead">' + T('Wir haben dir einen 6-stelligen Code an {e} geschickt.', { e: '<b>' + esc(st.email) + '</b>' }) + '</p><label for="accCode">' + T('Code') + '</label><input type="text" id="accCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" value="' + esc(st.dev) + '"><button class="btn go" data-acc="verify"' + (st.wait ? ' disabled' : '') + '>' + T('Anmelden') + '</button><button class="btn line" data-acc="back">' + T('Andere Adresse') + '</button>';
+        else if (!me) h += '<p class="lead">' + T('Wir haben dir einen 6-stelligen Code an {e} geschickt.', { e: '<b>' + esc(st.email) + '</b>' }) + '</p><label for="accCode">' + T('Code') + '</label><input type="text" id="accCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"><button class="btn go" data-acc="verify"' + (st.wait ? ' disabled' : '') + '>' + T('Anmelden') + '</button><button class="btn line" data-acc="back">' + T('Andere Adresse') + '</button>';
         else {
             var l = Days.list(), up = read('up', {}), n = l.filter(function (d) { return up[d.id]; }).length, left = l.length - n;
             h += '<p class="lead">' + esc(me.email) + '</p><div class="row plain"><span>' + T('Gesichert') + '</span><b>' + (n === 1 ? T('1 Skitag') : T('{n} Skitage', { n: n })) + '</b></div>' +
@@ -94,7 +94,9 @@ var Account = (function () {
                 sw('news', me.news, T('Neuigkeiten per E-Mail'), newsText()) + (me.admin ? '<button class="row" data-acc="users"><span>' + T('Nutzer') + '</span></button>' : '') +
                 '<details class="fold"><summary>' + T('Was gespeichert wird') + '</summary>' + what() + '</details><button class="row" data-acc="logout"><span>' + T('Abmelden') + '</span></button><button class="row del" data-acc="erase"><span>' + T('Konto löschen') + '</span></button>';
         }
-        root.innerHTML = h; if (had && document.getElementById(had)) document.getElementById(had).focus();
+        if (root._h === h) return;                                        // the keyboard opening redraws every page: hands off a field somebody is typing in
+        root._h = h; root.innerHTML = h; var f = document.getElementById('accMail'), c = document.getElementById('accCode'); if (f) f.value = st.email; if (c) c.value = st.dev;
+        if (had && document.getElementById(had)) document.getElementById(had).focus();
     }
     function what() { return '<div class="note"><p>' + T('Deine E-Mail-Adresse, dein Name und deine Skitage mit deiner Spur. Namen und Zahlen der anderen bleiben auf deinem Handy.') + '</p><p>' + T('Die Daten liegen bei Cloudflare in der EU. Die Codes verschickt Resend. „Konto löschen“ löscht alles sofort.') + '</p></div>'; }
     function say(m, bad) { st.msg = m || ''; st.err = !!bad; st.wait = false; draw(); }
@@ -133,6 +135,7 @@ var Account = (function () {
 
     async function init(c) {
         Object.assign(cfg, c); root = document.getElementById('accRoot'); root.addEventListener('click', act);
+        root.addEventListener('input', function (e) { if (e.target.id === 'accMail') st.email = e.target.value; if (e.target.id === 'accCode') st.dev = e.target.value; });
         root.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); var b = root.querySelector('.btn.go'); if (b) b.click(); } });
         try { var h = await (await fetch(BASE + '/api/health')).json(); ready = !!(h && h.ready) || !!me; } catch (e) { ready = !!me; }
         cfg.changed(); if (me) { sync(); call('GET', '/api/me').then(function (r) { if (r.status === 200) setMe(r.account); }); }
