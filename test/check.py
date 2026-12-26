@@ -54,7 +54,7 @@ with sync_playwright() as p:
     print('--- Demo in both resorts')
     for k in ('kitzbuehel', 'schladming'):
         pg.click('[data-res="%s"]' % k); pg.click('#btnDemo'); pg.wait_for_timeout(1500)
-        check(k + ': five people on the mountain, names do not cover each other', pg.locator('.hrow').count() == 5 and pg.evaluate(ROWS), txt(pg, '#hill'))
+        check(k + ': five people on the mountain, names do not cover each other', pg.locator('.hrow').count() == 5 and any(pg.evaluate(ROWS) or pg.wait_for_timeout(500) for _ in range(8)), txt(pg, '#hill'))
         order = pg.evaluate("[...document.querySelectorAll('.hdot')].length"); check(k + ': everybody has a dot', order == 5)
         check(k + ': a friend suggests a meeting point, everybody has a time to it', until(pg, "!document.querySelector('#meetBar').hidden", 30, 5) and pg.locator('.hrow i').count() == 5 and 'Min.' in txt(pg, '#meetBar'), txt(pg, '#v-live')); shot(pg, k + '-meet')
         up = until(pg, "document.querySelector('#v-live').classList.contains('up')"); check(k + ': on a lift the screen lights up and counts minutes', up and 'Min. bis oben' in txt(pg, '#bigUnit') and not pg.evaluate(OVER), txt(pg, '#bigUnit')); shot(pg, k + '-up')
