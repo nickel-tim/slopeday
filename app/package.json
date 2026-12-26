@@ -1,11 +1,11 @@
 {
   "name": "slopeday-app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Android and iPhone shell around the Slopeday web app",
   "scripts": {
-    "www": "python3 www.py",
-    "sync": "python3 www.py && npx cap sync"
+    "www": "node bundle.mjs",
+    "sync": "node bundle.mjs && npx cap sync"
   },
   "dependencies": {
     "@capacitor-community/background-geolocation": "^2.0.1",
@@ -17,6 +17,7 @@
     "@capacitor/ios": "^9.2.1",
     "@capacitor/local-notifications": "^9.0.1",
     "@capacitor/share": "^9.0.3",
+    "@capgo/capacitor-updater": "^9.1.9",
     "mqtt": "^5.16.0"
   },
   "devDependencies": {

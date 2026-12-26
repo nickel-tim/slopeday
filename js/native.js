@@ -13,7 +13,7 @@ var Native = (function () {
     var C = window.Capacitor, on = !!(C && C.isNativePlatform && C.isNativePlatform() && C.registerPlugin);
     var HOME = 'https://slopeday.nickeltim.de/';                         // links go to people who may not have the app
     var P = {}, away = false, watch = null, want = false, nid = Date.now() % 1000000;
-    if (on) ['App', 'BackgroundGeolocation', 'LocalNotifications', 'Share', 'Filesystem', 'Haptics', 'SystemBars', 'Phone'].forEach(function (n) { P[n] = C.registerPlugin(n); });
+    if (on) ['App', 'BackgroundGeolocation', 'LocalNotifications', 'Share', 'Filesystem', 'Haptics', 'SystemBars', 'Phone', 'CapacitorUpdater'].forEach(function (n) { P[n] = C.registerPlugin(n); });
     if (on) document.documentElement.setAttribute('data-app', C.getPlatform());
     function quiet(p) { if (p && p.catch) p.catch(function () {}); return p; }
 
@@ -65,17 +65,42 @@ var Native = (function () {
         var v = m.slice(1, 4).map(function (x) { return m[0][0] === '#' ? parseInt(x, 16) : +x; }); quiet(P.SystemBars.setStyle({ style: v[0] * .3 + v[1] * .59 + v[2] * .11 > 140 ? 'LIGHT' : 'DARK' }));
     }
 
+    /* ---- The app updates itself ----
+       With every deploy of the website the same code lies at /update/ as one file. The app fetches it when it is new and
+       starts it the next time it is opened, or when it comes back after a while; never during a ski day or away from the
+       home page. If the new code does not get as far as booted(), the phone goes back to the old one after 15 seconds
+       and leaves that version alone. */
+    var FROM = HOME + 'update/', build = window.APP_BUILD || '', checked = 0;
+    function mem(k, v) { try { if (v === undefined) return localStorage.getItem('upd:' + k); if (v === null) localStorage.removeItem('upd:' + k); else localStorage.setItem('upd:' + k, v); } catch (e) { return null; } }
+    function less(a, b) { a = String(a).split('.'); b = String(b).split('.'); for (var i = 0; i < 2; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d < 0; } return false; }
+    if (on && mem('try')) { if (mem('try') !== build) mem('bad', mem('try')); mem('try', null); }
+    /* Start what was fetched last time */
+    function apply() {
+        var w = null; try { w = JSON.parse(mem('ready')); } catch (e) {} mem('ready', null); if (!w || !w.id || w.version === build || w.version === mem('bad')) return false;
+        mem('try', w.version); P.CapacitorUpdater.set({ id: w.id }).catch(function () { mem('try', null); }); return true;
+    }
+    async function freshen() {
+        if (Date.now() - checked < 600000) return; checked = Date.now();
+        try {
+            var n = await (await fetch(FROM + 'app.json', { cache: 'no-store' })).json(), w = null; try { w = JSON.parse(mem('ready')); } catch (e) {}
+            if (!n || !/^[\w.-]{2,40}$/.test(n.version) || n.version === build || n.version === mem('bad') || w && w.version === n.version) return;
+            if (less((await P.App.getInfo()).version, n.native)) return;                                  // needs new native code: only the store can bring that
+            var b = await P.CapacitorUpdater.download({ url: FROM + 'app.zip?v=' + n.version, version: n.version, checksum: n.sha256 }); mem('ready', JSON.stringify({ id: b.id, version: n.version }));
+        } catch (e) { checked = 0; }                                                                      // no network: next time
+    }
+    function booted() { if (!on) return; console.log('Slopeday ' + build); quiet(P.CapacitorUpdater.notifyAppReady()); setTimeout(freshen, 4000); }
+
     /* The part behind # of an invitation, from a link the app was opened with or that was pasted */
     function invite(u) { var m = String(u || '').match(/#(k=[^\s]{20,})/); return m ? m[1] : null; }
 
     function init(o) {                                                   // o: { invited(hash), back() -> true if there was something to close, awake() }
-        if (!on) return;
+        if (!on) return; var left = 0;
         P.App.addListener('backButton', function () { if (!o.back()) P.App.minimizeApp(); });
         P.App.addListener('appUrlOpen', function (e) { var h = invite(e && e.url); if (h) o.invited(h); });
         quiet(P.App.getLaunchUrl().then(function (e) { var h = invite(e && e.url); if (h) o.invited(h); }));
-        P.App.addListener('appStateChange', function (s) { away = !s.isActive; if (!away) { clearNotes(); o.awake(); } });
+        P.App.addListener('appStateChange', function (s) { away = !s.isActive; if (away) { left = Date.now(); return; } clearNotes(); if (Date.now() - left > 120000 && o.idle() && apply()) return; o.awake(); freshen(); });
     }
 
     return { on: on, away: function () { return away; }, base: function () { return on ? HOME : location.origin + location.pathname; }, gps: gps, stopGps: stopGps, settings: function () { return P.BackgroundGeolocation.openSettings(); },
-             ready: ready, notify: notify, buzz: buzz, speak: speak, shareLink: shareLink, sharePicture: sharePicture, bar: bar, invite: invite, init: init };
+             apply: apply, booted: booted, build: function () { return build; }, ready: ready, notify: notify, buzz: buzz, speak: speak, shareLink: shareLink, sharePicture: sharePicture, bar: bar, invite: invite, init: init };
 })();

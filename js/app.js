@@ -334,7 +334,7 @@
         if (!back) hist(v === 'home' ? 'home' : 'page');
     }
     function hist(w) { if (w === 'page' && !(history.state && history.state.gr)) history.pushState({ gr: 1 }, ''); }
-    Native.init({ invited: invited, back: function () { if (!$('endOverlay').hidden || !$('qrOverlay').hidden) { $('endOverlay').hidden = $('qrOverlay').hidden = true; return true; } if (!(history.state && history.state.gr)) return false; history.back(); return true; }, awake: function () { if (running) { Net.poke(); render(); } } });
+    Native.init({ idle: function () { return isView('home') && !isLive() && $('sum').hidden && $('joinView').hidden; }, invited: invited, back: function () { if (!$('endOverlay').hidden || !$('qrOverlay').hidden) { $('endOverlay').hidden = $('qrOverlay').hidden = true; return true; } if (!(history.state && history.state.gr)) return false; history.back(); return true; }, awake: function () { if (running) { Net.poke(); render(); } } });
     window.addEventListener('popstate', function () {
         if (history.state && history.state.gr) return; var stay = true;
         if (!$('pocket').hidden) { /* asleep */ } else if (!$('msgPanel').hidden) $('msgPanel').hidden = true; else if (!$('meetPage').hidden) Meet.hide(); else if (!$('sum').hidden) { closeDay(); stay = !isView('home'); }
@@ -396,6 +396,7 @@
     }
 
     window.addEventListener('load', async function () {
+        if (Native.on && Native.apply()) return;                       // a newer version is there: start that one
         if (history.state && history.state.gr) history.replaceState(null, '');
         I18n.scanStatic(); I18n.applyStatic(); initMe(); wire(); syncMe(); recover(); var k = store('ski:resort'); if (Resorts.has(k)) setResort(k); go('home', true);
         Account.init({ busy: function () { return running; }, changed: accountLine, name: function () { return store('rname') || ''; }, adopt: function (n) { if (!store('rname') && n !== 'Gast') setName(n); }, open: function (v) { go(v); } });
@@ -403,6 +404,7 @@
         setInterval(function () { if (running && !Native.away()) render(); }, 1000); setInterval(function () { if (running) Days.draft(R.key, track); }, 60000); window.addEventListener('pagehide', function () { if (running) Days.draft(R.key, track); });
         var q = new URLSearchParams(location.search).get('demo'); if (q && Resorts.has(q)) { setResort(q); go('resort'); demo(); }
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+        $('appVer').textContent = 'Slopeday ' + Native.build(); Native.booted();
     });
     window.wireIn = function (m) { receive(m); };                      // test/check.py plays the other phones
 })();

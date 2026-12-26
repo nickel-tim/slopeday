@@ -83,4 +83,6 @@ Vorher die Datenschutzerklärung (`DATENSCHUTZ-ENTWURF.md`) ausfüllen und verli
 
 ## Apps
 
+Installierte Apps aktualisieren sich selbst: Jeder Stand auf `main` liegt nach dem Veröffentlichen auch als Paket unter `/update/` (`app/bundle.mjs`), die Apps holen es und starten es beim nächsten Öffnen. Startet ein Paket nicht, kehren sie zum vorherigen zurück. Nur wenn sich etwas in `app/android` oder `app/ios` ändert oder ein Capacitor-Baustein dazukommt, braucht es einen neuen Bau: dann die Version in `app/package.json`, `build.gradle` und im Xcode-Projekt erhöhen.
+
 Ein Push auf den Branch `apps` baut beide Apps. Von Hand gestartet (Actions > Apps > Run workflow) fährt der Simulator dazu einen Skitag mit gesperrtem Handy (`.github/workflows/apps.yml`, `app/check/`). Ergebnisse: `git fetch origin "+refs/checks/*:refs/checks/*"`.

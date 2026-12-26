@@ -4,3 +4,4 @@ out/
 build/
 check/out/
 peer.cmd
+check/packages/

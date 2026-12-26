@@ -7,6 +7,7 @@
   "android": { "useLegacyBridge": true, "minWebViewVersion": 100 },
   "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false },
   "plugins": {
+    "CapacitorUpdater": { "autoUpdate": "off", "updateUrl": "", "statsUrl": "", "channelUrl": "", "appReadyTimeout": 15000, "resetWhenUpdate": true, "autoDeletePrevious": true },
     "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover" },
     "LocalNotifications": { "smallIcon": "ic_stat_slopeday", "iconColor": "#0b0d0f" }
   }

@@ -5,6 +5,8 @@ on:
   push:
     branches: [apps]
   workflow_dispatch:
+    inputs:
+      check: { description: 'What to try out in the simulator', type: choice, options: [updates, ski-day], default: updates }
 permissions:
   contents: write      # pictures and the test app go to refs/checks/*, which is no branch
 concurrency:
@@ -25,7 +27,7 @@ jobs:
       - run: npm ci
       - name: Test version for people
         run: |
-          python3 www.py && npx cap sync android
+          node bundle.mjs && npx cap sync android
           (cd android && ./gradlew --no-daemon assembleDebug)
           mkdir -p out && cp android/app/build/outputs/apk/debug/app-debug.apk out/Slopeday-Test.apk
       - name: Test version ready to fetch
@@ -35,17 +37,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: android-apk, path: app/out/Slopeday-Test.apk }
       - name: Version that taps through itself
-        if: github.event_name == 'workflow_dispatch'
+        if: inputs.check == 'ski-day'
         run: |
           S=$(python3 -c "import secrets;print(secrets.token_urlsafe(32))"); echo "::add-mask::$S"; echo "CHECK_SECRET=$S" >> "$GITHUB_ENV"
-          CHECK_SECRET=$S python3 www.py --check && npx cap copy android
+          CHECK_SECRET=$S node bundle.mjs --check && npx cap copy android
           (cd android && ./gradlew --no-daemon assembleDebug) && cp android/app/build/outputs/apk/debug/app-debug.apk out/check.apk
-      - if: github.event_name == 'workflow_dispatch'
+      - name: Version that updates itself from this computer
+        if: inputs.check == 'updates'
+        run: |
+          bash check/updates.sh prepare && npx cap sync android
+          (cd android && ./gradlew --no-daemon assembleDebug) && cp android/app/build/outputs/apk/debug/app-debug.apk out/check.apk
+      - if: inputs.check
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        if: github.event_name == 'workflow_dispatch'
+        if: inputs.check
         with:
           api-level: 35
           target: google_apis
@@ -54,12 +61,12 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           working-directory: app
-          script: bash check/android.sh
+          script: bash check/${{ inputs.check == 'updates' && 'updates.sh android' || 'android.sh' }}
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && inputs.check
         with: { name: android-check, path: app/check/out }
       - name: Put results where they can be fetched without a login
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && inputs.check
         run: |
           mkdir -p /tmp/res && cp -r check/out/. /tmp/res/ 2>/dev/null; cp out/Slopeday-Test.apk /tmp/res/ 2>/dev/null || true; cd /tmp/res && ls -la
           git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -75,25 +82,32 @@ jobs:
         with: { node-version: 24 }
       - run: npm ci
       - name: Version that taps through itself
-        if: github.event_name == 'workflow_dispatch'
+        if: inputs.check == 'ski-day'
         run: |
           S=$(python3 -c "import secrets;print(secrets.token_urlsafe(32))"); echo "::add-mask::$S"; echo "CHECK_SECRET=$S" >> "$GITHUB_ENV"
-          CHECK_SECRET=$S python3 www.py --check && npx cap sync ios
+          CHECK_SECRET=$S node bundle.mjs --check && npx cap sync ios
           xcodebuild -version
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Version that updates itself from this computer
+        if: inputs.check == 'updates'
+        run: |
+          bash check/updates.sh prepare && npx cap sync ios
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          bash check/updates.sh ios
       - run: bash check/ios.sh
-        if: github.event_name == 'workflow_dispatch'
+        if: inputs.check == 'ski-day'
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && inputs.check
         with: { name: iphone-check, path: app/check/out }
       - name: Put results where they can be fetched without a login
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && inputs.check
         run: |
           mkdir -p /tmp/res && cp -r check/out/. /tmp/res/ 2>/dev/null; cp out/Slopeday-Test.apk /tmp/res/ 2>/dev/null || true; cd /tmp/res && ls -la
           git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Ergebnis" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/checks/iphone
       - name: Also builds for real iPhones (unsigned)
+        if: inputs.check != 'updates'
         run: |
-          python3 www.py && npx cap sync ios
+          node bundle.mjs && npx cap sync ios
           xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/Slopeday.xcarchive -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
           ls build/Slopeday.xcarchive/Products/Applications/App.app | head -40
