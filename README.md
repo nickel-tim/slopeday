@@ -5,6 +5,8 @@ Web-App für Gruppen im Skigebiet. Ein Link, kein Konto, keine Installation. Sch
 
 **Skigebiete:** Kitzbühel (KitzSki) und Schladming (4-Berge-Skischaukel), mit Pisten, Liften, Hütten, Gipfeln und Höhen.
 
+**Adresse:** https://slopeday.nickeltim.de
+
 ## Was sie zeigt
 
 - **Pistenplan** – selbst gezeichnet, funktioniert ohne Netz. Antippen zeigt Länge, Höhenmeter, Fahrzeit des Lifts.
