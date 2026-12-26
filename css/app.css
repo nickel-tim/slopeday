@@ -285,7 +285,6 @@ input[type=range]::-webkit-slider-thumb { border: 3px solid var(--ink); } input[
 .acts { grid-template-columns: 1fr 1fr; }
 .live .mapfull { --bg: #f1f4f5; --card: #fff; --land: #e9eef0; --ink: #0b0d0f; --mut: #566067; --me: #c9f21d; }
 :root[data-theme="dark"] .live .mapfull { --bg: #0b0d0f; --card: #1c2125; --land: #171c1f; --ink: #f3f4f4; --mut: #a2aaaf; }
-.bignum.mid { font-size: min(30vw, 16vh, 122px); } .mapbig.mid { font-size: 40px; }
 .meetbar { flex: none; margin: 14px 16px 0; padding: 12px 18px; border-radius: 24px; background: var(--card); color: var(--ink); text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; }
 .meetbar b { font-size: 20px; font-weight: 600; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .meetbar strong { font-size: 24px; font-weight: 550; letter-spacing: -.03em; }
 .legs { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; overflow: hidden; flex-wrap: wrap; max-height: 26px; font-size: 15px; color: var(--mut); }
@@ -332,3 +331,9 @@ html:not([data-app]) .inapp, html[data-app] .inweb { display: none !important; }
 body.riding .msgbanner { bottom: calc(var(--bot) + 240px); } body.riding:has(#simbar:not([hidden])) .msgbanner { bottom: calc(var(--bot) + 286px); }
 .hline { stroke: var(--ink); stroke-width: 3; } .hdot { fill: var(--ink); stroke: var(--bg); stroke-width: 5; } .hdot.me { fill: var(--me); stroke: var(--ink); stroke-width: 3; }
 .who em.ln { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+
+/* Account */
+.switchrow { width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; min-height: 60px; padding: 18px 0; } .switchrow > span { flex: 1; } .switchrow b { display: block; font-size: 18px; font-weight: 550; } .switchrow small { display: block; font-size: 15px; line-height: 1.4; color: var(--mut); margin-top: 3px; }
+#accRoot .lead { margin-bottom: 18px; } #accRoot .btn { width: 100%; margin: 8px 0 14px; } #accRoot .btn[disabled] { opacity: .5; } .accmsg { margin: 0 0 18px; padding: 14px 18px; border-radius: 20px; background: var(--card); font-size: 17px; line-height: 1.4; } .accmsg.err { color: var(--warn); }
+.savehint { margin-top: 24px; } .dayrow.wait { opacity: .5; }
+#usersRoot .btn { width: 100%; margin: 18px 0 10px; } .urow { padding: 14px 0; border-top: 1px solid var(--line); } .urow b { display: block; font-size: 18px; } .urow span { display: block; font-size: 16px; overflow-wrap: anywhere; } .urow small { display: block; font-size: 15px; color: var(--mut); }

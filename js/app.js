@@ -214,7 +214,7 @@
         var demoRun = !!sim, t = now(), mine = people[me.id], others = Object.keys(people).filter(function (id) { return id !== me.id; }).map(function (id) { var p = people[id]; return { name: p.name, drop: Math.round(p.count.drop), km: Math.round(p.count.dist / 100) / 10 }; });
         clearInterval(simTimer); simTimer = null; sim = null; running = false; $('simbar').hidden = true; Msg.clear(); Meet.hide(); wake();
         Sensors.stopGps(); Sensors.keepAwake(false); if (!demoRun) stopNet(); $('v-live').classList.remove('up'); document.body.classList.remove('riding');
-        var d = null; if (mine && track.length > 20) { d = Days.make({ resort: R.key, pts: track, c: mine.count, others: others }); if (!demoRun) { if (Days.save(d)) Days.dropDraft(); else alert(T('Speicher voll. Lösche alte Skitage.')); } }
+        var d = null; if (mine && track.length > 20) { d = Days.make({ resort: R.key, pts: track, c: mine.count, others: others }); if (!demoRun) { if (Days.save(d)) { Days.dropDraft(); Account.sync(); } else alert(T('Speicher voll. Lösche alte Skitage.')); } }
         go(demoRun ? 'resort' : 'home'); if (d) openDay(d, demoRun);
     }
     function recover() { var d = Days.takeDraft(); if (!d || !Resorts.has(d.resort) || d.pts.length < 40) return; Days.save(Days.make({ resort: d.resort, pts: d.pts, c: Days.analyse(Resorts.get(d.resort), d.pts), others: [] })); }
@@ -226,7 +226,7 @@
     }
     function drawDay() {
         var q = cur; $('sumBody').innerHTML = Summary.html(q.d, q.c, q.R, q.demo); q.map = Summary.mount(q.d, q.c, q.R, q.pts); $('sumMsg').textContent = '';
-        $('sumActs').innerHTML = '<button class="btn go" data-act="share"><span>' + T('Teilen') + '</span>' + UI.icon('arrow') + '</button>' + (q.demo ? '<button class="btn line" data-act="again">' + T('Demo nochmal ansehen') + '</button>' : '<div class="rows"><button class="row del" data-act="del"><span>' + T('Löschen') + '</span></button></div>');
+        $('sumActs').innerHTML = '<button class="btn go" data-act="share"><span>' + T('Teilen') + '</span>' + UI.icon('arrow') + '</button>' + (q.demo ? '<button class="btn line" data-act="again">' + T('Demo nochmal ansehen') + '</button>' : '<div class="rows">' + (Account.ready() && !Account.me() ? '<button class="row" data-act="keep"><span>' + T('Skitag sichern') + '</span><b class="mut">' + T('für das nächste Handy') + '</b></button>' : '') + '<button class="row del" data-act="del"><span>' + T('Löschen') + '</span></button></div>');
     }
     function closeDay() { $('sum').hidden = true; cur = null; $('sumBody').innerHTML = ''; chrome(); }
 
@@ -285,11 +285,11 @@
     }
 
     /* ---------------- Pages ---------------- */
-    var VIEWS = ['home', 'resort', 'list', 'lobby', 'live', 'days', 'more'];
+    var VIEWS = ['home', 'resort', 'list', 'lobby', 'live', 'days', 'more', 'account', 'users'];
     function isView(v) { return $('v-' + v).classList.contains('active'); }
     function go(v, back) {
         VIEWS.forEach(function (x) { $('v-' + x).classList.toggle('active', x === v); }); $('v-' + v).scrollTop = 0; document.body.dataset.view = v; document.body.classList.toggle('riding', v === 'live'); if (v !== 'lobby') lobbyClose(isLive()); chrome();
-        if (v === 'home') home(); if (v === 'resort') resort(); if (v === 'list') lists(); if (v === 'lobby') lobbyOpen(); if (v === 'days') days(); if (v === 'live') { mountLive(); render(); }
+        if (v === 'home') home(); if (v === 'resort') resort(); if (v === 'list') lists(); if (v === 'lobby') lobbyOpen(); if (v === 'days') days(); if (v === 'account') Account.draw(); if (v === 'users') Account.drawUsers($('usersRoot')); if (v === 'live') { mountLive(); render(); }
         if (!back) hist(v === 'home' ? 'home' : 'page');
     }
     function hist(w) { if (w === 'page' && !(history.state && history.state.gr)) history.pushState({ gr: 1 }, ''); }
@@ -297,7 +297,7 @@
     window.addEventListener('popstate', function () {
         if (history.state && history.state.gr) return; var stay = true;
         if (!$('pocket').hidden) { /* asleep */ } else if (!$('msgPanel').hidden) $('msgPanel').hidden = true; else if (!$('meetPage').hidden) Meet.hide(); else if (!$('sum').hidden) { closeDay(); stay = !isView('home'); }
-        else if (isView('live')) { if (sim) stop(); else $('endOverlay').hidden = false; } else if (isView('list') || isView('lobby')) go('resort', true); else { go('home', true); stay = false; }
+        else if (isView('live')) { if (sim) stop(); else $('endOverlay').hidden = false; } else if (isView('list') || isView('lobby')) go('resort', true); else if (isView('users')) go('account', true); else if (isView('account')) go('more', true); else { go('home', true); stay = false; }
         if (stay) hist('page');
     });
     function mountLive() { if (!liveMap) liveMap = SkiMap.mount($('liveMap'), { tilt: true, reserve: function () { return [[0, 0, 0, $('meetBar').hidden ? 132 : 218]]; }, onPick: function (q) { card($('livePick'), q, liveMap, true); picking = false; }, onMove: function () { $('btnAll').textContent = T('Zur Gruppe'); } }); }
@@ -309,13 +309,17 @@
     function pocketLine() { var on = meet && !meet.off; $('pocketTxt').textContent = on ? meet.name + ', ' + eta(me.id) : T('Dein Standort läuft weiter.'); }
     function wake() { clearInterval(pkT); $('pocket').hidden = true; $('pocketOff').classList.remove('held'); chrome(); }
 
-    function redraw() { if (isView('home')) home(); if (isView('list')) lists(); if (isView('days')) days(); tileMaps.forEach(function (t) { t.m.draw(); }); [resortMap, liveMap, lobbyMap].forEach(function (m) { if (m) { m.relabel(); m.draw(); } }); }
+    function accountLine() {
+        var on = Account.ready(), a = Account.me(); $('accRow').hidden = !on; $('accLine').textContent = a ? a.email : T('Skitage sichern'); document.querySelector('.savehint').hidden = !on || !!a || !Days.list().length;
+        if (isView('account')) Account.draw(); if (isView('days') && $('sum').hidden) days(); if (isView('home')) home();
+    }
+    function redraw() { if (isView('account')) Account.draw(); if (isView('users')) Account.drawUsers($('usersRoot')); if (isView('home')) home(); if (isView('list')) lists(); if (isView('days')) days(); tileMaps.forEach(function (t) { t.m.draw(); }); [resortMap, liveMap, lobbyMap].forEach(function (m) { if (m) { m.relabel(); m.draw(); } }); }
     function relang() { syncMe(); redraw(); Msg.render(); if (isView('resort')) resort(); if (cur) drawDay(); render(); }
 
     function wire() {
         document.addEventListener('click', function (e) {
             var b = e.target.closest && e.target.closest('[data-go],[data-res],[data-ar],[data-lt],[data-lift],[data-grp],[data-hut],[data-day],[data-warp],[data-who]'); if (!b) return; var d = b.dataset;
-            if (d.go) go(d.go); else if (d.res) { setResort(d.res); go('resort'); } else if (d.who) jump(d.who); else if (d.ar !== undefined) { area = d.ar || null; showArea(); } else if (d.lt) { listTab = d.lt; lists(); } else if (d.warp) { warp = +d.warp; syncWarp(); } else if (d.day) { var x = Days.get(d.day); if (x) openDay(x); }
+            if (d.go) go(d.go); else if (d.res) { setResort(d.res); go('resort'); } else if (d.who) jump(d.who); else if (d.ar !== undefined) { area = d.ar || null; showArea(); } else if (d.lt) { listTab = d.lt; lists(); } else if (d.warp) { warp = +d.warp; syncWarp(); } else if (d.day) { var x = Days.get(d.day); if (x) openDay(x); else { b.classList.add('wait'); Account.fetchDay(d.day).then(function (y) { b.classList.remove('wait'); if (isView('days')) openDay(y); }, function (e) { b.classList.remove('wait'); alert(e.message || T('Keine Verbindung.')); }); } }
             else { go('resort'); var q = d.lift ? { lift: R.lifts.filter(function (l) { return l.id === d.lift; })[0] } : d.grp ? { group: R.groups.filter(function (g) { return g.id === d.grp; })[0] } : { hut: R.huts.filter(function (h) { return h.id === d.hut; })[0] }; card($('resPick'), q, resortMap); syncRes(); requestAnimationFrame(function () { requestAnimationFrame(function () { resortMap.show(q.lift ? q.lift.pts : q.group ? [].concat.apply([], q.group.runs.map(function (r) { return r.pts; })) : [q.hut], [130, 50, document.querySelector('.resfoot').offsetHeight + 30], 1100); }); }); }
         });
         $('btnPaste').onclick = pasteLink; $('btnDay').onclick = function () { go('lobby'); }; $('btnDemo').onclick = demo; $('btnStart').onclick = start; $('btnShare').onclick = function () { share(this); }; $('who').addEventListener('click', function (e) { if (e.target.closest('.hinvite')) share(e.target); });
@@ -326,9 +330,9 @@
         $('btnAll').onclick = function () { if (follow && Date.now() - liveMap.moved() > 15000) { follow = false; liveMap.fit(R.box(), [150, 20, 40]); $('btnAll').textContent = T('Zur Gruppe'); } else { follow = true; liveMap.free(); drawLive(); } };
         $('btnPocket').onclick = pocket; var po = $('pocketOff'); po.addEventListener('pointerdown', function (e) { e.preventDefault(); po.classList.add('held'); held = setTimeout(wake, 900); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { po.addEventListener(n, function () { clearTimeout(held); po.classList.remove('held'); }); });
         $('sumClose').onclick = function () { closeDay(); redraw(); };
-        $('sumActs').addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'share') Summary.share(cur.d, cur.c, cur.R).catch(function () { $('sumMsg').textContent = T('Teilen nicht möglich.'); }); else if (b.dataset.act === 'again') { closeDay(); demo(); } else if (confirm(T('Diesen Skitag löschen?'))) { Days.remove(cur.d.id); closeDay(); go(isView('days') ? 'days' : 'home'); } });
+        $('sumActs').addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'share') Summary.share(cur.d, cur.c, cur.R).catch(function () { $('sumMsg').textContent = T('Teilen nicht möglich.'); }); else if (b.dataset.act === 'keep') { closeDay(); go('account'); } else if (b.dataset.act === 'again') { closeDay(); demo(); } else if (confirm(T('Diesen Skitag löschen?'))) { var gone = cur.d.id; Days.remove(gone); Account.removed(gone); closeDay(); go(isView('days') ? 'days' : 'home'); } });
         $('btnJoin').onclick = function () { var n = $('joinName').value.trim().slice(0, 14); if (n) setName(n); $('joinView').hidden = true; if (!R) go('home'); else go('lobby'); }; $('joinName').addEventListener('input', drawJoin);
-        $('inName').addEventListener('change', function () { setName(this.value.trim().slice(0, 14)); });
+        $('inName').addEventListener('change', function () { setName(this.value.trim().slice(0, 14)); Account.renamed(me.name); });
         $('btnNewRoom').onclick = async function () { if (!confirm(T('Neue Gruppe? Der bisherige Link verbindet dich dann nicht mehr mit den anderen.'))) return; secret = Crypt.newSecret(); store('ski:room', secret); topic = 'slopeday/v1/' + await Crypt.roomId(secret); key = await Crypt.aesKey(secret); Msg.note(T('Neue Gruppe'), T('Schick allen den neuen Link'), 'ok'); };
         function sync() { document.querySelectorAll('[data-th]').forEach(function (b) { b.classList.toggle('on', b.dataset.th === Theme.choice()); }); document.querySelectorAll('[data-lang]').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === I18n.lang()); }); }
         $('btnTheme').addEventListener('click', function (e) { var b = e.target.closest('[data-th]'); if (b) { Theme.set(b.dataset.th); sync(); redraw(); } }); $('btnLang').addEventListener('click', function (e) { var b = e.target.closest('[data-lang]'); if (b) I18n.set(b.dataset.lang); }); I18n.onChange(function () { sync(); relang(); }); sync();
@@ -343,6 +347,7 @@
     window.addEventListener('load', async function () {
         if (history.state && history.state.gr) history.replaceState(null, '');
         I18n.scanStatic(); I18n.applyStatic(); initMe(); wire(); syncMe(); recover(); var k = store('ski:resort'); if (Resorts.has(k)) setResort(k); go('home', true);
+        Account.init({ busy: function () { return running; }, changed: accountLine, name: function () { return store('rname') || ''; }, adopt: function (n) { if (!store('rname') && n !== 'Gast') setName(n); }, open: function (v) { go(v); } });
         try { await initRoom(); } catch (e) { UI.net('err', T('Verschlüsselung nicht verfügbar. Ist die Seite über https:// geladen?')); }
         setInterval(function () { if (running) render(); }, 1000); setInterval(function () { if (running) Days.draft(R.key, track); }, 60000); window.addEventListener('pagehide', function () { if (running) Days.draft(R.key, track); });
         var q = new URLSearchParams(location.search).get('demo'); if (q && Resorts.has(q)) { setResort(q); go('resort'); demo(); }

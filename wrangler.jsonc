@@ -1,8 +1,18 @@
 {
-  // Static page, no server code: everything happens on the phones.
   "name": "slopeday",
   "compatibility_date": "2026-01-01",
-  "assets": { "directory": "." },
-  // Branches other than main are built with "npx wrangler preview" and get their own address.
+  "main": "api/index.js",
+
+  // The page is static. The worker only runs for /api/*, the optional account (api/index.js).
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+
+  // The accounts live in this object's own database. Cloudflare creates it with the first deploy.
+  "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "Accounts" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Accounts"] }],
+
+  // Secrets are not stored here: RESEND_API_KEY and ADMIN_EMAIL, see api/index.js.
+  "vars": { "MAIL_FROM": "Slopeday <login@nickeltim.de>" },
+
+  // Branches other than main get their own address, without the account.
   "previews": {}
 }

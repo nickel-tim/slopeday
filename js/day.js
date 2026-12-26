@@ -58,8 +58,14 @@ var Days = (function () {
     function make(o) {                                              // o: { resort, pts, c: counter, others }
         return { id: 'd' + Date.now().toString(36), resort: o.resort, start: o.pts[0].t, dur: o.pts[o.pts.length - 1].t - o.pts[0].t, drop: Math.round(o.c.drop), km: Math.round(o.c.dist / 100) / 10, runs: o.c.count(), top: Math.round(o.c.top * 10) / 10, who: (o.others || []).length + 1, p: pack(o.pts), others: o.others || [] };
     }
+    function put(k, v) { while (!write(k, v)) if (!makeRoom(k)) return false; return true; }
+    /* Memory full: the oldest track that is safe in the account goes, it can be fetched again */
+    function makeRoom(not) { if (typeof Account === 'undefined') return false; var l = list().filter(function (d) { return PFX + d.id !== not && Account.safe(d.id) && read(PFX + d.id); }), d = l[l.length - 1]; if (!d) return false; try { localStorage.removeItem(PFX + d.id); } catch (e) {} return true; }
+    /* Days from the account that this phone does not know: only the numbers, the track comes when it is opened */
+    function merge(l) { var mine = read(IDX) || [], have = {}; mine.forEach(function (d) { have[d.id] = 1; }); l = l.filter(function (d) { return !have[d.id]; }); if (l.length) write(IDX, mine.concat(l)); }
+    function body(id, p) { put(PFX + id, { p: p, others: [] }); }
     function save(d) {
-        if (!write(PFX + d.id, { p: d.p, others: d.others })) return false;
+        if (!put(PFX + d.id, { p: d.p, others: d.others })) return false;
         var l = read(IDX) || [], e = {}; ['id', 'resort', 'start', 'dur', 'drop', 'km', 'runs', 'top', 'who'].forEach(function (k) { e[k] = d[k]; }); l.push(e);
         if (!write(IDX, l)) { try { localStorage.removeItem(PFX + d.id); } catch (x) {} return false; }
         return true;
@@ -72,7 +78,7 @@ var Days = (function () {
     function takeDraft() { var d = read('ski:draft'); try { localStorage.removeItem('ski:draft'); } catch (e) {} return d ? { resort: d.resort, pts: unpack(d.start, d.p) } : null; }
     function dropDraft() { try { localStorage.removeItem('ski:draft'); } catch (e) {} }
 
-    return { counter: counter, analyse: analyse, make: make, save: save, list: list, get: get, remove: remove, points: function (d) { return unpack(d.start, d.p); }, draft: draft, takeDraft: takeDraft, dropDraft: dropDraft };
+    return { counter: counter, analyse: analyse, make: make, save: save, list: list, get: get, remove: remove, merge: merge, body: body, points: function (d) { return unpack(d.start, d.p); }, draft: draft, takeDraft: takeDraft, dropDraft: dropDraft };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = Days;

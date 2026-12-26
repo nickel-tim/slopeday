@@ -86,6 +86,17 @@
     <section class="view scroll" id="v-days">
         <div class="vhead"><div><h1 id="daysTitle"></h1><div class="sub1" id="daysSub"></div></div><button class="x" data-go="home" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div id="dayList"></div>
+        <button class="row savehint" data-go="account" hidden><span>Skitage sichern</span><b class="mut">für das nächste Handy</b></button>
+    </section>
+
+    <!-- Optional account (js/account.js) -->
+    <section class="view scroll" id="v-account">
+        <div class="vhead"><h1>Konto</h1><button class="x" data-go="more" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div id="accRoot"></div>
+    </section>
+    <section class="view scroll" id="v-users">
+        <div class="vhead"><h1>Nutzer</h1><button class="x" data-go="account" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div id="usersRoot"></div>
     </section>
 
     <!-- Profile -->
@@ -94,6 +105,7 @@
         <label class="field" for="inName"><span>Name</span><input type="text" id="inName" maxlength="14" placeholder="Dein Name" autocomplete="off"></label>
         <div class="field"><span>Hell oder dunkel</span><div class="tabs" id="btnTheme" role="group" aria-label="Darstellung"><button data-th="auto">Auto</button><button data-th="sun">Hell</button><button data-th="dark">Dunkel</button></div></div>
         <div class="field"><span>Sprache</span><div class="tabs" id="btnLang" role="group" aria-label="Sprache"><button data-lang="de">Deutsch</button><button data-lang="en">English</button></div></div>
+        <button class="row" id="accRow" data-go="account" hidden><span>Konto</span><b class="mut" id="accLine"></b></button>
         <h2>Gut zu wissen</h2>
         <details class="fold"><summary>So funktioniert es</summary><div class="note">
             <p>Wähle dein Skigebiet und tippe auf „Skitag starten“. Schick den anderen den Link. Wer ihn öffnet, ist dabei, ohne Konto.</p>
@@ -102,7 +114,7 @@
             <p>„3D“ auf der Karte stellt den Berg auf. Zwei Finger nach oben oder unten kippen ihn, eine Drehung dreht ihn.</p>
             <p>„Treffpunkt“ schlägt vor, wo alle am schnellsten sind, und zeigt jedem den Weg über Pisten und Lifte.</p></div></details>
         <details class="fold"><summary>Handy in der Tasche</summary><div class="note"><p class="inapp">Sperr das Handy und steck es ein. Die Gruppe sieht dich weiter, und Nachrichten kommen als Mitteilung an.</p><p class="inweb">Ist der Bildschirm aus, bekommt der Browser keinen Standort mehr. Tippe vor der Abfahrt auf „Einstecken“: Der Bildschirm wird schwarz und reagiert nicht auf Berührungen, bleibt aber an.</p><p>Kälte leert den Akku. Trag das Handy am Körper.</p></div></details>
-        <details class="fold"><summary>Standort und Datenschutz</summary><div class="note"><p>Dich sieht nur deine Gruppe, und nur bis du den Skitag beendest. Positionen verlassen das Handy verschlüsselt. Der Schlüssel steht hinter dem # des Gruppenlinks und geht nie an einen Server.</p><p class="inweb">Skitage liegen nur in diesem Browser.</p><p class="inapp">Skitage liegen nur auf diesem Handy.</p></div></details>
+        <details class="fold"><summary>Standort und Datenschutz</summary><div class="note"><p>Dich sieht nur deine Gruppe, und nur bis du den Skitag beendest. Positionen verlassen das Handy verschlüsselt. Der Schlüssel steht hinter dem # des Gruppenlinks und geht nie an einen Server.</p><p>Skitage liegen nur auf diesem Handy, außer du legst ein Konto an.</p></div></details>
         <details class="fold"><summary>Karte und Notfall</summary><div class="note"><p>Pisten, Lifte und Hütten kommen aus OpenStreetMap (© Mitwirkende, ODbL), die Höhen aus freien Geländedaten. Die Karte sagt nicht, ob eine Piste oder ein Lift offen ist. Es gilt, was vor Ort steht.</p><p>Bergrettung in Österreich: 140. Euronotruf: 112.</p></div></details>
         <button class="row" id="btnNewRoom"><span>Neue Gruppe</span><b class="mut">neuer Link</b></button>
         <div style="height:32px"></div>
@@ -174,6 +186,7 @@
 <script src="js/messages.js"></script>
 <script src="js/meet.js"></script>
 <script src="js/summary.js"></script>
+<script src="js/account.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

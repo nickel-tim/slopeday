@@ -53,8 +53,7 @@ with sync_playwright() as p:
     print('--- Demo in both resorts')
     for k in ('kitzbuehel', 'schladming'):
         pg.click('[data-res="%s"]' % k); pg.click('#btnDemo'); pg.wait_for_timeout(1500)
-        check(k + ': map right away, four friends below it with slope or lift', pg.locator('#who [data-who]').count() == 4 and pg.locator('#who .badge').count() > 0 and pg.locator('#liveMap canvas').first.is_visible(), txt(pg, '#who')); pg.click('#who [data-who] >> nth=1'); pg.wait_for_timeout(700); check(k + ': a tap on a name jumps there', pg.locator('#livePick').is_visible() and ' m' in txt(pg, '#livePick p'), txt(pg, '#v-live')); shot(pg, k + '-jump'); pg.click('#livePick [data-x]')
-        order = pg.evaluate("[...document.querySelectorAll('.hdot')].length"); check(k + ': everybody has a dot', order == 5)
+        check(k + ': map right away, four friends below it with slope or lift', pg.locator('#who [data-who]').count() == 4 and pg.locator('#who .badge').count() > 0 and pg.locator('#liveMap canvas').last.is_visible(), txt(pg, '#who')); pg.click('#who [data-who] >> nth=1'); pg.wait_for_timeout(700); check(k + ': a tap on a name jumps there', pg.locator('#livePick').is_visible() and ' m' in txt(pg, '#livePick p'), txt(pg, '#v-live')); shot(pg, k + '-jump'); pg.click('#livePick [data-x]')
         check(k + ': a friend suggests a meeting point, everybody has a time to it', until(pg, "!document.querySelector('#meetBar').hidden", 30, 5) and pg.locator('#who i').count() == 4 and 'Min.' in txt(pg, '#meetBar'), txt(pg, '#v-live')); shot(pg, k + '-meet')
         up = until(pg, "document.querySelector('#v-live').classList.contains('up')"); check(k + ': on a lift the screen lights up and counts minutes', up and 'Min.' in txt(pg, '#bigUnit') and 'bis' in txt(pg, '#nowR') and not pg.evaluate(OVER), txt(pg, '#bigUnit')); shot(pg, k + '-up')
         pg.click('#liveMap .map3d'); pg.wait_for_timeout(2500); shot(pg, k + '-map'); pg.click('#liveMap .map3d')

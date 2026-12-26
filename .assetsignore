@@ -6,8 +6,10 @@
 node_modules
 tools
 test
+app
+api
 build.py
 README.md
 wrangler.jsonc
 slopeday.html
-app
+DATENSCHUTZ-ENTWURF.md
