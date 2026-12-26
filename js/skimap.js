@@ -196,6 +196,8 @@ var SkiMap = (function () {
 
         /* What was tapped: hut, lift or slope */
         function what(x, y) {
+            var man = null; if (o.onPick) d.people.forEach(function (q) { if (!q.id) return; var f = d.resort.frame.toXY(q.lat, q.lon), z = cam ? cam.to(f.x, f.y, q.h === null || q.h === undefined ? d.resort.ground(f.x, f.y) : q.h) : { x: X(f.x), y: Y(f.y) }, a = z ? Math.hypot(z.x - x, z.y - y) : 99; if (a < 24 && (!man || a < man.a)) man = { a: a, person: q.id }; });
+            if (man) return man;
             var R = d.resort, p = cam ? cam.hit(x, y) : { x: cx + (x - W / 2) / k, y: cy - (y - H / 2) / k }, best = null; if (!p) return null; var r = 26 / k * (cam ? Math.max(.6, Math.min(2.5, p.d / cam.D)) : 1);
             R.huts.forEach(function (h) { var q = Math.hypot(h.x - p.x, h.y - p.y); if (k > .045 && q < Math.min(r, 20 / k) && (!best || q < best.q)) best = { q: q * .6, hut: h }; });
             R.lifts.forEach(function (l) { var q = Tracker.onLine(l, p.x, p.y); if (q.d < r && (!best || q.d * .9 < best.q)) best = { q: q.d * .9, lift: l, end: q.s < l.len / 2 ? 'low' : 'top' }; });

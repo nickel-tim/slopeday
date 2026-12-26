@@ -10,4 +10,6 @@ else:
     t = sec(peer[a:b]); g = max((y - x for x, y in zip(t, t[1:])), default=999); before = sec(peer[:a])
     check('others see the phone while it is in use', len(before) > 3, len(before))
     check('others see it while it is locked, over six minutes', t and t[-1] - t[0] > 360 and g < 45, 'positions %d, span %s s, longest gap %s s' % (len(t), t and t[-1] - t[0], g))
+n = o / 'notifications.txt'
+if n.exists(): check('a call for help shows on the locked phone', 'Hilfe' in n.read_text(errors='replace'))
 err = sorted({l for l in log if ' ERROR ' in l}); check('no errors in the app', not err, err[:4]); sys.exit(1 if bad else 0)

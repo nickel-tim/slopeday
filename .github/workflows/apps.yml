@@ -54,7 +54,7 @@ jobs:
       - name: Put results where they can be fetched without a login
         if: always()
         run: |
-          mkdir -p /tmp/res && cp -r check/out/. /tmp/res/ 2>/dev/null; cp out/Slopeday-Test.apk /tmp/res/ 2>/dev/null; cd /tmp/res && ls -la
+          mkdir -p /tmp/res && cp -r check/out/. /tmp/res/ 2>/dev/null; cp out/Slopeday-Test.apk /tmp/res/ 2>/dev/null || true; cd /tmp/res && ls -la
           git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Ergebnis" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/checks/android
 
@@ -80,7 +80,7 @@ jobs:
       - name: Put results where they can be fetched without a login
         if: always()
         run: |
-          mkdir -p /tmp/res && cp -r check/out/. /tmp/res/ 2>/dev/null; cp out/Slopeday-Test.apk /tmp/res/ 2>/dev/null; cd /tmp/res && ls -la
+          mkdir -p /tmp/res && cp -r check/out/. /tmp/res/ 2>/dev/null; cp out/Slopeday-Test.apk /tmp/res/ 2>/dev/null || true; cd /tmp/res && ls -la
           git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "Ergebnis" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/checks/iphone
       - name: Also builds for real iPhones (unsigned)

@@ -327,7 +327,7 @@ html:not([data-app]) .inapp, html[data-app] .inweb { display: none !important; }
 .who button { flex: none; min-height: 56px; padding: 6px 12px; border-radius: 18px; text-align: left; color: var(--ink); } .who button:active { background: var(--card); }
 .who b { display: block; font-size: 17px; font-weight: 600; } .who small { display: flex; align-items: center; gap: 6px; min-height: 22px; font-size: 15px; color: var(--mut); white-space: nowrap; } .who em, .who i { font-style: normal; } .who i { color: var(--ink); font-weight: 550; }
 .who .badge { min-width: 20px; height: 20px; padding: 0 7px; font-size: 13px; border-radius: 10px; } .who .gone { opacity: .6; } .who .hinvite { font-size: 17px; color: var(--mut); }
-.pick.float p .badge { display: inline-flex; vertical-align: -5px; margin-right: 4px; }
+.pick.person p:first-of-type { display: flex; align-items: center; gap: 8px; }
 body.riding .msgbanner { bottom: calc(var(--bot) + 240px); } body.riding:has(#simbar:not([hidden])) .msgbanner { bottom: calc(var(--bot) + 286px); }
 .hline { stroke: var(--ink); stroke-width: 3; } .hdot { fill: var(--ink); stroke: var(--bg); stroke-width: 5; } .hdot.me { fill: var(--me); stroke: var(--ink); stroke-width: 3; }
 .who em.ln { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
@@ -337,3 +337,4 @@ body.riding .msgbanner { bottom: calc(var(--bot) + 240px); } body.riding:has(#si
 #accRoot .lead { margin-bottom: 18px; } #accRoot .btn { width: 100%; margin: 8px 0 14px; } #accRoot .btn[disabled] { opacity: .5; } .accmsg { margin: 0 0 18px; padding: 14px 18px; border-radius: 20px; background: var(--card); font-size: 17px; line-height: 1.4; } .accmsg.err { color: var(--warn); }
 .savehint { margin-top: 24px; } .dayrow.wait { opacity: .5; }
 #usersRoot .btn { width: 100%; margin: 18px 0 10px; } .urow { padding: 14px 0; border-top: 1px solid var(--line); } .urow b { display: block; font-size: 18px; } .urow span { display: block; font-size: 16px; overflow-wrap: anywhere; } .urow small { display: block; font-size: 15px; color: var(--mut); }
+.pstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; margin: 12px 0 10px; } .pstats b { display: block; font-size: 30px; line-height: 1; font-weight: 500; letter-spacing: -.04em; white-space: nowrap; } .pstats em { font-style: normal; font-size: 15px; font-weight: 500; letter-spacing: 0; margin-left: 4px; color: var(--mut); } .pstats small { display: block; margin-top: 4px; font-size: 14px; color: var(--mut); }

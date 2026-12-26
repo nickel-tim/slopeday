@@ -12,8 +12,8 @@ var Native = (function () {
 
     var C = window.Capacitor, on = !!(C && C.isNativePlatform && C.isNativePlatform() && C.registerPlugin);
     var HOME = 'https://slopeday.nickeltim.de/';                         // links go to people who may not have the app
-    var P = {}, watch = null, want = false, nid = Date.now() % 1000000;
-    if (on) ['App', 'BackgroundGeolocation', 'LocalNotifications', 'Share', 'Filesystem', 'Haptics', 'SystemBars'].forEach(function (n) { P[n] = C.registerPlugin(n); });
+    var P = {}, away = false, watch = null, want = false, nid = Date.now() % 1000000;
+    if (on) ['App', 'BackgroundGeolocation', 'LocalNotifications', 'Share', 'Filesystem', 'Haptics', 'SystemBars', 'Phone'].forEach(function (n) { P[n] = C.registerPlugin(n); });
     if (on) document.documentElement.setAttribute('data-app', C.getPlatform());
     function quiet(p) { if (p && p.catch) p.catch(function () {}); return p; }
 
@@ -43,8 +43,8 @@ var Native = (function () {
         }
         quiet(P.LocalNotifications.requestPermissions());
     }
-    function notify(title, body, urgent) { if (!on || !document.hidden) return; nid++; quiet(P.LocalNotifications.schedule({ notifications: [{ id: nid, title: title, body: body, channelId: urgent ? 'help' : 'group' }] })); }
-    function clearNotes() { if (on) quiet(P.LocalNotifications.removeAllDeliveredNotifications()); }
+    function notify(title, body, urgent) { if (!on || !away) return; nid++; if (C.getPlatform() === 'android') { quiet(P.Phone.notify({ id: nid, title: title, body: body, channel: urgent ? 'help' : 'group' })); return; } quiet(P.LocalNotifications.schedule({ notifications: [{ id: nid, title: title, body: body, channelId: urgent ? 'help' : 'group' }] })); }
+    function clearNotes() { quiet(C.getPlatform() === 'android' ? P.Phone.clear() : P.LocalNotifications.removeAllDeliveredNotifications()); }
 
     function buzz(urgent) { quiet(urgent ? P.Haptics.vibrate({ duration: 900 }) : P.Haptics.notification({ type: 'WARNING' })); }
 
@@ -71,9 +71,9 @@ var Native = (function () {
         P.App.addListener('backButton', function () { if (!o.back()) P.App.minimizeApp(); });
         P.App.addListener('appUrlOpen', function (e) { var h = invite(e && e.url); if (h) o.invited(h); });
         quiet(P.App.getLaunchUrl().then(function (e) { var h = invite(e && e.url); if (h) o.invited(h); }));
-        document.addEventListener('visibilitychange', function () { if (!document.hidden) { clearNotes(); o.awake(); } });
+        P.App.addListener('appStateChange', function (s) { away = !s.isActive; if (!away) { clearNotes(); o.awake(); } });
     }
 
-    return { on: on, base: function () { return on ? HOME : location.origin + location.pathname; }, gps: gps, stopGps: stopGps, settings: function () { return P.BackgroundGeolocation.openSettings(); },
+    return { on: on, away: function () { return away; }, base: function () { return on ? HOME : location.origin + location.pathname; }, gps: gps, stopGps: stopGps, settings: function () { return P.BackgroundGeolocation.openSettings(); },
              ready: ready, notify: notify, buzz: buzz, shareLink: shareLink, sharePicture: sharePicture, bar: bar, invite: invite, init: init };
 })();

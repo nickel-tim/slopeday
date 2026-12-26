@@ -10,7 +10,7 @@ node check/peer.mjs 1500 $O/peer.txt > /dev/null & P=$!
 adb shell am start -W -n $ID/de.nickeltim.slopeday.MainActivity
 sleep 1; shot 0-start; sleep 9; shot 1-home; sleep 18; shot 2-map3d; sleep 16; shot 3-lobby; sleep 30; shot 4-day; echo meet > peer.cmd; sleep 9; shot 5-meeting
 echo "--- locked at peer second: $(tail -1 $O/peer.txt | cut -d' ' -f1)" >> $O/peer.txt; adb shell input keyevent 223; sleep 200; echo help > peer.cmd; sleep 200
-adb shell dumpsys notification --noredact | grep -E "pkg=$ID|android.title|android.text" > $O/notifications.txt
+adb shell dumpsys notification --noredact | grep -E "pkg=$ID|android.title|android.text|android.bigText" > $O/notifications.txt
 adb shell input keyevent 224; sleep 2; shot 6-lockscreen; adb shell wm dismiss-keyguard; sleep 5; shot 7-back
 echo "--- unlocked" >> $O/peer.txt
 adb shell am start -a android.intent.action.VIEW -d "slopeday://join#k=abcdefghijklmnopqrstuvwxyz\&r=schladming\&n=Lisa" $ID; sleep 6; shot 8-invited-while-riding
