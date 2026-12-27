@@ -14,7 +14,7 @@
 (function () {
     'use strict';
 
-    var SEND_MS = 2500, LOST_MS = 45000, GONE_MS = 1800000, LEAD = 900;
+    var GONE_MS = 1800000, LEAD = 900;
     var me = { id: null, name: null }, secret = null, key = null, topic = null;
     var R = null, running = false, sim = null, simTimer = null, warp = 1, simMe = null;
     var people = {}, track = [], myFix = null, lastSend = 0, meet = null, etas = {}, way = null, lastCalc = 0;
@@ -69,12 +69,14 @@
         if (m.q) { Msg.receive(m); return; }
         if (m.rt) { if (running) offered(m); return; }
         if (!isLive()) { lobbyGet(m); return; }
+        if (m.p === 1 || m.p !== 0 && !people[m.i]) answer();
         if (typeof m.la !== 'number' || typeof m.lo !== 'number') return;
         heard(m.i, typeof m.n === 'string' ? m.n.slice(0, 14) : T('Gast'), { lat: m.la, lon: m.lo, speed: typeof m.v === 'number' ? m.v : null, ele: typeof m.e === 'number' ? m.e : null, t: typeof m.t === 'number' ? m.t : Date.now() });
+        people[m.i].wait = Pace.lost(m.w);
         if (Array.isArray(m.s) && m.s.length === 4 && m.s.every(function (v) { return typeof v === 'number' && v >= 0 && v < 1e6; })) people[m.i].sum = m.s;
         if (m.m && typeof m.m.t === 'number' && (!meet || m.m.t > meet.t)) { setMeet(m.m.n ? { lat: m.m.la, lon: m.m.lo, name: String(m.m.n).slice(0, 34), t: m.m.t } : { off: true, t: m.m.t }, m.n); }
     }
-    function sendMine() { if (!running || !myFix) return; var c = myFix.coords, o = { i: me.id, n: me.name, la: +c.latitude.toFixed(5), lo: +c.longitude.toFixed(5), v: Math.round((c.speed || 0) * 10) / 10, e: c.altitude !== null && !isNaN(c.altitude) ? Math.round(c.altitude) : null, t: myFix.timestamp || Date.now() }; var c0 = people[me.id] && people[me.id].count; if (c0) o.s = [Math.round(c0.drop), Math.round(c0.dist), c0.count(), Math.round(c0.top * 10)]; if (meet) o.m = meet.off ? { la: 0, lo: 0, n: '', t: meet.t } : { la: +meet.lat.toFixed(5), lo: +meet.lon.toFixed(5), n: meet.name, t: meet.t }; publish(o); }
+    function sendMine() { if (!running || !myFix) return; var c = myFix.coords, o = { i: me.id, n: me.name, la: +c.latitude.toFixed(5), lo: +c.longitude.toFixed(5), v: Math.round((c.speed || 0) * 10) / 10, e: c.altitude !== null && !isNaN(c.altitude) ? Math.round(c.altitude) : null, t: myFix.timestamp || Date.now(), w: Math.round(pace.send / 1000) }; lastSend = Date.now(); var c0 = people[me.id] && people[me.id].count; if (c0) o.s = [Math.round(c0.drop), Math.round(c0.dist), c0.count(), Math.round(c0.top * 10)]; if (meet) o.m = meet.off ? { la: 0, lo: 0, n: '', t: meet.t } : { la: +meet.lat.toFixed(5), lo: +meet.lon.toFixed(5), n: meet.name, t: meet.t }; publish(o); }
     function sendMsg(code, mid) { if (sim) return 'sim'; if (!running || !Net.online()) return 'offline'; var p = { i: me.id, n: me.name, t: Date.now(), q: code, mid: mid }; publish(p); setTimeout(function () { publish(p); }, 1500); return 'sent'; }
 
     /* ---------------- Positions ---------------- */
@@ -82,15 +84,21 @@
         var p = people[id]; if (!p) p = people[id] = { id: id, count: Days.counter(R) };
         p.name = name; p.seen = f.t; p.st = p.count.feed(f); p.lat = f.lat; p.lon = f.lon; return p;
     }
-    var lastDraft = 0;
+    function lost(p, t) { return t - p.seen > (p.wait || 45000); }
+    /* Nobody looks at the screen: draw nothing, only keep what the voice needs */
+    function dark() { return Native.away() || !$('pocket').hidden; }
+    var lastDraft = 0, pacer = null, pace = { mode: 'ski', send: 5000, gps: 1000 };
+    function answer() { if (running && !sim && Date.now() - lastSend > 4000) { lastSend = Date.now(); setTimeout(sendMine, 300 + Math.random() * 1200); } }      // somebody new: do not let him wait for the next report
     function onFix(pos) {
         myFix = pos; UI.net(Net.online() || !isLive() ? 'online' : 'wait', T('kein Netz, nur eigene Daten'));
         if (!running) { lobbyDraw(); return; }
         var c = pos.coords, t = pos.timestamp || Date.now(), f = { lat: c.latitude, lon: c.longitude, speed: c.speed !== null && !isNaN(c.speed) ? c.speed : null, ele: c.altitude, t: t };
         if (c.accuracy > 120) return;                                  // in a cabin made of metal GPS sometimes only guesses
         heard(me.id, me.name, f); var l = track[track.length - 1]; if (!l || t - l.t > 3500) track.push({ lat: f.lat, lon: f.lon, t: t });
-        if (Date.now() - lastSend > SEND_MS) { lastSend = Date.now(); Net.poke(); sendMine(); }
-        if (Native.away()) { calc(); navTick(); var gd = coming(); if (gd) Route.say(gd, people[me.id].st); }
+        if (!pacer) pacer = Pace.create(); var xy = R.frame.toXY(f.lat, f.lon), old = pace.gps; pace = pacer.feed({ x: xy.x, y: xy.y, t: Date.now(), acc: c.accuracy || 0, speed: f.speed }, people[me.id].st);
+        if (pace.gps !== old) Sensors.pace(pace.gps); Net.calm(pace.mode === 'rest' && dark());
+        var gap = Date.now() - lastSend; if (gap > pace.send - 400 || pace.changed && gap > 2500) { Net.poke(); sendMine(); }
+        if (dark() && pace.mode !== 'rest') { calc(true); navTick(); var gd = coming(); if (gd) Route.say(gd, people[me.id].st); }
         if ((document.hidden || Native.away()) && Date.now() - lastDraft > 60000) { lastDraft = Date.now(); Days.draft(R.key, track); }
     }
     function onGpsError(m, no) { if (no && Native.on && confirm(m + '\n\n' + T('Einstellungen öffnen?'))) Native.settings(); UI.net('err', m); lobbyNote = m; if (!running) lobbyDraw(); }
@@ -122,10 +130,10 @@
         render();
     }
     function there(p) { return meet && !meet.off && p.st && p.st.x !== null && Math.hypot(p.st.x - meet.x, p.st.y - meet.y) < 65; }
-    function calc() {                                                  // times to the meeting point, every few seconds
+    function calc(mineOnly) {                                                  // times to the meeting point, every few seconds
         if (!meet || meet.off || meet.spot.node === undefined || Date.now() - lastCalc < 2500) return; lastCalc = Date.now();
-        Object.keys(people).forEach(function (id) {
-            var p = people[id]; if (there(p)) { etas[id] = 0; if (id === me.id) way = null; return; }
+        (mineOnly ? [me.id] : Object.keys(people)).forEach(function (id) {
+            var p = people[id]; if (!p || !p.st) return; if (there(p)) { etas[id] = 0; if (id === me.id) way = null; return; }
             var res = Resorts.reach(R, p.count.tracker.entry()); etas[id] = res.t[meet.spot.node];
             if (id === me.id) { var n = Resorts.trail(res, meet.spot.node); way = n ? { nodes: n, edges: Route.edges(res, meet.spot.node) } : null; }
         });
@@ -185,7 +193,7 @@
         Object.keys(people).forEach(function (id) { if (id === me.id) return; var p = people[id]; if (t - p.seen > GONE_MS) { delete people[id]; return; } if (p.st) l.push(id); });
         l.sort(function (a, b) { return people[a].name < people[b].name ? -1 : 1; });
         html('who', l.map(function (id) {
-            var p = people[id], w = place(p), gone = t - p.seen > LOST_MS;
+            var p = people[id], w = place(p), gone = lost(p, t);
             return '<button data-who="' + esc(id) + '"' + (gone ? ' class="gone"' : '') + '><b>' + esc(p.name) + '</b><small>' + (gone ? T('vor {n} Min.', { n: UI.mins((t - p.seen) / 1000) }) : (w.w ? UI.badge(w.w, true) + (w.dir ? '<em class="ln">' + esc(w.txt) + '</em>' : '') : '<em class="ln">' + esc(w.txt) + '</em>') + (w.dir ? '<em>' + (w.dir === 'up' ? '↑' : '↓') + '</em>' : '')) + (on && !gone ? '<i class="num">' + eta(id) + '</i>' : '') + '</small></button>';
         }).join('') || (sim ? '' : '<button class="hinvite">' + T('Noch niemand da? Link senden') + '</button>'));
     }
@@ -195,7 +203,7 @@
     function jump(id) { if (!people[id] || !people[id].st) return; open = id; follow = false; liveMap.free(); liveMap.set({ pick: null }); render(); liveMap.free(); personCard(); }
     function personCard() {
         var el = $('livePick'), p = people[open]; if (!p) { open = null; el.hidden = true; return; }
-        var w = place(p), s = p.st, q = sums(p), t = now(), gone = t - p.seen > LOST_MS, mine = people[me.id], me2 = open === me.id, on = meet && !meet.off;
+        var w = place(p), s = p.st, q = sums(p), t = now(), gone = lost(p, t), mine = people[me.id], me2 = open === me.id, on = meet && !meet.off;
         var far = !me2 && mine && typeof mine.lat === 'number' ? Geo.distance(mine.lat, mine.lon, p.lat, p.lon) : null, v = s.mode === 'stand' ? 0 : Math.round((s.speed || 0) * 3.6);
         function n(a, b, u) { return '<div><b class="num">' + a + (u ? '<em>' + u + '</em>' : '') + '</b><small>' + b + '</small></div>'; }
         html('livePick', '<div class="pt"><b>' + esc(me2 ? T('Du') : p.name) + '</b><button class="x" data-close aria-label="' + esc(T('Schließen')) + '">' + UI.icon('x') + '</button></div>' +
@@ -208,7 +216,7 @@
     function closePerson() { if (open === null) return; open = null; $('livePick').hidden = true; toGroup(); }
     function toGroup() { if (open !== null) { open = null; $('livePick').hidden = true; } follow = true; if (liveMap) liveMap.free(); render(); }
 
-    function dots() { var t = now(); return Object.keys(people).map(function (id) { var p = people[id]; return { id: id, lat: p.lat, lon: p.lon, name: id === me.id ? T('Du') : p.name, me: id === me.id, stale: t - p.seen > LOST_MS, h: p.st && p.st.mode === 'lift' ? p.st.h + 6 : null }; }); }
+    function dots() { var t = now(); return Object.keys(people).map(function (id) { var p = people[id]; return { id: id, lat: p.lat, lon: p.lon, name: id === me.id ? T('Du') : p.name, me: id === me.id, stale: lost(p, t), h: p.st && p.st.mode === 'lift' ? p.st.h + 6 : null }; }); }
     function drawLive() {
         if (!liveMap) return; var on = meet && !meet.off, ds = dots();
         liveMap.set({ resort: R, people: ds, meet: on ? meet : null, way: on ? way && way.nodes : Route.on() && rs && rs.all && rs.all.length > 1 ? rs.all : null });
@@ -233,7 +241,7 @@
         if (running) return; if (!R || !Sim.has(R.key)) setResort(Resorts.list()[0].key);
         lobbyClose(); fresh(); sim = Sim.create({ resort: R, meId: me.id, meName: me.name, lead: LEAD, end: LEAD + 7200 }); sim.t0 = Date.now() - LEAD * 1000; warp = 1;
         for (var i = 0; i < LEAD; i++) tick(true);                     // they have been out for a quarter of an hour
-        simTimer = setInterval(function () { for (var k = 0; k < warp && sim && !sim.done; k++) tick(); if (sim && sim.done) stop(); else render(); }, 1000);
+        simTimer = setInterval(function () { for (var k = 0; k < warp && sim && !sim.done; k++) tick(); if (sim && sim.done) stop(); else if ($('pocket').hidden) render(); }, 1000);
         $('simbar').hidden = false; syncWarp(); go('live');
     }
     function tick(quiet) {
@@ -247,7 +255,7 @@
     function fresh() { people = {}; track = []; meet = null; etas = {}; way = null; follow = true; open = null; rs = null; Route.end(); $('livePick').hidden = true; if (liveMap) { liveMap.free(); liveMap.set({ pick: null, way: null, meet: null }); } }
     async function start() {
         if (isLive() || !R) return; lobbyClose(true); fresh(); running = true; if (myFix && Date.now() - (myFix.timestamp || 0) < 15000) onFix(myFix);
-        go('live'); Sensors.keepAwake(true); Native.ready(); if (!Sensors.startGps(onFix, onGpsError)) UI.net('err', T('Kein GPS verfügbar')); startNet();
+        go('live'); Sensors.keepAwake(true); Native.ready(); pacer = null; pace = { mode: 'ski', send: 5000, gps: 1000 }; if (!Sensors.startGps(onFix, onGpsError)) UI.net('err', T('Kein GPS verfügbar')); startNet();
         if (pending) { var q = pending; pending = null; Route.go(R, q.stops, q.easy); render(); }
     }
     function stop() {
@@ -334,7 +342,7 @@
         if (!back) hist(v === 'home' ? 'home' : 'page');
     }
     function hist(w) { if (w === 'page' && !(history.state && history.state.gr)) history.pushState({ gr: 1 }, ''); }
-    Native.init({ idle: function () { return isView('home') && !isLive() && $('sum').hidden && $('joinView').hidden; }, invited: invited, back: function () { if (!$('endOverlay').hidden || !$('qrOverlay').hidden) { $('endOverlay').hidden = $('qrOverlay').hidden = true; return true; } if (!(history.state && history.state.gr)) return false; history.back(); return true; }, awake: function () { if (running) { Net.poke(); render(); } } });
+    Native.init({ idle: function () { return isView('home') && !isLive() && $('sum').hidden && $('joinView').hidden; }, invited: invited, back: function () { if (!$('endOverlay').hidden || !$('qrOverlay').hidden) { $('endOverlay').hidden = $('qrOverlay').hidden = true; return true; } if (!(history.state && history.state.gr)) return false; history.back(); return true; }, awake: function () { if (running) { Net.calm(false); Net.poke(); render(); } } });
     window.addEventListener('popstate', function () {
         if (history.state && history.state.gr) return; var stay = true;
         if (!$('pocket').hidden) { /* asleep */ } else if (!$('msgPanel').hidden) $('msgPanel').hidden = true; else if (!$('meetPage').hidden) Meet.hide(); else if (!$('sum').hidden) { closeDay(); stay = !isView('home'); }
@@ -356,7 +364,7 @@
     var pkT = null, held = null;
     function pocket() { $('pocket').hidden = false; $('pocketTxt').textContent = ''; Theme.chrome('#000000'); pkT = setInterval(pocketLine, 1000); pocketLine(); }
     function pocketLine() { var on = meet && !meet.off; $('pocketTxt').textContent = on ? meet.name + ', ' + eta(me.id) : T('Dein Standort läuft weiter.'); }
-    function wake() { clearInterval(pkT); $('pocket').hidden = true; $('pocketOff').classList.remove('held'); chrome(); }
+    function wake() { clearInterval(pkT); $('pocket').hidden = true; $('pocketOff').classList.remove('held'); chrome(); Net.calm(false); if (isLive()) render(); }
 
     function accountLine() {
         var on = Account.ready(), a = Account.me(); $('accRow').hidden = !on; $('accLine').textContent = a ? a.email : T('Skitage sichern'); document.querySelector('.savehint').hidden = !on || !!a || !Days.list().length;
@@ -401,7 +409,7 @@
         I18n.scanStatic(); I18n.applyStatic(); initMe(); wire(); syncMe(); recover(); var k = store('ski:resort'); if (Resorts.has(k)) setResort(k); go('home', true);
         Account.init({ busy: function () { return running; }, changed: accountLine, name: function () { return store('rname') || ''; }, adopt: function (n) { if (!store('rname') && n !== 'Gast') setName(n); }, open: function (v) { go(v); } });
         try { await initRoom(); } catch (e) { UI.net('err', T('Verschlüsselung nicht verfügbar. Ist die Seite über https:// geladen?')); }
-        setInterval(function () { if (running && !Native.away()) render(); }, 1000); setInterval(function () { if (running) Days.draft(R.key, track); }, 60000); window.addEventListener('pagehide', function () { if (running) Days.draft(R.key, track); });
+        setInterval(function () { if (running && !dark()) render(); }, 1000); setInterval(function () { if (running) Days.draft(R.key, track); }, 60000); window.addEventListener('pagehide', function () { if (running) Days.draft(R.key, track); });
         var q = new URLSearchParams(location.search).get('demo'); if (q && Resorts.has(q)) { setResort(q); go('resort'); demo(); }
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
         $('appVer').textContent = 'Slopeday ' + Native.build(); Native.booted();

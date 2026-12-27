@@ -33,6 +33,9 @@ var Native = (function () {
     }
     function stopGps() { want = false; var w = watch; watch = null; if (w) w.then(function (id) { return P.BackgroundGeolocation.removeWatcher({ id: id }); }).catch(function () {}); }
 
+    var every = 1000;
+    function pace(ms) { every = ms; if (watch) watch.then(function (id) { return P.BackgroundGeolocation.setPace({ id: id, interval: every }); }).catch(function () {}); }      // apps built before 27 December 2026 do not know it and stay at every second
+
     /* ---- Notifications: only while the app is not on the screen ---- */
     var asked = false;
     function ready() {                                                   // asked for when a day starts, not before
@@ -101,6 +104,6 @@ var Native = (function () {
         P.App.addListener('appStateChange', function (s) { away = !s.isActive; if (away) { left = Date.now(); return; } clearNotes(); if (Date.now() - left > 120000 && o.idle() && apply()) return; o.awake(); freshen(); });
     }
 
-    return { on: on, away: function () { return away; }, base: function () { return on ? HOME : location.origin + location.pathname; }, gps: gps, stopGps: stopGps, settings: function () { return P.BackgroundGeolocation.openSettings(); },
+    return { on: on, away: function () { return away; }, base: function () { return on ? HOME : location.origin + location.pathname; }, gps: gps, pace: pace, stopGps: stopGps, settings: function () { return P.BackgroundGeolocation.openSettings(); },
              apply: apply, booted: booted, build: function () { return build; }, ready: ready, notify: notify, buzz: buzz, speak: speak, shareLink: shareLink, sharePicture: sharePicture, bar: bar, invite: invite, init: init };
 })();

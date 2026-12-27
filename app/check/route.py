@@ -1,7 +1,4 @@
-"""Positions of a ride up the Hahnenkammbahn and back down, one per second: lat lon height"""
-import sys
-A, B = (47.44397, 12.39187, 765), (47.42684, 12.37279, 1660)
-up = int(sys.argv[1]) if len(sys.argv) > 1 else 400
-for i in range(4 * up):
-    f = 1 - abs(i % (2 * up) / up - 1)
-    print(*('%.6f' % (a + (b - a) * f) for a, b in zip(A, B)))
+"""Positions, one per second: lat lon height. Down below the Hahnenkammbahn, a rest of four minutes, further down, again and again"""
+A, B = (47.42684, 12.37279, 1660), (47.44397, 12.39187, 765)
+for lap in range(4):
+    for i in range(520): f = (min(i, 130) + max(0, i - 390)) / 300; print(*('%.6f' % (a + (b - a) * f) for a, b in zip(A, B)))

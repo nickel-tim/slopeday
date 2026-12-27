@@ -64,8 +64,8 @@ var Tracker = (function () {
             // Lift: keep the one you sit in until its end, otherwise look for a steady movement along a line
             if (lift) {
                 var c = pos[lift.l.id], up = lift.up;
-                if (!c || c.d > 55) out++; else out = 0;
-                if (out > 4 || (c && (up ? c.s > lift.l.len - 12 : c.s < 12)) || (c && v > 13 && r && r.d < 25)) { if (lift.moved) st.done = lift.l; lift = null; out = 0; }
+                if (c && c.d <= 55) out = 0; else if (!out) out = f.t;
+                if (out && f.t - out >= 4000 || (c && (up ? c.s > lift.l.len - 12 : c.s < 12)) || (c && v > 13 && r && r.d < 25)) { if (lift.moved) st.done = lift.l; lift = null; out = 0; }
                 else if (c) { if (Math.abs(c.s - lift.s) > 1) lift.moved = true; if (up ? c.s < lift.s - 60 : c.s > lift.s + 60) lift = null; else lift.s = c.s; }
             }
             if (!lift) {
@@ -83,7 +83,8 @@ var Tracker = (function () {
                 if (best) { lift = best; run = null; }
             }
 
-            var i2 = 0, far = 0; for (var n = hist.length - 1; n >= 0 && f.t - hist[n].t <= STILL_S * 1000; n--) { far = Math.max(far, Math.hypot(hist[n].x - x, hist[n].y - y)); i2 = n; }
+            var i2 = hist.length - 1, far = 0; for (var n = hist.length - 1; n >= 0 && (f.t - hist[n].t <= STILL_S * 1000 || f.t - hist[i2].t < (STILL_S - 6) * 1000); n--) {      // reports can be a minute apart
+                 far = Math.max(far, Math.hypot(hist[n].x - x, hist[n].y - y)); i2 = n; }
             var still = far < STILL_M && f.t - hist[i2].t >= (STILL_S - 6) * 1000;
 
             st.t = f.t; st.x = x; st.y = y; st.lat = f.lat; st.lon = f.lon; st.speed = v; st.s = null;

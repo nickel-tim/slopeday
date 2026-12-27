@@ -81,6 +81,10 @@ Ohne diese beiden Geheimnisse zeigt die App kein Konto an. Cloudflare-Dashboard:
 
 Vorher die Datenschutzerklärung (`DATENSCHUTZ-ENTWURF.md`) ausfüllen und verlinken. Test: `python3 test/account.py`.
 
+## Akku
+
+`js/pace.js`: beim Fahren meldet sich ein Handy alle 5 Sekunden, im Lift alle 15, bei einer Pause jede Minute; GPS läuft in den Apps ebenso langsamer (`app/patch.mjs`). Eingesteckt wird nichts gezeichnet. Alle treffen sich auf dem ersten MQTT-Server, die anderen springen nur ein (`node test/net.js`).
+
 ## Apps
 
 Installierte Apps aktualisieren sich selbst: Jeder Stand auf `main` liegt nach dem Veröffentlichen auch als Paket unter `/update/` (`app/bundle.mjs`), die Apps holen es und starten es beim nächsten Öffnen. Startet ein Paket nicht, kehren sie zum vorherigen zurück. Nur wenn sich etwas in `app/android` oder `app/ios` ändert oder ein Capacitor-Baustein dazukommt, braucht es einen neuen Bau: dann die Version in `app/package.json`, `build.gradle` und im Xcode-Projekt erhöhen.

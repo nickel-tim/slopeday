@@ -5,7 +5,8 @@
   "description": "Android and iPhone shell around the Slopeday web app",
   "scripts": {
     "www": "node bundle.mjs",
-    "sync": "node bundle.mjs && npx cap sync"
+    "sync": "node bundle.mjs && npx cap sync",
+    "postinstall": "node patch.mjs"
   },
   "dependencies": {
     "@capacitor-community/background-geolocation": "^2.0.1",

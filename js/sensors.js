@@ -125,6 +125,9 @@ var Sensors = (function () {
     /* ---------- Keeping the display awake ----------
        Without it the phone locks after seconds, and in many browsers
        the GPS stream dies with it. */
+    /* How often the phone looks for its position. Only the app can choose, in a browser the browser decides. */
+    function pace(ms) { if (window.Native && Native.on) Native.pace(ms); }
+
     async function keepAwake(on) {
         if (window.Native && Native.on) return false;      // the app keeps its position with the screen off, the battery is worth more
         wantAwake = !!on;
@@ -150,7 +153,7 @@ var Sensors = (function () {
         startGps: startGps, stopGps: stopGps,
         startCompass: startCompass,
         heading: heading,
-        keepAwake: keepAwake,
+        keepAwake: keepAwake, pace: pace,
         hasWakeLock: function () { return !!wakeLock; },
         compassSource: function () { return magSource; }
     };
