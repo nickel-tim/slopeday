@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """The group's line against the real worker on this computer (wrangler dev): the relay, then two real app pages.
-    npm i -g wrangler; python3 test/live.py      WRANGLER=path/to/wrangler"""
+    npm i -g wrangler; python3 test/live.py      WRANGLER=path/to/wrangler
+    python3 test/live.py --live                  the published app, one phone per address (.github/workflows/live.yml)"""
 import os, pathlib, shutil, signal, subprocess, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
-ROOT = pathlib.Path(__file__).resolve().parent.parent; URL = 'http://127.0.0.1:8791/'; ok = []
+ROOT = pathlib.Path(__file__).resolve().parent.parent; LIVE = '--live' in sys.argv; URL = 'https://slopeday.de/' if LIVE else 'http://127.0.0.1:8791/'; ok = []
 def check(n, c, info=''): ok.append(bool(c)); print('OK   ' if c else 'FAIL ', n, '' if c else info)
 shutil.rmtree('/tmp/slopeday-live', ignore_errors=True)
 def serve():
+    if LIVE: return None
     s = subprocess.Popen([os.environ.get('WRANGLER', 'wrangler'), 'dev', '-c', str(ROOT / 'test/wrangler.dev.jsonc'), '--port', '8791', '--ip', '127.0.0.1', '--persist-to', '/tmp/slopeday-live'], stdout=open('/tmp/slopeday-live.log', 'w'), stderr=subprocess.STDOUT, start_new_session=True)
     for _ in range(90):
         try: urllib.request.build_opener(urllib.request.ProxyHandler({})).open(URL + 'api/health', timeout=2).read(); return s
         except Exception: time.sleep(1)
     raise SystemExit('wrangler does not start, see /tmp/slopeday-live.log')
-def halt(s): os.killpg(s.pid, signal.SIGTERM); s.wait(20)
+def halt(s):
+    if s: os.killpg(s.pid, signal.SIGTERM); s.wait(20)
 srv = serve()
 try:
-    print('--- The relay'); ok.append(subprocess.run(['node', str(ROOT / 'test/live.mjs'), 'ws://127.0.0.1:8791']).returncode == 0)
+    print('--- The relay'); ok.append(subprocess.run(['node', str(ROOT / 'test/live.mjs'), *(['wss://slopeday.de', 'wss://slopeday.nickeltim.de'] if LIVE else ['ws://127.0.0.1:8791'])]).returncode == 0)
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--proxy-bypass-list=127.0.0.1']); errs = []; at = (47.44319, 12.38934)
         def phone(url, dy=0):
@@ -30,12 +33,13 @@ try:
             return False
         print('--- Two phones'); ca, A = phone(URL); A.evaluate("localStorage.setItem('rname', 'Tim')"); A.reload(); A.wait_for_timeout(900); A.click('[data-res="kitzbuehel"]'); A.click('#btnDay'); A.wait_for_timeout(900)
         A.evaluate("Object.defineProperty(navigator, 'share', { value: d => { window.shared = d.url; return Promise.resolve(); }, configurable: true })"); A.click('#btnShare'); link = A.evaluate('shared')
-        cb, B = phone(link, .002); B.fill('#joinName', 'Ben'); B.click('#btnJoin'); check('both see each other in the lobby', until(A, "document.querySelector('#lobbyList').innerText.includes('Ben')") and until(B, "document.querySelector('#lobbyList').innerText.includes('Tim')"))
+        cb, B = phone(link.replace('https://slopeday.de/', 'https://slopeday.nickeltim.de/'), .002); B.fill('#joinName', 'Ben'); B.click('#btnJoin'); check('both see each other in the lobby', until(A, "document.querySelector('#lobbyList').innerText.includes('Ben')") and until(B, "document.querySelector('#lobbyList').innerText.includes('Tim')"))
         A.click('#btnStart'); B.click('#btnStart'); t = until(A, "document.querySelector('#who').innerText.includes('Ben')"); check('after the start as well', t and until(B, "document.querySelector('#who').innerText.includes('Tim')"), t)
         for i in range(8): move(cb, .002 + i * .00004); move(ca, i * .00004); A.wait_for_timeout(700)
         check('nobody is told that there is no net', not A.locator('#net').is_visible() and not B.locator('#net').is_visible(), A.inner_text('#net'))
-        print('--- The server goes away and comes back'); halt(srv); check('the phones notice', until(A, "!Net.online()", 60) and until(B, "!Net.online()", 60)); move(ca, .001); A.wait_for_timeout(1500); check('and say so', A.locator('#net').is_visible())
-        srv = serve(); t = until(A, "Net.online()", 30); check('both come back by themselves', t and until(B, "Net.online()", 30), t); move(ca, .0011); A.wait_for_timeout(1500); move(ca, .0012); check('and the notice is gone', until(A, "document.querySelector('#net').hidden"))
+        if not LIVE:
+            print('--- The server goes away and comes back'); halt(srv); check('the phones notice', until(A, "!Net.online()", 60) and until(B, "!Net.online()", 60)); move(ca, .001); A.wait_for_timeout(1500); check('and say so', A.locator('#net').is_visible())
+            srv = serve(); t = until(A, "Net.online()", 30); check('both come back by themselves', t and until(B, "Net.online()", 30), t); move(ca, .0011); A.wait_for_timeout(1500); move(ca, .0012); check('and the notice is gone', until(A, "document.querySelector('#net').hidden"))
         print('--- The end')
         A.click('#btnStop'); A.click('#endYes'); A.wait_for_timeout(700); check('after the day the line is closed', not A.evaluate("Net.online()")); check('no JavaScript errors', not errs, errs[:3]); b.close()
 finally: halt(srv)

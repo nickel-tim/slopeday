@@ -1,0 +1,14 @@
+# Tries the published app: two phones, one on slopeday.de and one on slopeday.nickeltim.de, meet over the relay (test/live.py).
+# Started by hand: Actions > Live check > Run workflow. Takes about three minutes.
+name: Live check
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: pip install playwright && python3 test/live.py --live

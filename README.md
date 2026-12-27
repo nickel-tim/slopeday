@@ -89,7 +89,7 @@ Test: `python3 test/account.py`.
 
 ## Verbindung der Gruppe
 
-Die Handys einer Gruppe hängen per WebSocket an unserem eigenen Server (`api/live.js`, Durable Object `LIVE`, EU). Er reicht verschlüsselte Pakete weiter, kann sie nicht lesen und speichert nichts. Ein Objekt für alle Gruppen, damit es im kostenlosen Tarif von Cloudflare bleibt: 100.000 Anfragen am Tag, 20 Meldungen zählen als eine, das reicht für rund 400 Leute, die den ganzen Tag fahren. Darüber hilft der Workers-Paid-Tarif, am Code ändert sich nichts. Test: `python3 test/live.py`.
+Die Handys einer Gruppe hängen per WebSocket an unserem eigenen Server (`api/live.js`, Durable Object `LIVE`, EU). Er reicht verschlüsselte Pakete weiter, kann sie nicht lesen und speichert nichts. Ein Objekt für alle Gruppen, damit es im kostenlosen Tarif von Cloudflare bleibt: 100.000 Anfragen am Tag, 20 Meldungen zählen als eine, das reicht für rund 400 Leute, die den ganzen Tag fahren. Darüber hilft der Workers-Paid-Tarif, am Code ändert sich nichts. Test: `python3 test/live.py`, am veröffentlichten Stand: Actions > Live check.
 
 ## Akku
 
