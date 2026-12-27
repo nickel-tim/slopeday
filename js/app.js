@@ -361,7 +361,7 @@
     var liveSheet = null, resSheet = null;
     function topH() { return $('topCard').offsetTop + $('topCard').offsetHeight; }
     /* Free space of the live map: below the card, above the sheet (or the card of a friend) */
-    function room(x) { var h = $('livePick').hidden ? liveSheet.height() : $('livePick').offsetHeight + 16; return [topH() + 40, 50, h + (x || 60)]; }
+    function room(x) { var h = $('livePick').hidden ? liveSheet.height() : $('livePick').offsetHeight + 16; return [topH() + 40, 78, h + (x || 60)]; }
     function mountLive() {
         if (liveMap) { liveSheet.fresh(); return; }
         liveSheet = Sheet.make($('liveSheet'), { changed: function () { if (isLive()) drawLive(); } });
