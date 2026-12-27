@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f1f4f5">
+<title>Privacy · Slopeday</title>
+<link rel="icon" href="/icon.png">
+<link rel="alternate" hreflang="de" href="https://slopeday.nickeltim.de/datenschutz">
+<link rel="stylesheet" href="/css/pages.css">
+<script src="/js/theme.js"></script>
+</head>
+<body>
+<div class="page">
+<div class="top"><a href="/">Slopeday</a><a href="/datenschutz" hreflang="de" lang="de">Deutsch</a></div>
+<main><h1>Privacy</h1><p class="stand">As of 27 December 2026</p>
+<p>This policy covers the website slopeday.de (also available at slopeday.nickeltim.de) and the Slopeday apps for Android and iPhone. The German version is the binding one.</p>
+<div class="short"><ul><li>Only your group sees your location, and only while you take part.</li><li>Positions and messages leave your phone end-to-end encrypted.</li><li>An account is optional. Without one your ski days stay on your phone.</li><li>No ads, no tracking, no cookies, no selling of data.</li></ul></div>
+<h2>Who is responsible</h2><div class="box"><p><b>Tim Nickel</b><br>Augustenstraße 4<br>70178 Stuttgart<br>Germany</p><p>Email: <a href="mailto:info@slopeday.de">info@slopeday.de</a></p></div>
+<h2>Your location</h2>
+<p>The app uses your precise location once you open “Who’s here?” and while your ski day is running. It shows you to your group on the map, recognises slopes and lifts, guides you and works out your numbers.</p>
+<p><b>Also in the background:</b> in the apps, location keeps running while the phone is locked in your pocket, so that your group can still see you. This ends as soon as you end the ski day. Outside a ski day the app does not use your location.</p>
+<p>You can withdraw the permission in your phone’s settings at any time. Legal basis: Art. 6(1)(b) GDPR, because this is the function you start with a ski day.</p>
+<h2>What your group learns</h2>
+<p>Everyone who has your link belongs to the group. These people receive from you:</p>
+<ul><li>your name in the app, your position, speed and altitude</li><li>your numbers of the day, such as vertical metres and runs</li><li>meeting points, messages and calls for help that you send</li><li>lifts and slopes that you report as closed</li><li>which slopes you have collected overall, without dates</li></ul>
+<p>Their phones store your name, your numbers, the slopes you skied and who sat on the lift with whom. They keep your track of the last five ski days for the replay in 3D. <b>We cannot delete what is on other people’s phones.</b> So only give the link to people you want to show your location to.</p>
+<h2>How data reaches your group</h2>
+<p>Everything sent to the group is encrypted on your phone (AES-256) and only decrypted on the phones of the group. The key stands behind the # of the group link and is never sent to a server. We cannot read along either.</p>
+<p>The encrypted packets are passed on by three public relay servers:</p>
+<ul><li>broker.emqx.io (EMQ Technologies)</li><li>broker.hivemq.com (HiveMQ)</li><li>test.mosquitto.org (Eclipse Mosquitto)</li></ul>
+<p>For technical reasons they see your IP address, the times and a random identifier of the group, but no content. The app tells them not to keep the packets. The servers may be outside the EU. Legal basis: Art. 6(1)(b) and Art. 49(1)(b) GDPR, because without this transfer there is no shared ski day.</p>
+<h2>What is on your phone</h2>
+<p>Your name, your settings, your groups, your ski days with your track and the details of your group mentioned above are kept in the storage of the app or browser. This is necessary for the functions you use. You delete single ski days in the app, and everything at once by uninstalling the app or clearing the website data in your browser.</p>
+<h2>Website and app updates</h2>
+<p>Website, maps, weather and app updates come from our server at Cloudflare, Inc. (USA). Cloudflare processes your IP address, the time and the address requested in order to deliver the page and fend off attacks. Legal basis: Art. 6(1)(f) GDPR, our interest in running the service safely and reliably. A data processing agreement with Cloudflare is in place. Transfers to the USA are covered by the EU-US Data Privacy Framework and standard contractual clauses.</p>
+<p><b>Weather, snow and avalanche danger</b> are requested from our server. The app only names the resort, never your location. The weather and avalanche services learn nothing about you.</p>
+<p>The maps are part of the app. Looking at the map does not contact any map service.</p>
+<h2>Fall detection</h2>
+<p>Fall detection is off until you switch it on. The motion sensor is then only read during the ski day and only on your phone, and its readings are not stored. If you do not answer after a detected fall, the app sends your group a call for help with your location. Legal basis: your consent by switching it on (Art. 6(1)(a), Art. 9(2)(a) GDPR). You can switch it off again at any time.</p>
+<h2>Optional account</h2>
+<p>With an account your ski days are there on several phones and after you change phones. We then store:</p>
+<ul><li>your email address, your name in the app and the language</li><li>your ski days: resort, times, numbers, slopes skied and your own track. Names and tracks of the others are not uploaded, only how many you were.</li><li>a public key and the type of device for every phone that is signed in</li><li>when you created the account and when you last used it</li></ul>
+<p>The data is kept in a database at Cloudflare in the EU. It is encrypted in transit. Unlike group data it is not end-to-end encrypted: the operator can technically access it. A user list shows him the email address, name, language, number and date of ski days and the last use, in order to run and improve the app. Legal basis: Art. 6(1)(b) and, for the user list, (f) GDPR.</p>
+<h3>Signing in by email</h3>
+<p>You sign in with a code, there is no password. The code is sent by the service Resend (USA). It processes your email address and the content of the email and deletes both after 30 days. A data processing agreement with Resend is in place, and the USA is covered by the EU-US Data Privacy Framework and standard contractual clauses. To prevent abuse we remember the email address and a shortened hash of the IP address for each request, usually for one day.</p>
+<h3>Heatmap for everyone</h3>
+<p>Only if you switch it on does your account count which slopes you skied. Published are a step from 1 to 10 per slope and the number of people taking part, and a slope only once at least 5 different people have skied it. Names, times and tracks are not included. Legal basis: your consent (Art. 6(1)(a) GDPR). If you switch it off, you stop counting after ten minutes at the latest.</p>
+<h3>News by email</h3>
+<p>Only if you switch it on do we write to you about new resorts and features. Legal basis: your consent (Art. 6(1)(a) GDPR). You withdraw it in the app or with the link in every email.</p>
+<h2>How long we keep data</h2>
+<p>Account data stays until you delete it. “Delete account” in the app removes the account and all ski days in it from the database immediately. They can remain in backups at Cloudflare for up to 30 more days and then disappear there too. <a href="/delete-account">How to delete your account</a>, also without the app.</p>
+<h2>When you write to us</h2>
+<p>If you send us an email, we use your address and your message to answer you. The email passes through Cloudflare and the provider of our mailbox. We delete it once your request is settled and no law requires us to keep it. Legal basis: Art. 6(1)(b) and (f) GDPR.</p>
+<h2>App Store and Google Play</h2>
+<p>If you download the app from a store, its operator (Apple or Google) processes data under its own responsibility. The privacy policy of the store applies.</p>
+<h2>Children and teenagers</h2>
+<p>Below the age of 16, parents should agree to taking part, to an account and to the optional switches.</p>
+<h2>Your rights</h2>
+<p>You can ask for access to your data, have it corrected, deleted or restricted, and receive it in a common format. <b>You can object to processing based on our interests</b> and withdraw consent at any time for the future. Write to <a href="mailto:info@slopeday.de">info@slopeday.de</a>.</p>
+<p>You can also complain to a data protection authority, for example where you live. The one responsible for us is the <a href="https://www.baden-wuerttemberg.datenschutz.de" rel="noopener">State Commissioner of Baden-Württemberg</a>. In Germany the <a href="https://www.bfdi.bund.de" rel="noopener">Federal Commissioner for Data Protection</a> lists the authorities, in Austria it is the <a href="https://www.dsb.gv.at" rel="noopener">Datenschutzbehörde</a>.</p>
+<p>You do not have to give us any data. But without location there is no shared ski day, and without an email address no account. There are no automated decisions about you.</p>
+<h2>Changes</h2><p>When the app changes, we update this page. The version with the date above applies.</p>
+</main>
+<footer><a href="/help">Help</a><a href="/delete-account">Delete account</a><a href="/imprint">Imprint</a></footer>
+</div>
+</body>
+</html>

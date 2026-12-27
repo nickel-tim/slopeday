@@ -348,9 +348,14 @@
 
     /* ---------------- A day from start to end ---------------- */
     function fresh() { people = {}; track = []; meet = null; etas = {}; way = null; follow = true; open = null; rs = null; chase = null; cs = null; lastOn = asked = 0; homeAt = null; homeSaid = 0; warned = ''; endAsk(false); Route.end(); $('livePick').hidden = true; if (liveMap) { liveMap.free(); liveMap.set({ pick: null, way: null, meet: null }); } }
+    /* Android app: say what the position is for, in the app and right before the phone asks (Google Play insists).
+       Only the button counts as a yes. Without one the day runs on, just without a position. */
+    function gpsOn() { if (Native.on && document.documentElement.getAttribute('data-app') === 'android' && store('ski:place') !== '1') { $('placeOverlay').hidden = false; return true; } return Sensors.startGps(onFix, onGpsError); }
+    function placeYes() { store('ski:place', '1'); $('placeOverlay').hidden = true; if ((running && !sim) || lobTimer) { lobbyNote = ''; if (!gpsOn()) onGpsError(T('Kein GPS verfügbar')); lobbyDraw(); } }
+    function placeNo() { $('placeOverlay').hidden = true; lobbyNote = T('Ohne deinen Standort sieht dich niemand auf der Karte.'); if (running) UI.net('err', T('Kein Standort')); lobbyDraw(); }
     async function start() {
         if (isLive() || !R) return; lobbyClose(true); fresh(); pacer = lastPace = null; idle = false; pace = { mode: 'ski', send: 5000, gps: 1000 }; running = true; if (myFix && Date.now() - (myFix.timestamp || 0) < 15000) onFix(myFix);
-        go('live'); Sensors.keepAwake(true); Native.ready(); Fall.start(); tellSoon(); setTimeout(weatherNote, 6000); if (!Sensors.startGps(onFix, onGpsError)) UI.net('err', T('Kein GPS verfügbar')); startNet();
+        go('live'); Sensors.keepAwake(true); Native.ready(); Fall.start(); tellSoon(); setTimeout(weatherNote, 6000); if (!gpsOn()) UI.net('err', T('Kein GPS verfügbar')); startNet();
         if (pending) { var q = pending; pending = null; Route.go(R, q.stops, q.easy); render(); }
     }
     function stop() {
@@ -378,7 +383,7 @@
 
     /* ---------------- Lobby ---------------- */
     var lob = {}, lobTimer = null, lobbyNote = '';
-    function lobbyOpen() { lob = {}; lobbyNote = ''; $('lobbyRes').textContent = R.name; $('btnCrew').hidden = !Crew.list().length; $('btnCrew').firstChild.textContent = Crew.find(roomId) ? Crew.label(Crew.find(roomId)) : T('Neue Gruppe'); tellSoon(); try { $('btnQr').innerHTML = QR.svg(link()); } catch (e) {} startNet(); if (!Sensors.startGps(onFix, onGpsError)) lobbyNote = T('Kein GPS verfügbar'); clearInterval(lobTimer); lobTimer = setInterval(function () { hello(); lobbyDraw(); }, 4000); hello(); lobbyDraw(); }
+    function lobbyOpen() { lob = {}; lobbyNote = ''; $('lobbyRes').textContent = R.name; $('btnCrew').hidden = !Crew.list().length; $('btnCrew').firstChild.textContent = Crew.find(roomId) ? Crew.label(Crew.find(roomId)) : T('Neue Gruppe'); tellSoon(); try { $('btnQr').innerHTML = QR.svg(link()); } catch (e) {} startNet(); if (!gpsOn()) lobbyNote = T('Kein GPS verfügbar'); clearInterval(lobTimer); lobTimer = setInterval(function () { hello(); lobbyDraw(); }, 4000); hello(); lobbyDraw(); }
     function lobbyClose(keep) { if (!lobTimer) return; clearInterval(lobTimer); lobTimer = null; if (keep) return; publish({ i: me.id, p: 0, t: Date.now() }).then(function () { setTimeout(function () { if (!running && !lobTimer) { stopNet(); Sensors.stopGps(); } }, 400); }); }
     function hello() { var m = { i: me.id, n: me.name, p: 1, t: Date.now() }; if (myFix) { m.pa = +myFix.coords.latitude.toFixed(5); m.po = +myFix.coords.longitude.toFixed(5); } publish(m); }
     function lobbyGet(m) { if (!lobTimer) return; if (m.p === 0) delete lob[m.i]; else { var riding = typeof m.la === 'number', isNew = !lob[m.i]; lob[m.i] = { name: typeof m.n === 'string' && m.n ? m.n.slice(0, 14) : T('Gast'), lat: riding ? m.la : m.pa, lon: riding ? m.lo : m.po, riding: riding, seen: Date.now() }; if (isNew) { hello(); tellSoon(); } } lobbyDraw(); }
@@ -441,10 +446,10 @@
         if (!back) hist(v === 'home' ? 'home' : 'page');
     }
     function hist(w) { if (w === 'page' && !(history.state && history.state.gr)) history.pushState({ gr: 1 }, ''); }
-    Native.init({ idle: function () { return isView('home') && !isLive() && $('sum').hidden && $('joinView').hidden; }, invited: invited, back: function () { if (!$('endOverlay').hidden || !$('qrOverlay').hidden || !$('crewOverlay').hidden || !$('homeOverlay').hidden) { $('endOverlay').hidden = $('qrOverlay').hidden = $('crewOverlay').hidden = $('homeOverlay').hidden = true; return true; } if (!(history.state && history.state.gr)) return false; history.back(); return true; }, awake: function () { if (running) { Net.calm(false); Net.poke(); render(); } } });
+    Native.init({ idle: function () { return isView('home') && !isLive() && $('sum').hidden && $('joinView').hidden; }, invited: invited, back: function () { if (!$('placeOverlay').hidden) { placeNo(); return true; } if (!$('endOverlay').hidden || !$('qrOverlay').hidden || !$('crewOverlay').hidden || !$('homeOverlay').hidden) { $('endOverlay').hidden = $('qrOverlay').hidden = $('crewOverlay').hidden = $('homeOverlay').hidden = true; return true; } if (!(history.state && history.state.gr)) return false; history.back(); return true; }, awake: function () { if (running) { Net.calm(false); Net.poke(); render(); } } });
     window.addEventListener('popstate', function () {
         if (history.state && history.state.gr) return; var stay = true;
-        if (!$('pocket').hidden) { /* asleep */ } else if (Replay.isOpen()) Replay.close(); else if (!$('crewOverlay').hidden || !$('homeOverlay').hidden) $('crewOverlay').hidden = $('homeOverlay').hidden = true; else if (!$('msgPanel').hidden) $('msgPanel').hidden = true; else if (!$('meetPage').hidden) Meet.hide(); else if (!$('sum').hidden) { closeDay(); stay = !isView('home'); }
+        if (!$('pocket').hidden) { /* asleep */ } else if (!$('placeOverlay').hidden) placeNo(); else if (Replay.isOpen()) Replay.close(); else if (!$('crewOverlay').hidden || !$('homeOverlay').hidden) $('crewOverlay').hidden = $('homeOverlay').hidden = true; else if (!$('msgPanel').hidden) $('msgPanel').hidden = true; else if (!$('meetPage').hidden) Meet.hide(); else if (!$('sum').hidden) { closeDay(); stay = !isView('home'); }
         else if (isView('live')) { if (sim) stop(); else $('endOverlay').hidden = false; } else if (isView('list') || isView('lobby')) go('resort', true); else if (isView('users')) go('account', true); else if (isView('route')) go(isLive() ? 'live' : 'resort', true); else if (isView('slopes')) go(slopesFrom); else if (isView('now')) go(isLive() ? 'live' : 'resort'); else if (isView('account')) go('more', true); else { go('home', true); stay = false; }
         if (stay) hist('page');
     });
@@ -482,7 +487,7 @@
         });
         $('btnPaste').onclick = pasteLink; $('btnDay').onclick = function () { go('lobby'); }; $('btnDemo').onclick = demo; $('btnQuick').onclick = function () { go('lobby'); }; $('btnSlopes').onclick = function () { openSlopes(R.key); }; $('slopeClose').onclick = function () { go(slopesFrom); }; Season.init({ open: openSlopes, room: function () { return roomId; } }); $('btnStart').onclick = start; $('btnShare').onclick = function () { share(this); }; $('livePick').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closePerson(); else if (e.target.closest('[data-chase]')) { if (chase === open) { endChase(); closePerson(); } else startChase(open); } }); $('who').addEventListener('click', function (e) { if (e.target.closest('.hinvite')) share(e.target); });
         $('btnQr').onclick = function () { $('qrBox').innerHTML = QR.svg(link()); $('qrOverlay').hidden = false; }; $('btnQrClose').onclick = function () { $('qrOverlay').hidden = true; };
-        $('btnStop').onclick = function () { if (sim) stop(); else $('endOverlay').hidden = false; }; $('endYes').onclick = function () { endAsk(false); stop(); }; $('endNo').onclick = function () { endAsk(false); };
+        $('btnStop').onclick = function () { if (sim) stop(); else $('endOverlay').hidden = false; }; $('endYes').onclick = function () { endAsk(false); stop(); }; $('endNo').onclick = function () { endAsk(false); }; $('placeYes').onclick = placeYes; $('placeNo').onclick = placeNo;
         ['endOverlay', 'qrOverlay', 'crewOverlay', 'homeOverlay'].forEach(function (id) { $(id).addEventListener('click', function (e) { if (e.target === this) this.hidden = true; }); });
         $('btnMeet').onclick = function () { Meet.show(); hist('page'); }; $('meetBar').onclick = function () { if (chase === HOME) homeOpen(); else if (chase !== null) jump(chase); else if (Route.on() && !(meet && !meet.off)) go('route'); else toGroup(); }; $('routeClose').onclick = function () { go(isLive() ? 'live' : 'resort'); };
         Route.init({ resort: function () { return R; }, live: isLive, people: function () { return isLive() ? dots() : []; }, here: function () { var p = isLive() && people[me.id], e = p && p.st && p.st.x !== null ? p.count.tracker.entry() : []; return e.length ? e : null; }, start: startRoute, stop: endRoute,
@@ -525,7 +530,9 @@
         Account.init({ busy: function () { return running; }, changed: accountLine, name: function () { return store('rname') || ''; }, adopt: function (n) { if (!store('rname') && n !== 'Gast') setName(n); }, open: function (v) { go(v); } });
         try { await initRoom(); } catch (e) { UI.net('err', T('Verschlüsselung nicht verfügbar. Ist die Seite über https:// geladen?')); }
         setInterval(function () { if (running && !dark()) render(); }, 1000); setInterval(alive, 5000); setInterval(leaving, 20000); setInterval(weatherNote, 300000); setInterval(function () { if (running && dark()) homeCheck(); }, 30000); setInterval(function () { if (running) Days.draft(R.key, track); }, 60000); window.addEventListener('pagehide', function () { if (running) Days.draft(R.key, track); });
+        var pages = function () { document.querySelectorAll('a[data-page]').forEach(function (a) { a.href = UI.page(a.dataset.page); }); }; pages(); document.addEventListener('click', pages, true);
         var q = new URLSearchParams(location.search).get('demo'); if (q && Resorts.has(q)) { setResort(q); go('resort'); demo(); }
+        if (new URLSearchParams(location.search).has('konto')) { history.replaceState(null, '', location.pathname); var tries = 0, ask = setInterval(function () { if (Account.ready() && isView('home')) go('account'); if (Account.ready() || ++tries > 40) clearInterval(ask); }, 200); }       // from the page that explains how to delete an account
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
         $('appVer').textContent = 'Slopeday ' + Native.build(); Native.booted();
     });

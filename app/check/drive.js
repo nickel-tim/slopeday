@@ -15,6 +15,7 @@
         at(12, function () { q('[data-res="kitzbuehel"]').click(); });
         at(14, function () { q('#resortMap .map3d').click(); });
         at(32, function () { q('#btnDay').click(); });
+        at(37, function () { var b = q('#placeOverlay'); say('place', !!b && !b.hidden); if (b && !b.hidden) q('#placeYes').click(); });
         at(52, function () { q('#btnStart').click(); });
         document.addEventListener('visibilitychange', function () { say('hidden', document.hidden); });
         setInterval(function () { say('state', { view: document.body.dataset.view, hidden: document.hidden, away: Native.away(), online: Net.online(), txt: (q('#v-live').innerText || '').replace(/\s+/g, ' ').slice(0, 160) }); }, 10000);

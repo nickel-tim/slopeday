@@ -37,6 +37,7 @@ export async function handle(request, env, sql) {
     const bytes = new Uint8Array(await request.arrayBuffer()); if (bytes.length > MAX_BODY) throw new HttpError(413, 'Der Skitag ist zu groß.');
     const c = { env, sql, url, request, now: Date.now(), m: url.pathname.match(route[1]), body: {} };
     c.one = (q, ...a) => sql.exec(q, ...a).toArray()[0] || null; c.all = (q, ...a) => sql.exec(q, ...a).toArray(); c.run = (q, ...a) => { sql.exec(q, ...a); };
+    c.run('DELETE FROM codes WHERE created < ?', c.now - DAY);              // what the privacy page promises: gone after a day
     if (route[3] === 'open') return route[2](c);
     c.key = await signed(request, url, bytes);
     if (bytes.length) { try { c.body = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { throw bad('Kein gültiges JSON.'); } if (!c.body || typeof c.body !== 'object' || Array.isArray(c.body)) throw bad('JSON-Objekt erwartet.'); }
@@ -66,7 +67,6 @@ const codeHash = (c, email, code) => hmacHex(c.one("SELECT v FROM meta WHERE k =
 
 async function start(c) {
     const email = address(c.body), ip = (await sha256hex((c.request.headers.get('cf-connecting-ip') || '?') + c.one("SELECT v FROM meta WHERE k = 'secret'").v)).slice(0, 16);
-    c.run('DELETE FROM codes WHERE created < ?', c.now - DAY);
     const n = (w, ...a) => c.one('SELECT COUNT(*) n FROM codes WHERE ' + w, ...a).n;
     if (n('email = ? AND created > ?', email, c.now - HOUR) >= 5 || n('ip = ? AND created > ?', ip, c.now - HOUR) >= 15) throw new HttpError(429, 'Zu viele Codes angefordert. Versuch es in einer Stunde noch einmal.');
     if (n('created > ?', c.now - DAY) >= (Number(c.env.MAIL_DAILY_MAX) || 90)) throw new HttpError(429, 'Heute wurden zu viele Codes verschickt. Versuch es morgen noch einmal.');

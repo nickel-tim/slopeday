@@ -181,6 +181,9 @@
         <details class="fold"><summary>Sturzerkennung</summary><div class="note"><p>Sie ist ein Versuch und kein Rettungssystem: Sie kann einen Sturz übersehen oder ohne Grund fragen. Sie ruft nie die Bergrettung, nur deine Gruppe, und braucht dafür Netz.</p><p class="inweb">Im Browser arbeitet sie nur, solange der Bildschirm an ist.</p><p class="inapp">In der App arbeitet sie auch bei gesperrtem Handy und braucht etwas mehr Akku. Fehlt deiner App dafür noch das Update, arbeitet sie nur bei eingeschaltetem Bildschirm.</p></div></details>
         <details class="fold"><summary>Standort und Datenschutz</summary><div class="note"><p>Dich sieht nur deine Gruppe, und nur bis du den Skitag beendest. Positionen verlassen das Handy verschlüsselt. Der Schlüssel steht hinter dem # des Gruppenlinks und geht nie an einen Server.</p><p>Skitage liegen nur auf diesem Handy, außer du legst ein Konto an.</p><p>Für den Tag in 3D merkt sich dein Handy die Wege der Gruppe von den letzten fünf Skitagen. Deine Gruppe erfährt außerdem, welche Pisten du insgesamt gesammelt hast, ohne Datum.</p></div></details>
         <details class="fold"><summary>Karte und Notfall</summary><div class="note"><p>Pisten, Lifte und Hütten kommen aus OpenStreetMap (© Mitwirkende, ODbL), die Höhen aus freien Geländedaten. Die Karte sagt nicht, ob eine Piste oder ein Lift offen ist. Es gilt, was vor Ort steht.</p><p>Bergrettung in Österreich: 140. Euronotruf: 112.</p></div></details>
+        <a class="row" data-page="hilfe" target="_blank" rel="noopener"><span>Hilfe und Kontakt</span></a>
+        <a class="row" data-page="datenschutz" target="_blank" rel="noopener"><span>Datenschutzerklärung</span></a>
+        <a class="row" data-page="impressum" target="_blank" rel="noopener"><span>Impressum</span></a>
         <button class="row" id="btnNewRoom"><span>Neue Gruppe</span><b class="mut">neuer Link</b></button>
         <p class="note inapp" id="appVer"></p>
         <div style="height:32px"></div>
@@ -212,6 +215,10 @@
 <div id="endOverlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Skitag beenden?"><h1>Fertig für heute?</h1><p class="lead" id="endWhy" hidden></p>
     <button class="btn go" id="endYes"><span>Ja, beenden</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn line" id="endNo">Weiterfahren</button></div></div>
 
+<div id="placeOverlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Dein Standort"><h1>Dein Standort</h1>
+    <p class="lead">Slopeday erfasst deinen genauen Standort, damit deine Gruppe dich auf der Karte sieht und deine Pisten und Höhenmeter gezählt werden, auch wenn das Handy gesperrt ist oder du die App gerade nicht benutzt.</p>
+    <p class="note gap">Das beginnt bei „Wer ist da?“ und endet mit dem Skitag. Der Standort wird verschlüsselt an deine Gruppe geschickt. Nur sie kann ihn lesen.</p>
+    <button class="btn go" id="placeYes"><span>Zustimmen und weiter</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn line" id="placeNo">Nicht jetzt</button><a class="plain" data-page="datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a></div></div>
 <div id="homeOverlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Heimweg"><h1>Heimweg</h1><p class="lead" id="homeText"></p>
     <label class="field" for="homeTime"><span>Letzter Lift fährt um</span><input type="time" id="homeTime"></label><p class="note">Die Zeit steht an der Talstation, die App kennt sie nicht. Sie erinnert dich, bevor es knapp wird.</p>
     <button class="btn me" id="homeGo"><span>Jetzt heimführen</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn line" id="homeClose">Fertig</button></div></div>

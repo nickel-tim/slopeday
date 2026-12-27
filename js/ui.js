@@ -38,5 +38,9 @@ var UI = (function () {
     function label(g) { return g.name || (g.ref ? T('Piste {n}', { n: g.ref }) : T('Piste')); }
     function net(state, txt) { var el = document.getElementById('net'); el.hidden = state === 'online' || state === 'off'; el.className = state === 'err' ? 'err' : ''; document.getElementById('netTxt').textContent = txt; }
 
-    return { icon: icon, escapeHtml: esc, thou: thou, dist: dist, mins: mins, hours: hours, clock: clock, together: together, day: day, kind: kind, color: color, badge: badge, label: label, net: net };
+    /* Pages outside the app (tools/pages.py): always the ones on the website, the installed app does not carry them */
+    var PAGES = { hilfe: 'help', datenschutz: 'privacy', 'konto-loeschen': 'delete-account', impressum: 'imprint' };
+    function page(k) { return (window.Native && Native.on ? 'https://slopeday.nickeltim.de' : '') + '/' + (I18n.lang() === 'en' ? PAGES[k] : k); }
+
+    return { page: page, icon: icon, escapeHtml: esc, thou: thou, dist: dist, mins: mins, hours: hours, clock: clock, together: together, day: day, kind: kind, color: color, badge: badge, label: label, net: net };
 })();
