@@ -113,6 +113,7 @@ var Terrain = (function () {
         }
         function texture(s, img) { if (s.tex || !img || !img.complete || !img.naturalWidth) return; s.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, s.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); }); }
 
+        function heatStrokes(R, h) { var q = { rest: h.rest.length ? strokes(R, h.rest) : null, b: h.b.map(function (l) { return l.length ? strokes(R, l) : null; }) }; q.free = function () { [q.rest].concat(q.b).forEach(function (x) { if (x) x.free(); }); }; return q; }
         var extra = {};                                                  // way, own line, marked slope: rebuilt when they change
         /* c: camera state, look: { R, img, land, ink, me, dark, colors, faint, way, track, pick, D (pixel ratio) } */
         function draw(c, o) {
@@ -129,10 +130,11 @@ var Terrain = (function () {
 
             common(L); gl.uniform4fv(L.u('X'), s.ext); gl.depthMask(false);
             function line(q, col, width, dash, bias) { if (!q) return; gl.uniform4f(L.u('col'), col[0], col[1], col[2], 1); gl.uniform1f(L.u('w'), width); gl.uniform1f(L.u('bias'), bias || .994); gl.uniform2f(L.u('dash'), dash ? dash[0] : 0, dash ? dash[1] : 1); gl.bindVertexArray(q.vao); gl.drawElements(gl.TRIANGLES, q.n, gl.UNSIGNED_INT, 0); }
-            var k = c.k, wd = Math.max(1.8, Math.min(9, 1.2 + k * 26)), ft = o.faint ? .5 : 0;
+            var k = c.k, wd = Math.max(1.8, Math.min(9, 1.2 + k * 26)) * (o.heat ? 1.35 : 1), ft = o.faint ? .5 : 0;
             line(s.base.w, rgb(o.dark ? '#34556a' : '#a9c6d8'), 2.5); line(s.base.s, rgb(o.dark ? '#3a4247' : '#ffffff'), 3); line(s.base.x, rgb(o.dark ? '#4a5257' : '#aeb7bb'), 1.5);
             line(s.all, blend(rgb(o.dark ? '#7d878c' : '#ffffff'), land, o.dark ? .3 : 0), wd + Math.min(4, 1.2 + k * 10));
-            ['f', 'c', 'b', 'r', 's'].forEach(function (d) { line(s.run[d], blend(rgb(o.colors[d]), land, ft), d === 'c' ? wd * .6 : wd, d === 'f' || d === 'c' ? [45, 95] : null, .9935); });
+            if (o.heat) { var hs = own('heat', o.heat, function () { return heatStrokes(R, o.heat); }); line(hs.rest, rgb(o.cold), wd * .7, null, .9935); hs.b.forEach(function (q, i) { line(q, rgb(o.warm[i]), wd * (1 + i * .22), null, .9933 - i * .0001); }); }
+            else ['f', 'c', 'b', 'r', 's'].forEach(function (d) { line(s.run[d], blend(rgb(o.colors[d]), land, ft), d === 'c' ? wd * .6 : wd, d === 'f' || d === 'c' ? [45, 95] : null, .9935); });
             function own(key, data, make) { var e = extra[key]; if (!e || e.data !== data || e.R !== R) { if (e && e.q) e.q.free(); e = extra[key] = { data: data, R: R, q: data ? make() : null }; } return e.q; }
             var pk = o.pick, qp = own('pick', pk, function () { return strokes(R, pk.runs || [pk], !!pk.lift); }); if (qp) { line(qp, ink, wd + 8, null, .992); line(qp, me, wd + 5, null, .9915); line(qp, pk.lift ? ink : rgb(o.colors[pk.d]), pk.lift ? 2.5 : wd, null, .991); }
             line(s.lift, blend(ink, land, o.faint ? .4 : k < .03 ? .35 : 0), k > .05 ? 2.2 : 1.6, null, .993);

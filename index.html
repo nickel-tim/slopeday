@@ -22,6 +22,7 @@
     <section class="view active" id="v-home">
         <div class="vhead"><h1>Wo fahrt ihr heute?</h1><button class="avatar" id="btnMe" data-go="more" aria-label="Dein Profil"></button></div>
         <div class="tiles" id="tiles"></div>
+        <button class="btn me" id="btnQuick" hidden><span></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <button class="row" data-go="days"><span id="homeDay">Deine Skitage</span><b id="homeDayV"></b></button>
         <button class="row inapp" id="btnPaste"><span>Einladungslink einfügen</span><b class="mut">zur Gruppe</b></button>
     </section>
@@ -41,6 +42,7 @@
             </div>
             <div class="more" id="resMore">
                 <button class="row" data-go="route"><span>Route planen</span><b class="mut" id="routeN"></b></button>
+                <button class="row" id="btnSlopes"><span>Heatmap und Sammlung</span><b class="num" id="slopeN"></b></button>
                 <button class="row" data-go="list"><span>Pisten und Lifte</span><b id="resCount"></b></button>
                 <button class="row" id="btnDemo"><span>Demo-Skitag ansehen</span><b class="mut">mit fünf Leuten</b></button>
             </div>
@@ -118,9 +120,24 @@
 
     <!-- All ski days -->
     <section class="view scroll" id="v-days">
-        <div class="vhead"><div><h1 id="daysTitle"></h1><div class="sub1" id="daysSub"></div></div><button class="x" data-go="home" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="vhead"><h1 id="daysTitle"></h1><button class="x" data-go="home" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div id="season"></div>
         <div id="dayList"></div>
         <button class="row savehint" data-go="account" hidden><span>Skitage sichern</span><b class="mut">für das nächste Handy</b></button>
+    </section>
+
+    <!-- Collected slopes and heatmap of one resort (js/season.js) -->
+    <section class="view" id="v-slopes">
+        <div class="mapfull" id="slopeMap"></div>
+        <div class="maphead"><div><h1 id="slopeName"></h1><div class="sub1 num" id="slopeSub"></div></div><button class="x round" id="slopeClose" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="drawer" id="slopeSheet">
+            <button class="lip"><i></i></button>
+            <div class="peek">
+                <div class="seg" role="group" aria-label="Wessen Pisten"><button data-heat="me">Ich</button><button data-heat="group">Gruppe</button><button data-heat="all">Alle</button></div>
+                <div id="slopeText"></div>
+            </div>
+            <div class="more scrolls" id="slopeList"></div>
+        </div>
     </section>
 
     <!-- Optional account (js/account.js) -->
@@ -147,6 +164,7 @@
             <p>Im Lift leuchtet der Bildschirm und zählt die Minuten bis oben. Dann hast du die Hände frei.</p>
             <p>„3D“ auf der Karte stellt den Berg auf. Zwei Finger nach oben oder unten kippen ihn, eine Drehung dreht ihn.</p>
             <p>„Route“ plant deinen Tag: Tippe Lifte, Pisten und Hütten an. Unterwegs zeigt und sagt dir die App, wo es weitergeht. Fährst du woanders, rechnet sie neu.</p>
+            <p>Tippe auf einen Namen und dann auf „Hinführen“: Die App zeigt dir den Weg, auch wenn die Person weiterfährt.</p>
             <p>„Treffpunkt“ schlägt vor, wo alle am schnellsten sind, und zeigt jedem den Weg über Pisten und Lifte.</p></div></details>
         <details class="fold"><summary>Handy in der Tasche</summary><div class="note"><p class="inapp">Sperr das Handy und steck es ein. Die Gruppe sieht dich weiter, und Nachrichten kommen als Mitteilung an.</p><p class="inweb">Ist der Bildschirm aus, bekommt der Browser keinen Standort mehr. Tippe vor der Abfahrt auf „Einstecken“: Der Bildschirm wird schwarz und reagiert nicht auf Berührungen, bleibt aber an.</p><p>Kälte leert den Akku. Trag das Handy am Körper.</p></div></details>
         <details class="fold"><summary>Standort und Datenschutz</summary><div class="note"><p>Dich sieht nur deine Gruppe, und nur bis du den Skitag beendest. Positionen verlassen das Handy verschlüsselt. Der Schlüssel steht hinter dem # des Gruppenlinks und geht nie an einen Server.</p><p>Skitage liegen nur auf diesem Handy, außer du legst ein Konto an.</p></div></details>
@@ -179,7 +197,7 @@
     <div id="meetAll"></div>
 </div>
 
-<div id="endOverlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Skitag beenden?"><h1>Fertig für heute?</h1>
+<div id="endOverlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Skitag beenden?"><h1>Fertig für heute?</h1><p class="lead" id="endWhy" hidden></p>
     <button class="btn go" id="endYes"><span>Ja, beenden</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn line" id="endNo">Weiterfahren</button></div></div>
 
 <!-- Page of a day -->
@@ -225,6 +243,7 @@
 <script src="js/sheet.js"></script>
 <script src="js/route.js"></script>
 <script src="js/summary.js"></script>
+<script src="js/season.js"></script>
 <script src="js/account.js"></script>
 <script src="js/app.js"></script>
 </body>

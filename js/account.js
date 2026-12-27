@@ -57,14 +57,14 @@ var Account = (function () {
             var del = read('del', []);
             while (del.length) { var x = await call('DELETE', '/api/days/' + del[0]); if (x.status !== 200) return fail(x); del.shift(); write('del', del); }
             var r = await call('GET', '/api/days'); if (r.status !== 200) return fail(r); lastErr = '';
-            var there = {}, up = read('up', {}); r.days.forEach(function (d) { there[d.id] = 1; });
+            var there = {}, up = read('up', {}); r.days.forEach(function (d) { there[d.id] = d.sl ? 2 : 1; });
             Days.list().forEach(function (d) { if (up[d.id] && !there[d.id]) Days.remove(d.id); });       // deleted on the other phone
             Days.merge(r.days); write('up', there); cfg.changed();
-            var l = Days.list().filter(function (d) { return !there[d.id]; });
+            var l = Days.known().filter(function (d) { return !there[d.id] || there[d.id] === 1 && d.sl; });      // new days, and old ones whose slopes the account does not know yet
             for (var i = 0; i < l.length; i++) {
                 if (cfg.busy() || !me) return; var d = Days.get(l[i].id); if (!d) continue;
-                var q = await call('POST', '/api/days', { id: d.id, resort: d.resort, start: d.start, dur: d.dur, drop: d.drop, km: d.km, runs: d.runs, top: d.top || 0, who: d.who, p: d.p });
-                if (q.status === 200) { up = read('up', {}); up[d.id] = 1; write('up', up); cfg.changed(); } else if (q.status === 0 || q.status === 401 || q.status >= 429) return fail(q);
+                var q = await call('POST', '/api/days', { id: d.id, resort: d.resort, start: d.start, dur: d.dur, drop: d.drop, km: d.km, runs: d.runs, top: d.top || 0, who: d.who, sl: d.sl || {}, best: d.best || 0, p: d.p });
+                if (q.status === 200) { up = read('up', {}); up[d.id] = 2; write('up', up); cfg.changed(); } else if (q.status === 0 || q.status === 401 || q.status >= 429) return fail(q);
             }
         })().catch(function () {}).then(function () { busy = null; cfg.changed(); });
         return busy;
@@ -91,19 +91,20 @@ var Account = (function () {
             var l = Days.list(), up = read('up', {}), n = l.filter(function (d) { return up[d.id]; }).length, left = l.length - n;
             h += '<p class="lead">' + esc(me.email) + '</p><div class="row plain"><span>' + T('Gesichert') + '</span><b>' + (n === 1 ? T('1 Skitag') : T('{n} Skitage', { n: n })) + '</b></div>' +
                 (left ? '<p class="note">' + (busy ? T('{n} werden gerade gesichert …', { n: left }) : lastErr ? esc(lastErr) : T('{n} noch nicht gesichert', { n: left })) + '</p>' : '') +
-                sw('news', me.news, T('Neuigkeiten per E-Mail'), newsText()) + (me.admin ? '<button class="row" data-acc="users"><span>' + T('Nutzer') + '</span></button>' : '') +
+                sw('heat', me.heat, T('Heatmap für alle'), T('Zählt mit, welche Pisten du fährst. Ohne Namen, ohne Uhrzeit, ohne Spur.')) + sw('news', me.news, T('Neuigkeiten per E-Mail'), newsText()) + (me.admin ? '<button class="row" data-acc="users"><span>' + T('Nutzer') + '</span></button>' : '') +
                 '<details class="fold"><summary>' + T('Was gespeichert wird') + '</summary>' + what() + '</details><button class="row" data-acc="logout"><span>' + T('Abmelden') + '</span></button><button class="row del" data-acc="erase"><span>' + T('Konto löschen') + '</span></button>';
         }
         if (root._h === h) return;                                        // the keyboard opening redraws every page: hands off a field somebody is typing in
         root._h = h; root.innerHTML = h; var f = document.getElementById('accMail'), c = document.getElementById('accCode'); if (f) f.value = st.email; if (c) c.value = st.dev;
         if (had && document.getElementById(had)) document.getElementById(had).focus();
     }
-    function what() { return '<div class="note"><p>' + T('Deine E-Mail-Adresse, dein Name und deine Skitage mit deiner Spur. Namen und Zahlen der anderen bleiben auf deinem Handy.') + '</p><p>' + T('Die Daten liegen bei Cloudflare in der EU. Die Codes verschickt Resend. „Konto löschen“ löscht alles sofort.') + '</p></div>'; }
+    function what() { return '<div class="note"><p>' + T('Deine E-Mail-Adresse, dein Name und deine Skitage mit deiner Spur. Namen und Zahlen der anderen bleiben auf deinem Handy.') + '</p><p>' + T('Zur Heatmap für alle zählst du nur, wenn du sie einschaltest. Eine Piste erscheint dort erst, wenn mindestens 5 Leute sie gefahren sind.') + '</p><p>' + T('Die Daten liegen bei Cloudflare in der EU. Die Codes verschickt Resend. „Konto löschen“ löscht alles sofort.') + '</p></div>'; }
     function say(m, bad) { st.msg = m || ''; st.err = !!bad; st.wait = false; draw(); }
     async function act(e) {
         var b = e.target.closest('[data-acc]'); if (!b || st.wait) return; var f = document.getElementById('accMail'), c = document.getElementById('accCode'), r; if (f) st.email = f.value.trim();
         switch (b.dataset.acc) {
             case 'news': if (!me) { st.news = !st.news; draw(); return; } r = await call('PUT', '/api/me', { news: !me.news }); if (r.status === 200) setMe(r.account); say(r.error, true); return;
+            case 'heat': r = await setHeat(!me.heat); say(r.error, true); return;
             case 'start': if (!st.email) { say(T('Gib deine E-Mail-Adresse ein.'), true); return; } st.wait = true; draw(); r = await call('POST', '/api/auth/start', { email: st.email, lang: I18n.lang() }); if (r.status !== 200) { say(r.error, true); return; } st.step = 2; st.dev = r.devCode || ''; say(''); document.getElementById('accCode').focus(); return;
             case 'back': st.step = 1; st.dev = ''; say(''); return;
             case 'verify':
@@ -118,12 +119,17 @@ var Account = (function () {
         }
     }
 
+    /* ---- Heatmap of everybody ---- */
+    async function setHeat(on) { var r = await call('PUT', '/api/me', { heat: on }); if (r.status === 200) { setMe(r.account); sync(); } return r; }
+    /* -> { min, people, g: { slope: 1..10 } } or null without a network */
+    async function heat(resort) { try { var r = await fetch(BASE + '/api/heat?r=' + encodeURIComponent(resort)); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+
     /* ---- The user list, for the owner of the app ---- */
     var data = null;
     async function drawUsers(el) {
         el.innerHTML = '<p class="note">…</p>'; var r = data = await call('GET', '/api/users'); if (r.status !== 200) { el.innerHTML = '<p class="accmsg err">' + esc(r.error) + '</p>'; return; }
         function row(t, v) { return '<div class="row"><span>' + t + '</span><b class="num">' + UI.thou(v) + '</b></div>'; }
-        el.innerHTML = row(T('Konten'), r.total) + row(T('Neu in den letzten 7 Tagen'), r.week) + row(T('Aktiv in den letzten 30 Tagen'), r.active) + row(T('Gesicherte Skitage'), r.days) + row(T('Wollen Neuigkeiten'), r.news) +
+        el.innerHTML = row(T('Konten'), r.total) + row(T('Neu in den letzten 7 Tagen'), r.week) + row(T('Aktiv in den letzten 30 Tagen'), r.active) + row(T('Gesicherte Skitage'), r.days) + row(T('Machen bei der Heatmap mit'), r.heat || 0) + row(T('Wollen Neuigkeiten'), r.news) +
             (r.news ? '<button class="btn go" id="usersCopy">' + T('Liste für E-Mails kopieren') + '</button><p class="note">' + T('Nur Leute, die zugestimmt haben, mit ihrem Link zum Abbestellen. Er gehört in jede E-Mail.') + '</p>' : '') + '<h2>' + T('Alle Konten') + '</h2>' +
             r.users.map(function (u) { return '<div class="urow"><b>' + esc(u.name) + '</b><span>' + esc(u.email) + '</span><small>' + T('seit {a}, zuletzt da {b}', { a: UI.day(u.created), b: UI.day(u.seen) }) + '</small><small>' + (u.days === 1 ? T('1 Skitag') : T('{n} Skitage', { n: u.days })) + (u.news ? ', ' + T('will Neuigkeiten') : '') + '</small></div>'; }).join('');
         var b = document.getElementById('usersCopy'); if (b) b.onclick = async function () {
@@ -141,5 +147,5 @@ var Account = (function () {
         cfg.changed(); if (me) { sync(); call('GET', '/api/me').then(function (r) { if (r.status === 200) setMe(r.account); }); }
         window.addEventListener('online', sync);
     }
-    return { init: init, draw: draw, drawUsers: drawUsers, sync: sync, fetchDay: fetchDay, removed: removed, safe: safe, ready: function () { return ready; }, me: function () { return me; }, renamed: function (n) { if (me && n !== me.name) call('PUT', '/api/me', { name: n }).then(function (r) { if (r.status === 200) setMe(r.account); }); } };
+    return { heat: heat, setHeat: setHeat, init: init, draw: draw, drawUsers: drawUsers, sync: sync, fetchDay: fetchDay, removed: removed, safe: safe, ready: function () { return ready; }, me: function () { return me; }, renamed: function (n) { if (me && n !== me.name) call('PUT', '/api/me', { name: n }).then(function (r) { if (r.status === 200) setMe(r.account); }); } };
 })();

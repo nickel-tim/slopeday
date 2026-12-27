@@ -14,6 +14,7 @@
 - **Gespeichert:** E-Mail-Adresse, Name, Sprache, öffentlicher Schlüssel und Art des Geräts, Skitage mit eigener Spur, Zeitpunkt der letzten Nutzung. Grundlage: Art. 6 Abs. 1 lit. b DSGVO.
 - **Wo:** Cloudflare, Datenbank in der EU. Codes per E-Mail verschickt Resend (USA). [Auftragsverarbeitungsverträge mit beiden abschließen und hier nennen.]
 - **Wie lange:** bis zum Löschen des Kontos. „Konto löschen“ in der App entfernt alles sofort aus der Datenbank; Sicherungen bei Cloudflare laufen nach spätestens 30 Tagen ab.
+- **Heatmap für alle:** nur mit Einwilligung (Schalter, nicht vorausgewählt; Zeitpunkt wird gespeichert). Aus den gesicherten Skitagen wird gezählt, welche Pisten gefahren wurden. Veröffentlicht werden nur Stufen von 1 bis 10 je Piste und die Zahl der Beteiligten, und eine Piste erst, wenn mindestens 5 verschiedene Konten sie gefahren sind. Keine Namen, Zeiten oder Spuren. Widerruf jederzeit in der App, wirkt spätestens nach 10 Minuten. Grundlage: Art. 6 Abs. 1 lit. a DSGVO.
 - **Neuigkeiten per E-Mail:** nur mit Einwilligung (Schalter, nicht vorausgewählt; Zeitpunkt wird gespeichert). Widerruf jederzeit in der App oder über den Link in jeder E-Mail. Grundlage: Art. 6 Abs. 1 lit. a DSGVO.
 
 ## Rechte

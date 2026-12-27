@@ -60,6 +60,7 @@ Statische Seite, HTTPS nötig (sonst kein GPS). Cloudflare Workers: Repo verbind
 | `js/terrain.js` | der Berg in 3D (WebGL 2): Gelände, Pisten, hängende Lifte |
 | `js/meet.js` | Treffpunkt vorschlagen |
 | `js/day.js`, `js/summary.js` | Skitag zählen, speichern, zeigen |
+| `js/season.js` | Saison, gesammelte Pisten, Heatmap (ich, Gruppe, alle) |
 | `js/sim.js` | Demo |
 | `js/app.js` | Verdrahtung, Netzwerk, Ansichten |
 | `js/net.js`, `js/crypto.js` … | unverändert aus der Gruppenausfahrt |

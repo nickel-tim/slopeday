@@ -49,18 +49,19 @@ var Resorts = (function () {
             var p = line(l[6], true);
             return { id: 'l' + i, lift: true, kind: l[0], name: l[1], ref: l[2], min: l[3], area: l[4], both: !!l[5], pts: p, len: p[p.length - 1].s, h0: p[0].h, h1: p[p.length - 1].h };
         });
-        var groups = {}; R.groups = [];
+        var groups = {}, same = {}, gn = 0; R.groups = [];                   // same: a slope that crosses into the next area keeps being one slope
         R.runs = d.runs.map(function (r, i) {
             var p = line(r[4], true), k = r[2] ? r[3] + '|' + r[2] : r[1] ? r[3] + '|' + r[1] : 'x' + i, g = groups[k];
             var o = { id: 'r' + i, d: r[0], name: r[1], ref: r[2], area: r[3], pts: p, len: p[p.length - 1].s };
-            if (!g) { g = groups[k] = { id: 'g' + R.groups.length, d: r[0], name: r[1], ref: r[2], area: r[3], runs: [], len: 0, top: -1e9, low: 1e9, by: {} }; R.groups.push(g); }
-            g.runs.push(o); g.len += o.len; g.by[o.d] = (g.by[o.d] || 0) + o.len; if (!g.name) g.name = o.name;
+            if (!g) { gn++; if (r[1] && r[2] && same[r[2] + '|' + r[1]]) g = groups[k] = same[r[2] + '|' + r[1]]; }
+            if (!g) { g = groups[k] = { id: 'g' + (gn - 1), d: r[0], name: r[1], ref: r[2], area: r[3], runs: [], len: 0, top: -1e9, low: 1e9, by: {} }; R.groups.push(g); }
+            g.runs.push(o); g.len += o.len; g.by[o.d] = (g.by[o.d] || 0) + o.len; if (!g.name) g.name = o.name; if (g.ref && g.name && !same[g.ref + '|' + g.name]) same[g.ref + '|' + g.name] = g;
             p.forEach(function (q) { g.top = Math.max(g.top, q.h); g.low = Math.min(g.low, q.h); });
             o.grp = g; return o;
         });
         /* A number often has several variants side by side: the length is that of the longest way down, not the sum */
         R.groups.forEach(function (g) {
-            var memo = {};
+            g.key = g.ref + '|' + g.name; var memo = {};
             function from(r, s0, depth) {
                 var k = r.id + '|' + Math.round(s0 / 20); if (memo[k] !== undefined) return memo[k];
                 memo[k] = 0; var best = r.len - s0;                                   // 0 while it is being worked on: no going round in circles

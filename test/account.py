@@ -52,6 +52,19 @@ try:
         check('requests without a signature are refused', call(C, 'GET', '/api/days') == 401 and call(C, 'GET', '/api/users') == 401 and call(C, 'DELETE', '/api/me', '{"confirm":true}') == 401)
         req = urllib.request.Request(URL + 'api/days', method='OPTIONS', headers={'Origin': 'https://localhost'}); op = urllib.request.build_opener(urllib.request.ProxyHandler({})); check('the installed app may ask', op.open(req).headers.get('access-control-allow-origin') == 'https://localhost'); req = urllib.request.Request(URL + 'api/health', headers={'Origin': 'https://evil.example'}); check('other websites may not', op.open(req).headers.get('access-control-allow-origin') is None)
 
+        print('--- Heatmap of everybody'); get = lambda pg: pg.evaluate("fetch('/api/heat?r=kitzbuehel').then(r => r.json())")
+        F = []
+        for i in range(5):
+            cx, X = phone('P%d' % i); X.evaluate(DAY, 1); X.reload(); X.wait_for_timeout(700); signin(X, 'p%d@example.com' % i); F.append((cx, X))
+        check('nobody is in it without being asked', get(F[0][1]) == {'min': 5, 'people': 0, 'g': {}} and not F[0][1].evaluate("Account.me().heat"), get(F[0][1]))
+        for i in range(4): F[i][1].click('[data-acc="heat"]'); F[i][1].wait_for_timeout(500)
+        h = get(F[0][1]); check('four are too few: neither slopes nor a number', h['people'] == 0 and h['g'] == {}, h)
+        X = F[4][1]; X.click('#v-account .x'); X.click('#v-more .x'); X.click('[data-go="days"]'); X.wait_for_timeout(300); X.click('[data-slopes]'); X.wait_for_timeout(400); X.click('[data-heat="all"]'); X.wait_for_timeout(700); check('the page says how many it takes', 'Ab 5 Leuten' in X.inner_text('#slopeText'), X.inner_text('#slopeText')); shot(X, 'heat-few'); X.click('[data-heatin]'); X.wait_for_timeout(1500)
+        h = get(X); check('with five the map appears', h['people'] == 5 and h['g'] and max(h['g'].values()) == 10 and '5 Leuten' in X.inner_text('#slopeText') and X.locator('#slopeList .lrun').count() > 0, [h, X.inner_text('#slopeText')]); shot(X, 'heat-all')
+        check('no names, no counts, only steps', all(isinstance(v, int) and 1 <= v <= 10 for v in h['g'].values()) and 'example' not in str(h))
+        F[0][1].click('[data-acc="heat"]'); F[0][1].wait_for_timeout(500); check('switching it off takes effect at once', get(X)['people'] == 0)
+        [cx.close() for cx, _ in F]
+
         print('--- Leaving'); A.click('#btnMe'); A.click('#accRow'); A.wait_for_timeout(300); A.click('[data-acc="logout"]'); A.wait_for_selector('#accMail'); check('signed out, the day stays on the phone', A.evaluate("Days.list().length") == 1)
         B.evaluate("document.querySelector('[data-go=\"more\"]').click()"); B.click('#accRow'); B.wait_for_timeout(300); B.click('[data-acc="erase"]'); B.wait_for_selector('#accMail'); T.click('#v-users .x'); T.click('[data-acc="users"]'); T.wait_for_timeout(900); check('deleted account is gone from the list', 'anna@example.com' not in T.inner_text('#usersRoot'))
         c5, D = phone(); D.click('#btnMe'); D.click('#accRow')

@@ -19,14 +19,22 @@ var Summary = (function () {
     }
     function tile(v, l) { return '<div class="sumtile"><b class="num">' + v + '</b><span>' + l + '</span></div>'; }
 
+    /* The first n rows, the others behind a tap */
+    function fold(rows, n, all) { return rows.length <= n + 1 ? rows.join('') : rows.slice(0, n).join('') + '<details class="fold restof"><summary>' + all + '</summary>' + rows.slice(n).join('') + '</details>'; }
+
     /* d: day (Days.make), c: counter over its track, R: resort, demo */
     function html(d, c, R, demo) {
         var o = [], ch = chart(c.prof), mix = c.by.b + c.by.r + c.by.s;
         o.push('<div class="sumbig"><b class="num' + (c.drop >= 9999.5 ? ' long' : '') + '">' + UI.thou(c.drop) + '</b><span>' + T('Höhenmeter') + '</span></div>');
         o.push('<div class="sumwhen">' + (demo ? 'Demo, ' : '') + esc(R.name) + ' <span>' + UI.day(d.start) + ' ' + UI.together(d.who) + '</span></div>');
         o.push('<div class="sumgrid">' + tile(I18n.num(c.dist / 1000, 1), T('Pisten-km')) + tile(c.count(), T('Abfahrten')) + tile(Math.round(c.top * 3.6), T('km/h Spitze')) + '</div>');
+        var neu = demo ? [] : Season.first(d); if (neu.length) o.push('<button class="newrow" data-slopes="' + d.resort + '"><b>' + (neu.length === 1 ? T('1 neue Piste') : T('{n} neue Pisten', { n: neu.length })) + '</b><span>' + neu.slice(0, 7).map(function (g) { return UI.badge(g, true); }).join('') + (neu.length > 7 ? '<em>+' + (neu.length - 7) + '</em>' : '') + '</span></button>');
         o.push('<div class="summap" id="sumMap"></div>');
         if (ch.svg) o.push('<div class="sumgap"><h2>' + T('Dein Tag') + '</h2>' + ch.svg + '<input type="range" id="sumPos" min="0" max="' + N + '" value="' + N + '" aria-label="' + esc(T('Durch den Tag schieben')) + '"><div class="gapinfo num"><span id="sumT"></span><span id="sumW"></span></div></div>');
+        var runs = c.descents(), far = runs.reduce(function (m, q) { return Math.max(m, q.drop); }, 0);
+        if (runs.length) o.push('<h2>' + T('Abfahrten') + '</h2>' + fold(runs.map(function (q) {
+            return '<div class="srow run"><span><b>' + (q.g.slice(0, 5).map(function (g) { return g.ref ? UI.badge(g, true) : ''; }).join('') || T('Abseits der Pisten')) + '</b><small class="num">' + UI.clock(q.t) + ', ' + I18n.num(q.dist / 1000, 1) + ' km' + (q.ms > 20000 ? ', ' + T('{n} km/h im Schnitt', { n: Math.round(q.dist / q.ms * 3600) }) : '') + '</small></span><div><b class="num">' + UI.thou(q.drop) + ' m</b>' + (runs.length > 2 && q.drop === far ? '<small class="best">' + T('Längste') + '</small>' : '') + '</div></div>';
+        }), 4, T('Alle {n} Abfahrten', { n: runs.length })));
         if (d.others.length) {
             var all = d.others.concat([{ me: true, name: T('Du'), drop: c.drop }]).sort(function (a, b) { return b.drop - a.drop; }), mx = Math.max(1, all[0].drop);
             o.push('<h2>' + T('Die Gruppe') + '</h2>' + all.map(function (q) { return '<div class="wind' + (q.me ? ' me' : '') + '"><span>' + esc(q.name) + '</span><i style="width:' + Math.round(100 * q.drop / mx) + '%"></i><span class="num">' + UI.thou(q.drop) + ' m</span></div>'; }).join(''));
@@ -35,11 +43,11 @@ var Summary = (function () {
         if (sl.length) {
             o.push('<h2>' + T('Pisten') + '</h2>');
             if (mix > 200) o.push('<div class="mix">' + ['b', 'r', 's'].map(function (k) { return '<i style="width:' + (100 * c.by[k] / mix).toFixed(1) + '%;background:' + SkiMap.RUN[k] + (k === 's' ? ';box-shadow:inset 0 0 0 1px var(--field)' : '') + '"></i>'; }).join('') + '</div><div class="note">' + ['b', 'r', 's'].filter(function (k) { return c.by[k] > 100; }).map(function (k) { return I18n.num(c.by[k] / 1000, 1) + ' km ' + UI.color(k); }).join(', ') + '</div>');
-            sl.slice(0, 6).forEach(function (q) { o.push('<div class="srow">' + UI.badge(q.g) + '<span><b>' + esc(UI.label(q.g)) + '</b></span><div><b class="num">' + I18n.num(q.d / 1000, 1) + ' km</b></div></div>'); });
+            o.push(fold(sl.map(function (q) { return '<div class="srow">' + UI.badge(q.g) + '<span><b>' + esc(UI.label(q.g)) + '</b></span><div><b class="num">' + I18n.num(q.d / 1000, 1) + ' km</b></div></div>'; }), 4, T('Alle {n} Pisten', { n: sl.length })));
         }
         var n = {}; c.lifts.forEach(function (l) { (n[l.lift.id] = n[l.lift.id] || { l: l.lift, n: 0 }).n++; });
         var li = Object.keys(n).map(function (k) { return n[k]; }).sort(function (a, b) { return b.n - a.n; });
-        if (li.length) { o.push('<h2>' + T('Lifte') + '</h2>'); li.slice(0, 8).forEach(function (q) { o.push('<div class="srow">' + UI.badge(q.l) + '<span><b>' + esc(q.l.name) + '</b></span><div><b class="num">' + q.n + '×</b></div></div>'); }); }
+        if (li.length) { o.push('<h2>' + T('Lifte') + '</h2>'); o.push('<p class="liftline">' + li.map(function (q) { return '<span>' + esc(q.l.name) + (q.n > 1 ? ' <b class="num">' + q.n + '×</b>' : '') + '</span>'; }).join('') + '</p>'); }
         o.push('<h2>' + T('Zeit') + '</h2><div class="srow"><span><b>' + T('Auf der Piste') + '</b></span><div><b class="num">' + UI.hours(c.skiMs) + '</b></div></div><div class="srow"><span><b>' + T('Im Lift') + '</b></span><div><b class="num">' + UI.hours(c.liftMs) + '</b></div></div><div class="srow"><span><b>' + T('Pause') + '</b></span><div><b class="num">' + UI.hours(c.restMs) + '</b></div></div>');
         return o.join('');
     }

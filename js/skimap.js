@@ -18,6 +18,11 @@ var SkiMap = (function () {
     var FONT = "'Host Grotesk', system-ui, sans-serif";
     var RUN = { b: '#1f6fe0', r: '#e0262f', s: '#0b0d0f', f: '#e88a1a', c: '#7e868b' };
 
+    /* Heat: how often a slope is skied, five steps, wider and stronger; what nobody skied stays grey */
+    var HEAT = { light: ['#f0b13c', '#ec8021', '#d9471d', '#ab1e2d', '#6b0e38'], dark: ['#7d3d1d', '#b8521f', '#ea782b', '#faac43', '#ffe37d'], none: ['#8c9aa2', '#566269'] };
+    /* val: { group id: 0..1 } */
+    function heat(R, val) { var h = { v: val, b: [[], [], [], [], []], rest: [] }; R.runs.forEach(function (r) { var v = val[r.grp.id]; if (v > 0) h.b[Math.max(0, Math.min(4, Math.ceil(v * 5) - 1))].push(r); else h.rest.push(r); }); return h; }
+
     function css(el, n) { return getComputedStyle(el).getPropertyValue(n).trim(); }
 
     function mount(root, o) {
@@ -90,11 +95,11 @@ var SkiMap = (function () {
             var land = css(root, '--land'), ink = css(root, '--ink'), mut = css(root, '--mut'), me = css(root, '--me'), card = css(root, '--card'), dark = document.documentElement.getAttribute('data-theme') === 'dark';
             hits = []; g.setTransform(D, 0, 0, D, 0, 0); g.lineJoin = g.lineCap = 'round'; g.fillStyle = land; g.fillRect(0, 0, W, H);
             if (!img[R.key]) { img[R.key] = new Image(); img[R.key].onload = draw; img[R.key].src = R.relief.src; }
-            var w = Math.max(1.8, Math.min(9, 1.2 + k * 26)), faint = d.way || d.track;
+            var w = Math.max(1.8, Math.min(9, 1.2 + k * 26)) * (d.heat ? 1.35 : 1), faint = d.way || d.track || d.heat, warm = dark ? HEAT.dark : HEAT.light, cold = HEAT.none[dark ? 1 : 0];
             if (pitch > 0 && ter && !ter.lost()) {
                 level(); cam = Terrain.camera(R, state(Terrain.safePitch(R, state(), pitch)));
                 g.clearRect(0, 0, W, H);
-                ter.draw(state(Math.atan2(cam.sp, cam.cp)), { R: R, img: img[R.key], land: land, ink: ink, me: me, dark: dark, colors: RUN, faint: faint, way: d.way, track: d.track, pick: d.pick, D: Math.min(D, 2) });
+                ter.draw(state(Math.atan2(cam.sp, cam.cp)), { R: R, img: img[R.key], land: land, ink: ink, me: me, dark: dark, colors: RUN, faint: faint, way: d.way, track: d.track, pick: d.pick, heat: d.heat, warm: warm, cold: cold, D: Math.min(D, 2) });
                 gc.style.visibility = 'visible'; cv.style.background = 'none';
             } else { if (gc) gc.style.visibility = 'hidden'; flat(); }
             function flat() {
@@ -115,8 +120,9 @@ var SkiMap = (function () {
 
             // slopes, wider the closer you look
             group(R.runs, dark ? 'rgba(200,210,215,.55)' : 'rgba(255,255,255,.9)', w + Math.min(4, 1.2 + k * 10));
+            if (d.heat) { group(d.heat.rest, cold, w * .7); d.heat.b.forEach(function (l, i) { group(l, warm[i], w * (1 + i * .22)); }); }
             g.globalAlpha = faint ? .5 : 1;
-            ['f', 'c', 'b', 'r', 's'].forEach(function (c) { group(R.runs.filter(function (r) { return r.d === c; }), RUN[c], c === 'c' ? w * .6 : w, c === 'f' || c === 'c' ? [w * 1.6, w * 1.8] : null); });
+            if (!d.heat) ['f', 'c', 'b', 'r', 's'].forEach(function (c) { group(R.runs.filter(function (r) { return r.d === c; }), RUN[c], c === 'c' ? w * .6 : w, c === 'f' || c === 'c' ? [w * 1.6, w * 1.8] : null); });
             // lifts: a thin line with cross ticks and open ends
             var lifts = R.lifts.filter(function (l) { return (l.kind !== 'carpet' || k > .09) && seen(box(l)); });
             if (k < .03) g.globalAlpha = faint ? .3 : .5;
@@ -130,7 +136,7 @@ var SkiMap = (function () {
                 g.lineWidth = 1.6; g.strokeStyle = ink; g.stroke();
             }
             g.globalAlpha = 1;
-            if (k > .028) lifts.forEach(function (l) { if (l.kind === 'carpet') return; [l.pts[0], l.pts[l.pts.length - 1]].forEach(function (p) { g.beginPath(); g.arc(X(p.x), Y(p.y), Math.min(5, 2 + k * 18), 0, 7); g.fillStyle = card; g.fill(); g.lineWidth = 2; g.strokeStyle = ink; g.stroke(); }); });
+            if (k > (d.heat ? .07 : .028)) lifts.forEach(function (l) { if (l.kind === 'carpet') return; [l.pts[0], l.pts[l.pts.length - 1]].forEach(function (p) { g.beginPath(); g.arc(X(p.x), Y(p.y), Math.min(5, 2 + k * 18), 0, 7); g.fillStyle = card; g.fill(); g.lineWidth = 2; g.strokeStyle = ink; g.stroke(); }); });
 
             // marked slope or lift, way to the meeting point, own line
             if (d.pick) { var pk = d.pick.runs || [d.pick]; group(pk, ink, w + 8); group(pk, me, w + 5); group(pk, d.pick.lift ? ink : RUN[d.pick.d], d.pick.lift ? 2.5 : w); }
@@ -152,7 +158,7 @@ var SkiMap = (function () {
             function text(s, x, y, px, col, wgt, align, halo) { g.font = (wgt || 500) + ' ' + px + 'px ' + FONT; g.textAlign = align || 'left'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = halo || land; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); }
             function width(s, px, wgt) { g.font = (wgt || 500) + ' ' + px + 'px ' + FONT; return g.measureText(s).width; }
 
-            if (cam && k > .028) lifts3().forEach(function (l) { [l.pts[0], l.pts[l.pts.length - 1]].forEach(function (p) { var z = S(p.x, p.y, Math.max(p.h, R.ground(p.x, p.y)) + 9); if (z.off) return; g.beginPath(); g.arc(z.x, z.y, Math.min(5, 2 + k * 18) * Math.min(1.3, z.s), 0, 7); g.fillStyle = card; g.fill(); g.lineWidth = 2; g.strokeStyle = ink; g.stroke(); }); });
+            if (cam && k > (d.heat ? .07 : .028)) lifts3().forEach(function (l) { [l.pts[0], l.pts[l.pts.length - 1]].forEach(function (p) { var z = S(p.x, p.y, Math.max(p.h, R.ground(p.x, p.y)) + 9); if (z.off) return; g.beginPath(); g.arc(z.x, z.y, Math.min(5, 2 + k * 18) * Math.min(1.3, z.s), 0, 7); g.fillStyle = card; g.fill(); g.lineWidth = 2; g.strokeStyle = ink; g.stroke(); }); });
             // people last on the picture, but first in line for the space
             var ppl = d.people.map(function (p) { var q = R.frame.toXY(p.lat, p.lon), z = S(q.x, q.y, p.h); return { p: p, x: z.x, y: z.y, off: z.off, r: p.me ? 14 : 10 }; });
             ppl.forEach(function (q) { take({ x: q.x - q.r, y: q.y - q.r, w: 2 * q.r, h: 2 * q.r }); });
@@ -170,7 +176,7 @@ var SkiMap = (function () {
 
             // numbers of the slopes
             if (!o.bare && k > .024) R.groups.slice().sort(function (a, b) { return b.len - a.len; }).forEach(function (q) {
-                if (!q.ref) return;
+                if (!q.ref || d.heat && !(d.heat.v[q.id] > 0)) return;
                 var r = q.runs.reduce(function (a, b) { return b.len > a.len ? b : a; }), m = r.pts[0], half = r.len * .45; r.pts.some(function (p) { m = p; return p.s >= half; });
                 if (r.len * k < 26) return;
                 var z = S(m.x, m.y); if (z.off) return; var x = z.x, y = z.y, bw = Math.max(22, q.ref.length * 8 + 9), b2 = { x: x - bw / 2 - 2, y: y - 13, w: bw + 4, h: 26 }; if (!free(b2)) return; take(b2);
@@ -280,5 +286,5 @@ var SkiMap = (function () {
         return { set: function (n) { var was = d.resort; for (var q in n) d[q] = n[q]; if (was && was !== d.resort && pitch) { stopAnim(); h0 = null; bearing = Terrain.face(d.resort); } draw(); }, data: d, fit: fit, show: show, draw: draw, moved: function () { return user; }, free: function () { user = 0; }, what: what, tilt: toggle, look: function (p, b) { if (start3d()) { stopAnim(); pitch = p; bearing = b; label(); draw(); } }, relabel: label, view: function () { return { k: k, cx: cx, cy: cy, W: W, H: H, pitch: pitch, bearing: bearing, gl: !!ter }; }, at: function (p, h) { var q = cam && cam.to(p.x, p.y, h === undefined ? d.resort.ground(p.x, p.y) : h); return q || { x: X(p.x), y: Y(p.y) }; } };
     }
 
-    return { mount: mount, RUN: RUN };
+    return { mount: mount, RUN: RUN, HEAT: HEAT, heat: heat };
 })();

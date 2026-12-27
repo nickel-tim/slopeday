@@ -8,7 +8,7 @@ import { HttpError, bad, missing, enc, sha256hex, hmacHex, b64uToBytes, randomId
 import { sendCode, site } from './mail.js';
 
 const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
-const MAX_BODY = 700 * 1024, MAX_DAYS = 1500, NEWS_TEXT = 1;             // NEWS_TEXT: version of the sentence people agree to (js/account.js)
+const MAX_BODY = 700 * 1024, MAX_DAYS = 1500, NEWS_TEXT = 1, HEAT_MIN = 5;             // NEWS_TEXT: version of the sentence people agree to (js/account.js)
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 
 export function prepare(sql) {
@@ -19,6 +19,7 @@ export function prepare(sql) {
         CREATE INDEX IF NOT EXISTS devices_account ON devices(account);
         CREATE TABLE IF NOT EXISTS codes(id INTEGER PRIMARY KEY, email TEXT NOT NULL, ip TEXT, pubkey TEXT NOT NULL, hash TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS days(account TEXT NOT NULL, id TEXT NOT NULL, resort TEXT NOT NULL, start INTEGER NOT NULL, meta TEXT NOT NULL, track TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(account, id));`);
+    if (!sql.exec('PRAGMA table_info(accounts)').toArray().some(c => c.name === 'heat_at')) sql.exec('ALTER TABLE accounts ADD COLUMN heat_at INTEGER');       // since 27 Dec 2026
     if (!sql.exec("SELECT 1 FROM meta WHERE k = 'secret'").toArray().length) sql.exec("INSERT INTO meta(k, v) VALUES('secret', ?)", randomId(32));
 }
 
@@ -26,7 +27,7 @@ const ROUTES = [
     ['POST', /^\/api\/auth\/start$/, start, 'signed'], ['POST', /^\/api\/auth\/verify$/, verify, 'signed'],
     ['GET', /^\/api\/me$/, me], ['PUT', /^\/api\/me$/, change], ['DELETE', /^\/api\/me$/, erase], ['POST', /^\/api\/logout$/, logout],
     ['GET', /^\/api\/days$/, listDays], ['POST', /^\/api\/days$/, putDay], ['GET', /^\/api\/days\/([\w-]{4,40})$/, getDay], ['DELETE', /^\/api\/days\/([\w-]{4,40})$/, dropDay],
-    ['GET', /^\/api\/users$/, users],
+    ['GET', /^\/api\/heat$/, heat, 'open'], ['GET', /^\/api\/users$/, users],
     ['GET', /^\/api\/news\/off$/, offPage, 'open'], ['POST', /^\/api\/news\/off$/, off, 'open']
 ];
 
@@ -91,7 +92,7 @@ async function verify(c) {
 }
 
 const isAdmin = (c, a) => !!c.env.ADMIN_EMAIL && a.email === String(c.env.ADMIN_EMAIL).trim().toLowerCase();
-const view = (c, a) => ({ email: a.email, name: a.name, since: a.created, news: !!a.news_at, admin: isAdmin(c, a) || undefined });
+const view = (c, a) => ({ email: a.email, name: a.name, since: a.created, news: !!a.news_at, heat: !!a.heat_at, admin: isAdmin(c, a) || undefined });
 function me(c) { return { account: view(c, c.acc) }; }
 function change(c) {
     const b = c.body;
@@ -99,12 +100,13 @@ function change(c) {
     if (b.lang === 'de' || b.lang === 'en') c.run('UPDATE accounts SET lang = ? WHERE id = ?', b.lang, c.acc.id);
     if (b.news === true && !c.acc.news_at) c.run('UPDATE accounts SET news_at = ?, news_text = ? WHERE id = ?', c.now, NEWS_TEXT, c.acc.id);
     if (b.news === false) c.run('UPDATE accounts SET news_at = NULL, news_text = NULL WHERE id = ?', c.acc.id);
+    if (b.heat === true || b.heat === false) { c.run('UPDATE accounts SET heat_at = ? WHERE id = ?', b.heat ? c.acc.heat_at || c.now : null, c.acc.id); memo.clear(); }
     return { account: view(c, c.one('SELECT * FROM accounts WHERE id = ?', c.acc.id)) };
 }
 function logout(c) { c.run('DELETE FROM devices WHERE pubkey = ?', c.key); return { ok: true }; }
 function erase(c) {
     if (c.body.confirm !== true) throw bad('Bestätigung fehlt.');
-    c.run('DELETE FROM days WHERE account = ?', c.acc.id); c.run('DELETE FROM devices WHERE account = ?', c.acc.id); c.run('DELETE FROM codes WHERE email = ?', c.acc.email); c.run('DELETE FROM accounts WHERE id = ?', c.acc.id);
+    c.run('DELETE FROM days WHERE account = ?', c.acc.id); c.run('DELETE FROM devices WHERE account = ?', c.acc.id); c.run('DELETE FROM codes WHERE email = ?', c.acc.email); c.run('DELETE FROM accounts WHERE id = ?', c.acc.id); memo.clear();
     return { ok: true };
 }
 
@@ -117,7 +119,16 @@ function putDay(c) {
     if (!(start > Date.UTC(2015, 0, 1)) || start > c.now + HOUR) throw bad('Datum ungültig.');
     if (!Array.isArray(b.p) || b.p.length < 6 || b.p.length % 3 || b.p.length > 200000 || !b.p.every(Number.isSafeInteger)) throw bad('Die Spur ist beschädigt.');
     for (const k in NUM) { const v = Number(b[k]); if (!Number.isFinite(v) || v < 0 || v > NUM[k]) throw bad('Skitag ungültig.'); meta[k] = v; }
-    if (c.one('SELECT 1 FROM days WHERE account = ? AND id = ?', c.acc.id, id)) return { ok: true, dup: true };
+    if (b.sl !== undefined) {                                              // { slope: how often }
+        const l = b.sl && typeof b.sl === 'object' && !Array.isArray(b.sl) ? Object.entries(b.sl) : null;
+        if (!l || l.length > 250 || !l.every(([k, n]) => k.length <= 80 && Number.isSafeInteger(n) && n > 0 && n <= 100)) throw bad('Skitag ungültig.');
+        meta.sl = b.sl; meta.best = Math.max(0, Math.min(9000, Math.round(Number(b.best)) || 0));
+    }
+    const old = c.one('SELECT meta FROM days WHERE account = ? AND id = ?', c.acc.id, id);
+    if (old) {                                                             // saved by an older version of the app: only the slopes are new
+        const m = JSON.parse(old.meta); if (meta.sl && !m.sl) c.run('UPDATE days SET meta = ? WHERE account = ? AND id = ?', JSON.stringify({ ...m, sl: meta.sl, best: meta.best }), c.acc.id, id);
+        return { ok: true, dup: true };
+    }
     if (c.one('SELECT COUNT(*) n FROM days WHERE account = ?', c.acc.id).n >= MAX_DAYS) throw new HttpError(429, 'Dein Konto ist voll.');
     c.run('INSERT INTO days(account, id, resort, start, meta, track, created) VALUES(?,?,?,?,?,?,?)', c.acc.id, id, b.resort, start, JSON.stringify(meta), JSON.stringify(b.p), c.now);
     return { ok: true };
@@ -125,12 +136,28 @@ function putDay(c) {
 function getDay(c) { const d = c.one('SELECT track FROM days WHERE account = ? AND id = ?', c.acc.id, c.m[1]); if (!d) throw missing('Skitag nicht gefunden.'); return { p: JSON.parse(d.track) }; }
 function dropDay(c) { c.run('DELETE FROM days WHERE account = ? AND id = ?', c.acc.id, c.m[1]); return { ok: true }; }
 
+/* ---- Heatmap of everybody: only accounts that switched it on, only which slopes, and only slopes that at least
+   HEAT_MIN different people skied. The answer holds steps from 1 to 10, no counts. ---- */
+const memo = new Map();
+function heat(c) {
+    const r = String(c.url.searchParams.get('r') || ''); if (!/^[a-z0-9-]{2,30}$/.test(r)) throw bad('Unbekanntes Skigebiet.');
+    const hit = memo.get(r); if (hit && c.now - hit.t < 10 * MIN && c.env.LOCAL !== '1') return hit.v;
+    const who = new Set(), g = new Map();
+    for (const d of c.sql.exec('SELECT d.account a, d.meta m FROM days d JOIN accounts x ON x.id = d.account WHERE x.heat_at IS NOT NULL AND d.resort = ?', r)) {
+        const sl = JSON.parse(d.m).sl; if (!sl) continue; who.add(d.a);
+        for (const k in sl) { const q = g.get(k) || { who: new Set(), n: 0 }; q.who.add(d.a); q.n++; g.set(k, q); }      // one day counts once per slope
+    }
+    const l = [...g].filter(([, q]) => q.who.size >= HEAT_MIN), max = Math.max(1, ...l.map(([, q]) => q.n));
+    const v = { min: HEAT_MIN, people: who.size >= HEAT_MIN ? who.size : 0, g: Object.fromEntries(l.map(([k, q]) => [k, Math.max(1, Math.round(10 * q.n / max))])) };
+    if (memo.size > 50) memo.clear(); memo.set(r, { t: c.now, v }); return v;
+}
+
 /* ---- For the owner of the app ---- */
 function users(c) {
     if (!isAdmin(c, c.acc)) throw new HttpError(403, 'Nicht erlaubt.');
-    const l = c.all('SELECT a.email, a.name, a.created, a.seen, a.news_at, a.lang, a.id, a.unsub, COUNT(d.id) days, MAX(d.start) last FROM accounts a LEFT JOIN days d ON d.account = a.id GROUP BY a.id ORDER BY a.created DESC LIMIT 5000');
+    const l = c.all('SELECT a.email, a.name, a.created, a.seen, a.news_at, a.heat_at, a.lang, a.id, a.unsub, COUNT(d.id) days, MAX(d.start) last FROM accounts a LEFT JOIN days d ON d.account = a.id GROUP BY a.id ORDER BY a.created DESC LIMIT 5000');
     return {
-        total: l.length, active: l.filter(a => c.now - a.seen < 30 * DAY).length, week: l.filter(a => c.now - a.created < 7 * DAY).length, days: l.reduce((s, a) => s + a.days, 0), news: l.filter(a => a.news_at).length,
+        total: l.length, active: l.filter(a => c.now - a.seen < 30 * DAY).length, week: l.filter(a => c.now - a.created < 7 * DAY).length, days: l.reduce((s, a) => s + a.days, 0), news: l.filter(a => a.news_at).length, heat: l.filter(a => a.heat_at).length,
         users: l.map(a => ({ email: a.email, name: a.name, created: a.created, seen: a.seen, days: a.days, last: a.last, lang: a.lang, news: a.news_at || null, off: a.news_at ? site(c.env) + '/api/news/off?a=' + a.id + '&t=' + a.unsub : null }))
     };
 }
