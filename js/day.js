@@ -36,7 +36,8 @@ var Days = (function () {
             sm = sm === null || s.mode === 'lift' ? h : sm + (h - sm) * .5;                          // steps between neighbouring slopes are no height
             o.high = Math.max(o.high, sm);
             if (s.mode === 'lift') {
-                if (inLift !== s.lift.id) { inLift = s.lift.id; o.lifts.push({ lift: s.lift, t: s.t, up: s.up }); if (desc > 40) o.runs++; close(); desc = 0; }
+                if (inLift !== s.lift.id) { inLift = s.lift.id; o.lifts.push({ lift: s.lift, t: s.t, up: s.up, q: [] }); if (desc > 40) o.runs++; close(); desc = 0; }
+                var lr = o.lifts[o.lifts.length - 1].q, lz = lr[lr.length - 1]; if (typeof s.s === 'number' && (!lz || s.t - lz[0] >= 3000)) lr.push([s.t, s.s]);      // when at which metre of the lift: who sat next to whom (js/crew.js)
                 peak = null; o.liftMs += dt;
             } else {
                 if (inLift) { inLift = null; peak = sm; }
@@ -81,12 +82,12 @@ var Days = (function () {
     function merge(l) { var mine = read(IDX) || [], have = {}; mine.forEach(function (d) { have[d.id] = 1; }); l = l.filter(function (d) { return !have[d.id]; }); if (l.length) write(IDX, mine.concat(l)); }
     function body(id, p) { put(PFX + id, { p: p, others: [] }); }
     function save(d) {
-        if (!put(PFX + d.id, { p: d.p, others: d.others, aw: d.aw })) return false;
-        var l = read(IDX) || [], e = {}; ['id', 'resort', 'start', 'dur', 'drop', 'km', 'runs', 'top', 'who', 'best', 'sl'].forEach(function (k) { e[k] = d[k]; }); l.push(e);
+        if (!put(PFX + d.id, { p: d.p, others: d.others, aw: d.aw, lw: d.lw })) return false;
+        var l = read(IDX) || [], e = {}; ['id', 'resort', 'start', 'dur', 'drop', 'km', 'runs', 'top', 'who', 'best', 'sl', 'mate'].forEach(function (k) { e[k] = d[k]; }); l.push(e);
         if (!write(IDX, l)) { try { localStorage.removeItem(PFX + d.id); } catch (x) {} return false; }
         return true;
     }
-    function get(id) { var e = list().filter(function (x) { return x.id === id; })[0], b = e && read(PFX + id); if (!b) return null; e.p = b.p; e.others = b.others || []; e.aw = b.aw || []; return e; }
+    function get(id) { var e = list().filter(function (x) { return x.id === id; })[0], b = e && read(PFX + id); if (!b) return null; e.p = b.p; e.others = b.others || []; e.aw = b.aw || []; e.lw = b.lw || null; return e; }
     /* Days from before slopes were counted: work it out once from the track, if it is on this phone */
     /* The ways of the others, for the replay: only of the last five days, they take room */
     var TRK = 'ski:trk:', TRK_DAYS = 5;

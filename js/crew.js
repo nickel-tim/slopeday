@@ -51,6 +51,27 @@ var Crew = (function () {
         return { all: all, who: l.sort(function (a, b) { return b.n - a.n; }) };
     }
 
+    /* ---- Who sat in the lift with whom? Same lift, same moment, same place on the rope. The next chair is some 30 m
+       behind, a cabin more, a T-bar less: so much may two phones in one seat differ (metres, the middle of all samples) ---- */
+    var SEAT = { chair: 16, gondola: 25, cable: 30, drag: 9 };
+    function shared(a, b) {                                              // two rides -> milliseconds together, 0 if not
+        var lim = SEAT[a.lift.kind], x = a.q, y = b.q; if (!lim || a.lift !== b.lift || a.up !== b.up || x.length < 3 || y.length < 3) return 0;
+        if (y.length > x.length) { var z = x; x = y; y = z; } var t0 = Math.max(x[0][0], y[0][0]), t1 = Math.min(x[x.length - 1][0], y[y.length - 1][0]), len = Math.min(x[x.length - 1][0] - x[0][0], y[y.length - 1][0] - y[0][0]); if (t1 - t0 < 35000 || t1 - t0 < .6 * len) return 0;
+        var d = [], j = 0; x.forEach(function (p) { if (p[0] < t0 || p[0] > t1) return; while (j < y.length - 2 && y[j + 1][0] < p[0]) j++; var u = y[j], v = y[j + 1], f = v[0] > u[0] ? (p[0] - u[0]) / (v[0] - u[0]) : 0; d.push(Math.abs(u[1] + f * (v[1] - u[1]) - p[1])); });
+        d.sort(function (m, n) { return m - n; }); return d.length > 2 && d[d.length >> 1] < lim && d[Math.floor(d.length * .8)] < lim * 1.8 ? t1 - t0 : 0;
+    }
+    /* people: [{ name, me, c }] -> { pairs: [{ a, b, me, n, ms }], alone: your rides without anybody, all: your rides } */
+    function lifts(people) {
+        var pairs = [], mine = null, seen = {}, i, j;
+        for (i = 0; i < people.length; i++) for (j = i + 1; j < people.length; j++) {
+            var A = people[i], B = people[j], n = 0, ms = 0; if (B.me) { A = people[j]; B = people[i]; }
+            A.c.lifts.forEach(function (r, k) { var t = B.c.lifts.reduce(function (m, q) { return Math.max(m, shared(r, q)); }, 0); if (t) { n++; ms += t; if (A.me) seen[k] = 1; } });
+            if (n) pairs.push({ a: A.me ? '' : A.name, b: B.name, me: !!A.me, n: n, ms: Math.round(ms) });
+        }
+        people.forEach(function (p) { if (p.me) mine = p.c.lifts.filter(function (r) { return r.q.length > 2; }).length; });
+        return { pairs: pairs.sort(function (x, y) { return y.n - x.n || y.ms - x.ms; }), all: mine || 0, alone: Math.max(0, (mine || 0) - Object.keys(seen).length) };
+    }
+
     /* ---- Awards. people: [{ name, me, c: Days.counter }] -> [{ k, who, me, v }], only for those who really were first ---- */
     var AW = {
         first: { t: 'Erster Lift', f: function (c) { return c.lifts.length ? -c.lifts[0].t : null; }, s: function (v) { return UI.clock(-v); } },
@@ -70,5 +91,5 @@ var Crew = (function () {
     function title(w) { return AW[w.k] ? T(AW[w.k].t) : ''; }
     function value(w) { return AW[w.k] && typeof w.v === 'number' ? AW[w.k].s(w.v) : ''; }
 
-    return { list: list, find: find, met: met, label: label, names: names, rename: rename, remove: remove, mine: mine, heard: heard, together: together, awards: awards, title: title, value: value, AW: AW };
+    return { lifts: lifts, shared: shared, list: list, find: find, met: met, label: label, names: names, rename: rename, remove: remove, mine: mine, heard: heard, together: together, awards: awards, title: title, value: value, AW: AW };
 })();

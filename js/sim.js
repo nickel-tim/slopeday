@@ -69,7 +69,7 @@ var Sim = (function () {
             if (!p.edge) {
                 if (p.redo || !p.plan.length) { p.redo = false; think(p); if (!p.plan.length) { p.v = 0; return; } }
                 p.edge = p.plan.shift(); p.done = 0;
-                if (p.edge.by && p.edge.by.lift) { p.wait = Math.round(p.edge.by.kind === 'carpet' ? 6 : 25 + rnd() * 45); return; }
+                if (p.edge.by && p.edge.by.lift) { p.wait = Math.round(p.edge.by.kind === 'carpet' ? 6 : 25 + rnd() * 45); var w = p.edge; crew.forEach(function (q) { if (q !== p && q.edge && q.edge.by === w.by && q.edge.a === w.a && !q.done && q.wait > 0) p.wait = q.wait; }); return; }      // whoever queues at the same time sits down together
             }
             var e = p.edge, A = R.N[e.a], B = R.N[e.b], L = Math.max(.1, Math.hypot(B.x - A.x, B.y - A.y)), l = e.by, v;
             if (l && l.lift) v = l.len / (l.min * 60);

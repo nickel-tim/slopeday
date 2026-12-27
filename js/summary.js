@@ -20,7 +20,7 @@ var Summary = (function () {
     function tile(v, l) { return '<div class="sumtile"><b class="num">' + v + '</b><span>' + l + '</span></div>'; }
 
     /* The first n rows, the others behind a tap */
-    function fold(rows, n, all) { return rows.length <= n + 1 ? rows.join('') : rows.slice(0, n).join('') + '<details class="fold restof"><summary>' + all + '</summary>' + rows.slice(n).join('') + '</details>'; }
+    function fold(rows, n, all) { return !rows.length || n && rows.length <= n + 1 ? rows.join('') : rows.slice(0, n).join('') + '<details class="fold restof"><summary>' + all + '</summary>' + rows.slice(n).join('') + '</details>'; }
 
     /* d: day (Days.make), c: counter over its track, R: resort, demo */
     function html(d, c, R, demo) {
@@ -49,6 +49,10 @@ var Summary = (function () {
         var n = {}; c.lifts.forEach(function (l) { (n[l.lift.id] = n[l.lift.id] || { l: l.lift, n: 0 }).n++; });
         var li = Object.keys(n).map(function (k) { return n[k]; }).sort(function (a, b) { return b.n - a.n; });
         if (li.length) { o.push('<h2>' + T('Lifte') + '</h2>'); o.push('<p class="liftline">' + li.map(function (q) { return '<span>' + esc(q.l.name) + (q.n > 1 ? ' <b class="num">' + q.n + '×</b>' : '') + '</span>'; }).join('') + '</p>'); }
+        var lw = d.lw; if (lw && lw.pairs.length) {
+            var own = lw.pairs.filter(function (q) { return q.me; }), rest = lw.pairs.filter(function (q) { return !q.me; }), row = function (q) { return '<div class="srow pair"><span><b>' + (q.me ? T('Du und {n}', { n: esc(q.b) }) : T('{a} und {b}', { a: esc(q.a), b: esc(q.b) })) + '</b><small class="num">' + T('{n} Min. zusammen', { n: UI.mins(q.ms / 1000) }) + '</small></span><div><b class="num">' + q.n + '×</b></div></div>'; };
+            o.push('<h2>' + T('Zusammen im Lift') + '</h2>' + own.map(row).join('') + (lw.alone ? '<div class="srow pair"><span><b>' + T('Du allein') + '</b></span><div><b class="num">' + lw.alone + '×</b></div></div>' : '') + (own.length ? fold(rest.map(row), 0, T('Und die anderen')) : rest.map(row).join('')));
+        }
         o.push('<h2>' + T('Zeit') + '</h2><div class="srow"><span><b>' + T('Auf der Piste') + '</b></span><div><b class="num">' + UI.hours(c.skiMs) + '</b></div></div><div class="srow"><span><b>' + T('Im Lift') + '</b></span><div><b class="num">' + UI.hours(c.liftMs) + '</b></div></div><div class="srow"><span><b>' + T('Pause') + '</b></span><div><b class="num">' + UI.hours(c.restMs) + '</b></div></div>');
         return o.join('');
     }
