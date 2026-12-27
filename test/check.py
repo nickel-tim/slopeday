@@ -107,6 +107,10 @@ with sync_playwright() as p:
     pg.wait_for_timeout(2500); a = pg.evaluate('n'); pg.click('#btnPocket'); pg.wait_for_timeout(400); pg.evaluate('n = 0'); pg.wait_for_timeout(2500); check('in the pocket nothing is drawn', a > 0 and pg.evaluate('n') == 0, [a, pg.evaluate('n')])
     b2 = pg.locator('#pocketOff').bounding_box(); pg.mouse.move(b2['x'] + 20, b2['y'] + 20); pg.mouse.down(); pg.wait_for_timeout(1100); pg.mouse.up(); pg.wait_for_timeout(1500); check('and it goes on afterwards', not pg.locator('#pocket').is_visible() and pg.evaluate('n') > 0); c.close()
 
+    c, pg = phone(geo=(47.4310, 12.3755)); pg.evaluate("""() => { window.sent = []; const f = Crypt.seal; Crypt.seal = (k, m) => { if (typeof m.la === 'number') sent.push(m); return f(k, m); }; }"""); pg.click('[data-res="kitzbuehel"]'); pg.wait_for_timeout(300); pg.click('#btnDay'); pg.wait_for_timeout(1200); pg.click('#btnStart'); pg.wait_for_timeout(1000); pg.evaluate('sent.length = 0'); pg.wait_for_timeout(19000)
+    q = pg.evaluate("sent.map(m => [m.w, Date.now() - m.t])"); check('a phone that lies still and gets no new positions still reports', len(q) >= 2 and q[-1][1] < 9000, q)
+    pg.evaluate("(() => { const n = Date.now; Date.now = () => n() + 130000; sent.length = 0; })()"); pg.wait_for_timeout(14000); q = pg.evaluate("sent.map(m => m.w)"); check('after two minutes only once a minute, and it says so', len(q) == 1 and q[0] == 60, q); c.close()
+
     print('--- Sheet, route, guidance'); c, pg = phone(); pg.add_init_script("window.said = []; speechSynthesis.speak = u => said.push(u.text)"); pg.reload(); pg.wait_for_timeout(800)
     def swipe(x, a, b): pg.mouse.move(x, a); pg.mouse.down(); [pg.mouse.move(x, a + (b - a) * i / 8) or pg.wait_for_timeout(16) for i in range(1, 9)]; pg.mouse.up(); pg.wait_for_timeout(500)
     seen = lambda q: pg.evaluate("q => { const r = document.querySelector(q).getBoundingClientRect(); return r.top < innerHeight - 4; }", q)

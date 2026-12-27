@@ -13,5 +13,5 @@ sleep 4; shot 0-start; sleep 9; shot 1-home; sleep 18; shot 2-map3d; sleep 16; s
 echo "--- locked at peer second: $(tail -1 $O/peer.txt | cut -d' ' -f1)" >> $O/peer.txt; xcrun simctl launch $D com.apple.Preferences > /dev/null; sleep 3; shot 6-background; sleep 200; echo help > peer.cmd; sleep 3; shot 6-help; sleep 200
 echo "--- unlocked" >> $O/peer.txt; xcrun simctl launch $D $ID > /dev/null; sleep 6; shot 7-back
 xcrun simctl openurl $D "slopeday://join#k=abcdefghijklmnopqrstuvwxyz&r=schladming&n=Lisa"; sleep 6; shot 8-invited-while-riding
-echo end > peer.cmd; sleep 2; kill $R $L $P 2>/dev/null; grep -o "CHECK .*" $O/console.txt > $O/log.txt
+echo end > peer.cmd; sleep 2; pkill -f check/route.py; kill $R $L $P 2>/dev/null; grep -o "CHECK .*" $O/console.txt > $O/log.txt
 python3 check/verdict.py $O

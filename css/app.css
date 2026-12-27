@@ -339,3 +339,6 @@ body.riding .msgbanner { top: auto; bottom: calc(var(--sh-live, 230px) + 24px); 
 #routeSum .lead { margin: 2px 0 12px; } #routeFind { margin: 12px 0 6px; }
 .maptxt { min-width: 0; } .maptxt > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .maptxt .badge { display: inline-flex; vertical-align: middle; position: relative; top: -2px; margin: 0 7px 0 0; }
 .meetbar .tstep b { display: block; font-size: 30px; line-height: 1.05; font-weight: 600; letter-spacing: -.045em; } .tstep em { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-style: normal; font-size: 18px; font-weight: 550; white-space: nowrap; overflow: hidden; } .tstep .badge { flex: none; }
+/* no network: the line gets a place of its own above the card's figures */
+body:has(#net:not([hidden])) #topCard { padding-top: 38px; }
+body.riding #net { padding-top: calc(var(--top) + 18px); }

@@ -2,6 +2,9 @@
 # In the emulator: start, tap through, lock the phone for over six minutes, unlock.
 set -u; cd "$(dirname "$0")/.."; O=check/out; mkdir -p $O; ID=de.nickeltim.slopeday.test
 adb install -r out/check.apk || exit 1
+# The emulator sometimes starts without internet; then nobody can hear the phone and the check says nothing
+for i in 1 2 3 4 5 6 7 8; do adb shell 'nc -w 5 -z broker.emqx.io 8084' && N=1 && break; adb shell svc wifi disable; sleep 2; adb shell svc wifi enable; sleep 8; done
+[ "${N:-}" ] || { echo "FAIL  the emulator has no internet, nothing checked"; exit 1; }
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $ID android.permission.$p; done
 adb shell dumpsys battery unplug; adb logcat -c; adb logcat -v time > $O/logcat.txt & L=$!
 shot() { adb exec-out screencap -p > $O/$1.png; }
@@ -15,5 +18,5 @@ adb shell input keyevent 224; sleep 2; shot 6-lockscreen; adb shell wm dismiss-k
 echo "--- unlocked" >> $O/peer.txt
 adb shell am start -a android.intent.action.VIEW -d "slopeday://join#k=abcdefghijklmnopqrstuvwxyz\&r=schladming\&n=Lisa" $ID; sleep 6; shot 8-invited-while-riding
 adb shell input keyevent 4; sleep 3; shot 9-back-button
-echo end > peer.cmd; sleep 2; kill $R $L $P 2>/dev/null; grep -o "CHECK .*" $O/logcat.txt > $O/log.txt
+echo end > peer.cmd; sleep 2; pkill -f check/route.py; kill $R $L $P 2>/dev/null; grep -o "CHECK .*" $O/logcat.txt > $O/log.txt
 python3 check/verdict.py $O
