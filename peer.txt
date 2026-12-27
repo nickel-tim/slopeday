@@ -1,0 +1,66 @@
+1 broker wss://broker.emqx.io:8084/mqtt
+2 broker wss://broker.hivemq.com:8884/mqtt
+7 broker wss://test.mosquitto.org:8081/
+116 sent meet
+117 MSG {"i":"ir1kap55","n":"Testhandy","p":1,"t":1798375198653,"pa":47.42713,"po":12.37312}
+117 MSG {"i":"ir1kap55","n":"Testhandy","t":1798375199083,"co":{"r":"kitzbuehel","h":"1qcxh92","b":"AAAAAAAAAAAAAAAAAAA"}}
+118 MSG {"i":"ir1kap55","n":"Testhandy","p":1,"t":1798375200409,"pa":47.42713,"po":12.37312}
+121 MSG {"i":"ir1kap55","n":"Testhandy","p":1,"t":1798375202657,"pa":47.42713,"po":12.37312}
+122 MSG {"i":"ir1kap55","n":"Testhandy","t":1798375203879,"co":{"r":"kitzbuehel","h":"1qcxh92","b":"AAAAAAAAAAAAAAAAAAA"}}
+125 MSG {"i":"ir1kap55","n":"Testhandy","p":1,"t":1798375206659,"pa":47.42724,"po":12.37323}
+--- locked at peer second: 125
+129 MSG {"i":"ir1kap55","n":"Testhandy","p":1,"t":1798375210664,"pa":47.42741,"po":12.37343}
+133 POS Testhandy 47.42758 12.37362 0
+134 MSG {"i":"ir1kap55","n":"Testhandy","t":1798375215939,"co":{"r":"kitzbuehel","h":"1qcxh92","b":"AAAAAAAAAAAAAAAAAAA"}}
+137 POS Testhandy 47.42765 12.37369 0
+143 POS Testhandy 47.42782 12.37388 0
+148 POS Testhandy 47.42803 12.37412 0
+154 POS Testhandy 47.42833 12.37445 0
+159 POS Testhandy 47.42854 12.37469 0
+164 POS Testhandy 47.42878 12.37495 0
+170 POS Testhandy 47.42906 12.37526 0
+175 POS Testhandy 47.4293 12.37552 0
+180 POS Testhandy 47.42953 12.37579 0
+185 POS Testhandy 47.42974 12.37602 0
+191 POS Testhandy 47.42998 12.37629 0
+196 POS Testhandy 47.43026 12.3766 0
+202 POS Testhandy 47.43049 12.37686 0
+207 POS Testhandy 47.43073 12.37712 0
+212 POS Testhandy 47.43094 12.37736 0
+217 POS Testhandy 47.43118 12.37762 0
+222 POS Testhandy 47.43142 12.37789 0
+227 POS Testhandy 47.43163 12.37812 0
+232 POS Testhandy 47.43187 12.37839 0
+237 POS Testhandy 47.43214 12.3787 0
+242 POS Testhandy 47.43245 12.37903 0
+248 POS Testhandy 47.43272 12.37934 0
+253 POS Testhandy 47.43289 12.37953 0
+258 POS Testhandy 47.43313 12.3798 0
+263 POS Testhandy 47.43334 12.38003 0
+268 POS Testhandy 47.43358 12.3803 0
+272 POS Testhandy 47.43382 12.38056 0
+278 POS Testhandy 47.43402 12.38079 0
+284 POS Testhandy 47.43426 12.38106 0
+288 POS Testhandy 47.43426 12.38106 0
+293 POS Testhandy 47.43426 12.38106 0
+298 POS Testhandy 47.43426 12.38106 0
+304 POS Testhandy 47.43427 12.38107 0
+309 POS Testhandy 47.43425 12.38105 0
+314 POS Testhandy 47.43426 12.38106 0
+323 POS Testhandy 47.43426 12.38106 0
+329 POS Testhandy 47.43427 12.38107 0
+336 POS Testhandy 47.43425 12.38105 0
+346 sent help
+360 POS Testhandy 47.43427 12.38107 0
+365 POS Testhandy 47.43426 12.38106 0
+371 POS Testhandy 47.43425 12.38105 0
+376 POS Testhandy 47.43425 12.38105 0
+381 POS Testhandy 47.43425 12.38105 0
+386 POS Testhandy 47.43427 12.38107 0
+391 POS Testhandy 47.43426 12.38106 0
+398 POS Testhandy 47.43425 12.38105 0
+401 POS Testhandy 47.43426 12.38106 0
+462 POS Testhandy 47.43426 12.38106 0
+523 POS Testhandy 47.43425 12.38105 0
+--- unlocked
+574 end

@@ -1,0 +1,308 @@
+2026-12-27 12:39:04.243 App[15471:50262] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Data/Application/FF29E05C-8D06-490C-A559-7BEF679D75C8/Library/Cookies/de.nickeltim.slopeday.binarycookies
+Failed to save device ID to Keychain: -34018
+⚡️  Loading app at capacitor://localhost...
+⚡️  JS Eval error Eine JavaScript-Ausnahme ist aufgetreten
+⚡️  [warn] - Capacitor plugin "SystemBars" already registered. Cannot register plugins twice.
+⚡️  To Native ->  App addListener 74986319
+⚡️  To Native ->  App addListener 74986320
+⚡️  To Native ->  App getLaunchUrl 74986321
+⚡️  To Native ->  App addListener 74986322
+⚡️  TO JS undefined
+⚡️  To Native ->  SystemBars setStyle 74986323
+⚡️  TO JS undefined
+⚡️  WebView loaded
+⚡️  To Native ->  CapacitorUpdater notifyAppReady 74986324
+⚡️  [log] - Slopeday ce00cd7503
+⚡️  TO JS {"bundle":{"checksum":"","version":"1.1","id":"builtin","downloaded":"1970-01-01T00:00:00.000Z","status":"success"}}
+⚡️  [log] - CHECK 2 env {"app":"ios","native":true,"secure":true,"subtle":true,"webgl2":true,"top":"","headTop":108,"size":[402,874,3],"origin":"capacitor://localhost","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148","paste":"flex"}
+⚡️  To Native ->  App getInfo 74986325
+⚡️  TO JS {"id":"de.nickeltim.slopeday","build":"1","name":"Slopeday","version":"1.1"}
+⚡️  To Native ->  CapacitorUpdater download 74986326
+⚡️  TO JS {"checksum":"b680708784d1a2c54e073c594b834cc8f8312834b57d415a90aeb9d41ea74181","id":"uUgkoOg4R5","downloaded":"2026-12-27T12:39:28.286Z","status":"pending","version":"3e86423a99"}
+⚡️  [log] - CHECK 10 state {"view":"home","hidden":false,"away":false,"online":false,"txt":" -- ×1×5×20 TreffpunktNachricht Route Heimweg Einstecken Beenden "}
+⚡️  To Native ->  SystemBars setStyle 74986327
+⚡️  TO JS undefined
+⚡️  [log] - CHECK 20 state {"view":"resort","hidden":false,"away":false,"online":false,"txt":" -- ×1×5×20 TreffpunktNachricht Route Heimweg Einstecken Beenden "}
+⚡️  [log] - CHECK 30 state {"view":"resort","hidden":false,"away":false,"online":false,"txt":" -- ×1×5×20 TreffpunktNachricht Route Heimweg Einstecken Beenden "}
+⚡️  To Native ->  SystemBars setStyle 74986328
+⚡️  To Native ->  BackgroundGeolocation addWatcher 74986329
+⚡️  TO JS undefined
+⚡️  TO JS {"simulated":true,"time":1798375196947,"accuracy":5,"longitude":12.373118,"altitude":0,"bearing":null,"altitudeAccuracy":-1,"latitude":47.427135,"speed":null}
+⚡️  [log] - CHECK 40 state {"view":"lobby","hidden":false,"away":false,"online":true,"txt":" -- ×1×5×20 TreffpunktNachricht Route Heimweg Einstecken Beenden "}
+⚡️  TO JS {"simulated":true,"time":1798375203639,"accuracy":5,"longitude":12.373162000000001,"altitude":0,"bearing":null,"altitudeAccuracy":-1,"latitude":47.427173000000003,"speed":null}
+⚡️  TO JS {"simulated":true,"time":1798375205328,"accuracy":5,"longitude":12.373234999999999,"altitude":0,"bearing":null,"altitudeAccuracy":-1,"latitude":47.427239999999998,"speed":null}
+⚡️  TO JS {"simulated":true,"time":1798375206880,"accuracy":5,"longitude":12.373309000000001,"altitude":0,"bearing":null,"altitudeAccuracy":-1,"latitude":47.427306999999999,"speed":null}
+⚡️  TO JS {"simulated":true,"time":1798375207955,"accuracy":5,"longitude":12.373352000000001,"altitude":0,"bearing":null,"altitudeAccuracy":-1,"latitude":47.427343999999998,"speed":null}
+⚡️  TO JS {"simulated":true,"time":1798375209037,"accuracy":5,"longitude":12.373426,"altitude":0,"bearing":null,"altitudeAccuracy":-1,"latitude":47.427410999999999,"speed":null}
+⚡️  TO JS {"isActive":false}
+⚡️  TO JS {"simulated":true,"time":1798375211024,"accuracy":5,"longitude":12.3735,"altitude":0,"bearing":null,"altitudeAccuracy":-1,"latitude":47.427478000000001,"speed":null}
+⚡️  [log] - CHECK 50 state {"view":"lobby","hidden":false,"away":true,"online":true,"txt":" -- ×1×5×20 TreffpunktNachricht Route Heimweg Einstecken Beenden "}
+⚡️  TO JS {"simulated":true,"time":1798375212761,"accuracy":5,"longitude":12.373543,"altitude":0,"bearing":null,"altitudeAccuracy":-1,"latitude":47.427515,"speed":null}
+⚡️  TO JS {"simulated":true,"time":1798375213925,"accuracy":5,"longitude":12.373616999999999,"altitude":0,"bearing":null,"altitudeAccuracy":-1,"latitude":47.427582000000001,"speed":null}
+⚡️  To Native ->  SystemBars setStyle 74986330
+⚡️  To Native ->  LocalNotifications requestPermissions 74986331
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics notification 74986332
+⚡️  To Native ->  LocalNotifications schedule 74986333
+⚡️  TO JS undefined
+⚡️  [log] - CHECK 54 hidden true
+⚡️  TO JS {"longitude":12.37369,"speed":null,"accuracy":5,"altitude":0,"latitude":47.427649000000002,"altitudeAccuracy":-1,"time":1798375219263,"bearing":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375221981,"latitude":47.427686000000001,"longitude":12.373734000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 60 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375223696,"latitude":47.427754,"longitude":12.373808,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375225060,"latitude":47.427821000000002,"longitude":12.373881000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375226430,"latitude":47.427858000000001,"longitude":12.373925,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375228119,"latitude":47.427925000000002,"longitude":12.373998,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375229247,"latitude":47.427992000000003,"longitude":12.374072,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375230401,"latitude":47.428029000000002,"longitude":12.374116000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375231593,"latitude":47.428095999999996,"longitude":12.374188999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375232737,"latitude":47.428162999999998,"longitude":12.374262999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 71 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375233828,"latitude":47.428199999999997,"longitude":12.374306000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375234961,"latitude":47.428266999999998,"longitude":12.37438,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375236170,"latitude":47.428334999999997,"longitude":12.374454,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375237447,"latitude":47.428372000000003,"longitude":12.374497,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375238619,"latitude":47.428438999999997,"longitude":12.374571,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375239850,"latitude":47.428505999999999,"longitude":12.374644,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375241032,"latitude":47.428542999999998,"longitude":12.374688000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375242234,"latitude":47.428609999999999,"longitude":12.374762,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375243506,"latitude":47.428677,"longitude":12.374834999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375244708,"latitude":47.428713999999999,"longitude":12.374879,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 83 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375245904,"latitude":47.428781000000001,"longitude":12.374952,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375247012,"latitude":47.428849,"longitude":12.375026,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375248198,"latitude":47.428885999999999,"longitude":12.375069999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375249354,"latitude":47.428953,"longitude":12.375143,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375250491,"latitude":47.429020000000001,"longitude":12.375216999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375251585,"latitude":47.429057,"longitude":12.375260000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375252699,"latitude":47.429124000000002,"longitude":12.375334000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375254863,"latitude":47.429191000000003,"longitude":12.375408,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 93 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375256069,"latitude":47.429228000000002,"longitude":12.375451,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375257230,"latitude":47.429295000000003,"longitude":12.375525,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375258540,"latitude":47.429361999999998,"longitude":12.375598,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375259759,"latitude":47.429398999999997,"longitude":12.375641999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375260924,"latitude":47.429467000000002,"longitude":12.375716000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375262058,"latitude":47.429533999999997,"longitude":12.375788999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375263189,"latitude":47.429571000000003,"longitude":12.375833,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375264548,"latitude":47.429637999999997,"longitude":12.375906000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375265962,"latitude":47.429704999999998,"longitude":12.37598,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 104 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375267194,"latitude":47.429741999999997,"longitude":12.376023999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375268448,"latitude":47.429808999999999,"longitude":12.376097,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375269811,"latitude":47.429876,"longitude":12.376170999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375271352,"latitude":47.429912999999999,"longitude":12.376213999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375272738,"latitude":47.42998,"longitude":12.376288000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375273947,"latitude":47.430047999999999,"longitude":12.376362,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375275033,"latitude":47.430084999999998,"longitude":12.376405,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375276106,"latitude":47.430152,"longitude":12.376479,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375277189,"latitude":47.430219000000001,"longitude":12.376552,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 115 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375278316,"latitude":47.430256,"longitude":12.376595999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375279408,"latitude":47.430323000000001,"longitude":12.376670000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375281046,"latitude":47.430390000000003,"longitude":12.376742999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375282330,"latitude":47.430427000000002,"longitude":12.376787,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375284180,"latitude":47.430494000000003,"longitude":12.376860000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375285283,"latitude":47.430562000000002,"longitude":12.376934,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375286518,"latitude":47.430599000000001,"longitude":12.376977999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375287667,"latitude":47.430666000000002,"longitude":12.377051,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 126 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375289108,"latitude":47.430732999999996,"longitude":12.377124999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375290327,"latitude":47.430770000000003,"longitude":12.377167999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375291449,"latitude":47.430836999999997,"longitude":12.377242000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375292509,"latitude":47.430903999999998,"longitude":12.377316,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375293912,"latitude":47.430940999999997,"longitude":12.377359,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375295071,"latitude":47.431007999999999,"longitude":12.377433,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375296300,"latitude":47.431075,"longitude":12.377506,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375297601,"latitude":47.431111999999999,"longitude":12.377549999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375298781,"latitude":47.431179999999998,"longitude":12.377624000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 137 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375300205,"latitude":47.431246999999999,"longitude":12.377697,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375301393,"latitude":47.431283999999998,"longitude":12.377741,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375302584,"latitude":47.431350999999999,"longitude":12.377814000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375303844,"latitude":47.431418000000001,"longitude":12.377888,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375305111,"latitude":47.431455,"longitude":12.377931999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375306373,"latitude":47.431522000000001,"longitude":12.378005,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375307638,"latitude":47.431589000000002,"longitude":12.378079,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375308822,"latitude":47.431626000000001,"longitude":12.378121999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375310063,"latitude":47.431694,"longitude":12.378196000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 148 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375311268,"latitude":47.431761000000002,"longitude":12.378270000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375312507,"latitude":47.431798000000001,"longitude":12.378313,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375313683,"latitude":47.431865000000002,"longitude":12.378387,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375314765,"latitude":47.431932000000003,"longitude":12.37846,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375315818,"latitude":47.431969000000002,"longitude":12.378504,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375316927,"latitude":47.432035999999997,"longitude":12.378577999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375317978,"latitude":47.432102999999998,"longitude":12.378651,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375319058,"latitude":47.432139999999997,"longitude":12.378695,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375320178,"latitude":47.432206999999998,"longitude":12.378768000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375321249,"latitude":47.432274999999997,"longitude":12.378842000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 159 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375322288,"latitude":47.432312000000003,"longitude":12.378886,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375323327,"latitude":47.432378999999997,"longitude":12.378959,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375324381,"latitude":47.432445999999999,"longitude":12.379033,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375325495,"latitude":47.432482999999998,"longitude":12.379076,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375326568,"latitude":47.432549999999999,"longitude":12.379149999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375327605,"latitude":47.432617,"longitude":12.379224000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375328606,"latitude":47.432653999999999,"longitude":12.379267,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375329998,"latitude":47.432721000000001,"longitude":12.379341,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375331237,"latitude":47.432788000000002,"longitude":12.379414000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375333560,"latitude":47.432825000000001,"longitude":12.379458,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 171 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375334774,"latitude":47.432893,"longitude":12.379531999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375336050,"latitude":47.432960000000001,"longitude":12.379605,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375337352,"latitude":47.432997,"longitude":12.379649000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375338674,"latitude":47.433064000000002,"longitude":12.379721999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375339896,"latitude":47.433131000000003,"longitude":12.379796000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375341390,"latitude":47.433168000000002,"longitude":12.37984,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375342612,"latitude":47.433235000000003,"longitude":12.379913,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 182 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375343750,"latitude":47.433301999999998,"longitude":12.379987,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375344848,"latitude":47.433338999999997,"longitude":12.38003,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375345957,"latitude":47.433405999999998,"longitude":12.380103999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375347172,"latitude":47.433473999999997,"longitude":12.380178000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375348301,"latitude":47.433511000000003,"longitude":12.380221000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375349497,"latitude":47.433577999999997,"longitude":12.380295,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375350742,"latitude":47.433644999999999,"longitude":12.380368000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375351975,"latitude":47.433681999999997,"longitude":12.380412,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375353177,"latitude":47.433748999999999,"longitude":12.380485999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375354401,"latitude":47.433816,"longitude":12.380559,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 193 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375355738,"latitude":47.433852999999999,"longitude":12.380603000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375357017,"latitude":47.433920000000001,"longitude":12.380675999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375358416,"latitude":47.433987999999999,"longitude":12.380750000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375359764,"latitude":47.434024999999998,"longitude":12.380794,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375361203,"latitude":47.434092,"longitude":12.380867,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375362580,"latitude":47.434159000000001,"longitude":12.380941,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375364097,"latitude":47.434196,"longitude":12.380984,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375365587,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 204 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375367061,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375368682,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375370208,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375371578,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375373193,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375374847,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375376327,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 215 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375377867,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375379517,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375381295,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375382684,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375384074,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375385511,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375386849,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 226 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375388181,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375389575,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375390936,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375392177,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375393438,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375394643,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375395864,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375397151,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375398610,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 237 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375405243,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375410597,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 248 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375418089,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375419587,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375420731,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 259 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375422867,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375427056,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375429400,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  To Native ->  Haptics vibrate 74986334
+⚡️  To Native ->  LocalNotifications schedule 74986335
+⚡️  TO JS undefined
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375435943,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 274 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375437284,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375441822,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375444423,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375447281,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 285 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375450985,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375453105,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375454992,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375456337,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375457932,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 296 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375460207,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375461903,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375463347,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375465979,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375468099,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 307 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375470580,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375473130,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375476969,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375479712,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 318 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375482857,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  To Native ->  BackgroundGeolocation setPace 74986336
+⚡️  TO JS undefined
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375484168,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375485348,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375486581,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375491127,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 329 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375513123,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 351 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375524626,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 363 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375544005,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 382 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375565520,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 404 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375572160,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375576113,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 414 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375579394,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375581555,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375583732,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375585929,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 425 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375587778,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375590378,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375593964,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375597660,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 436 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375601291,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375604718,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375609147,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 447 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375613011,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375616494,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375619156,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 458 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375620635,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375622014,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375623331,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375624663,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375626093,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375627695,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375629299,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375630743,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 469 state {"view":"live","hidden":true,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375632368,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375633928,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375635249,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375636614,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 477 hidden false
+⚡️  [log] - CHECK 479 state {"view":"live","hidden":false,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375641412,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375643069,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375644573,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375646384,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375648222,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375649800,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  [log] - CHECK 489 state {"view":"live","hidden":false,"away":true,"online":true,"txt":"© OpenStreetMap3D 0 km/h abseits der Pisten Hahnenkammbahn 6 Min. Anna abseits der Pisten 28 Min. Treffpunkt Nachricht Route Heimweg Beenden "}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375651065,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375652309,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375653598,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375654706,"latitude":47.434272999999997,"longitude":12.381068000000001,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375656300,"latitude":47.434252999999998,"longitude":12.381048,"altitude":0,"speed":null,"simulated":true}
+⚡️  TO JS {"bearing":null,"altitudeAccuracy":-1,"accuracy":5,"time":1798375657831,"latitude":47.434263000000001,"longitude":12.381057999999999,"altitude":0,"speed":null,"simulated":true}
+de.nickeltim.slopeday: 15471
