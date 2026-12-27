@@ -5,12 +5,18 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
+import android.os.PowerManager;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import androidx.core.app.NotificationCompat;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -66,8 +72,50 @@ public class PhonePlugin extends Plugin {
         call.resolve();
     }
 
+    private SensorEventListener feeling;
+    private PowerManager.WakeLock awake;
+    private long lastBlow = 0, lastStir = 0;
+
+    /** Fall detection (js/fall.js): reports hard blows and whether the phone is being moved, also with the screen off. */
+    @PluginMethod
+    public void motionStart(PluginCall call) {
+        SensorManager m = (SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE);
+        Sensor s = m.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        if (s == null) { call.reject("No accelerometer."); return; }
+        if (feeling == null) {
+            feeling = new SensorEventListener() {
+                @Override
+                public void onSensorChanged(SensorEvent e) {
+                    double g = Math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]) / 9.81;
+                    long t = System.currentTimeMillis();
+                    boolean blow = g > 3 && t - lastBlow > 200, stir = Math.abs(g - 1) > .35 && t - lastStir > 1500;
+                    if (blow) lastBlow = t; else if (stir) lastStir = t; else return;
+                    notifyListeners("motion", new JSObject().put("g", g));
+                }
+                @Override
+                public void onAccuracyChanged(Sensor s, int a) {}
+            };
+            m.registerListener(feeling, s, SensorManager.SENSOR_DELAY_GAME);
+            // with the screen off the processor sleeps between two positions and would miss the blow
+            awake = ((PowerManager) getContext().getSystemService(Context.POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "slopeday:fall");
+            awake.acquire(12 * 3600 * 1000L);
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void motionStop(PluginCall call) { stopFeeling(); call.resolve(); }
+
+    private void stopFeeling() {
+        if (feeling != null) ((SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE)).unregisterListener(feeling);
+        feeling = null;
+        if (awake != null && awake.isHeld()) awake.release();
+        awake = null;
+    }
+
     @Override
     protected void handleOnDestroy() {
+        stopFeeling();
         if (voice != null) voice.shutdown();
         super.handleOnDestroy();
     }

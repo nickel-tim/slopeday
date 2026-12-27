@@ -81,26 +81,34 @@ var Days = (function () {
     function merge(l) { var mine = read(IDX) || [], have = {}; mine.forEach(function (d) { have[d.id] = 1; }); l = l.filter(function (d) { return !have[d.id]; }); if (l.length) write(IDX, mine.concat(l)); }
     function body(id, p) { put(PFX + id, { p: p, others: [] }); }
     function save(d) {
-        if (!put(PFX + d.id, { p: d.p, others: d.others })) return false;
+        if (!put(PFX + d.id, { p: d.p, others: d.others, aw: d.aw })) return false;
         var l = read(IDX) || [], e = {}; ['id', 'resort', 'start', 'dur', 'drop', 'km', 'runs', 'top', 'who', 'best', 'sl'].forEach(function (k) { e[k] = d[k]; }); l.push(e);
         if (!write(IDX, l)) { try { localStorage.removeItem(PFX + d.id); } catch (x) {} return false; }
         return true;
     }
-    function get(id) { var e = list().filter(function (x) { return x.id === id; })[0], b = e && read(PFX + id); if (!b) return null; e.p = b.p; e.others = b.others || []; return e; }
+    function get(id) { var e = list().filter(function (x) { return x.id === id; })[0], b = e && read(PFX + id); if (!b) return null; e.p = b.p; e.others = b.others || []; e.aw = b.aw || []; return e; }
     /* Days from before slopes were counted: work it out once from the track, if it is on this phone */
+    /* The ways of the others, for the replay: only of the last five days, they take room */
+    var TRK = 'ski:trk:', TRK_DAYS = 5;
+    function saveTracks(id, l) {                                          // l: [{ name, pts }]
+        var o = l.filter(function (x) { return x.pts.length > 5; }).map(function (x) { return { n: x.name, s: x.pts[0].t, p: pack(x.pts) }; }), keep = list().slice(0, TRK_DAYS).map(function (d) { return TRK + d.id; });
+        try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(TRK) === 0 && keep.indexOf(k) < 0) localStorage.removeItem(k); }); } catch (e) {}
+        if (o.length) write(TRK + id, o);
+    }
+    function tracks(id) { return (read(TRK + id) || []).map(function (x) { return { name: x.n, pts: unpack(x.s, x.p) }; }); }
     function known() {
         var l = read(IDX) || [], ch = false;
         l.forEach(function (d) { if (d.sl || !Resorts.has(d.resort)) return; var b = read(PFX + d.id); if (!b) return; var R = Resorts.get(d.resort), c = analyse(R, unpack(d.start, b.p)); d.sl = c.sl(); d.best = Math.round(c.descents().reduce(function (m, q) { return Math.max(m, q.drop); }, 0)); ch = true; });
         if (ch) write(IDX, l); return list();
     }
-    function remove(id) { try { localStorage.removeItem(PFX + id); } catch (e) {} write(IDX, (read(IDX) || []).filter(function (x) { return x.id !== id; })); }
+    function remove(id) { try { localStorage.removeItem(PFX + id); localStorage.removeItem(TRK + id); } catch (e) {} write(IDX, (read(IDX) || []).filter(function (x) { return x.id !== id; })); }
 
     /* Draft against an empty battery: cold phones die without warning */
     function draft(resort, pts) { if (pts.length > 40) write('ski:draft', { resort: resort, start: pts[0].t, p: pack(pts) }); }
     function takeDraft() { var d = read('ski:draft'); try { localStorage.removeItem('ski:draft'); } catch (e) {} return d ? { resort: d.resort, pts: unpack(d.start, d.p) } : null; }
     function dropDraft() { try { localStorage.removeItem('ski:draft'); } catch (e) {} }
 
-    return { named: named, trim: trim, other: other, known: known, counter: counter, analyse: analyse, make: make, save: save, list: list, get: get, remove: remove, merge: merge, body: body, points: function (d) { return unpack(d.start, d.p); }, draft: draft, takeDraft: takeDraft, dropDraft: dropDraft };
+    return { pack: pack, saveTracks: saveTracks, tracks: tracks, named: named, trim: trim, other: other, known: known, counter: counter, analyse: analyse, make: make, save: save, list: list, get: get, remove: remove, merge: merge, body: body, points: function (d) { return unpack(d.start, d.p); }, draft: draft, takeDraft: takeDraft, dropDraft: dropDraft };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = Days;

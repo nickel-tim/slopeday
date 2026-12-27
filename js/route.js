@@ -45,7 +45,7 @@ var Route = (function () {
     function compute(R, from, stops, easy) {
         var out = { edges: [], parts: [], secs: 0, drop: 0, km: 0, lifts: 0, bad: -1 }, at = from;
         for (var i = 0; i < stops.length; i++) {
-            var s = stops[i], e = [];
+            var s = stops[i], e = []; if (R.shut && s.what && R.shut[s.what.id]) { out.bad = i; return out; }
             if (at) { var res = Resorts.reach(R, at, taste(easy)); e = edges(res, s.inn); if (!e) { out.bad = i; return out; } if (e.length && !i) { var f = from.filter(function (q) { return q[0] === e[0].a; })[0]; out.secs += f ? f[1] : 0; } }
             e = e.concat(s.path); e.forEach(function (x) { out.secs += x.t; if (x.by && x.by.lift) { out.lifts++; return; } var a = R.N[x.a], b = R.N[x.b]; if (x.by) out.km += Math.hypot(a.x - b.x, a.y - b.y) / 1000; out.drop += Math.max(0, a.h - b.h); });
             out.edges = out.edges.concat(e); out.parts.push({ secs: out.secs, edges: e }); at = [[s.out, 0]];
@@ -138,7 +138,7 @@ var Route = (function () {
         var R = cfg.resort(), s = stops(), here = cfg.here(), n = s.length; cur = n ? compute(R, here, s, plan.easy) : null;
         map.set({ way: cur && cur.edges.length > 1 ? nodes(cur.edges) : null, stops: s.map(function (q, i) { return { x: q.x, y: q.y, n: i + 1 }; }), people: cfg.people() });
         $('routeSum').innerHTML = !n ? '<p class="lead">' + T('Tippe auf der Karte an, was du fahren willst: Lifte, Pisten, Hütten. In deiner Reihenfolge.') + '</p>' :
-            cur.bad >= 0 ? '<p class="accmsg err">' + T('Zu „{n}“ führt von dort kein Weg auf Pisten und Liften.', { n: esc(s[cur.bad].name) }) + '</p>' :
+            cur.bad >= 0 ? '<p class="accmsg err">' + (R.shut && R.shut[(s[cur.bad].what || {}).id] ? T('{n} ist heute als zu gemeldet.', { n: esc(s[cur.bad].name) }) : T('Zu „{n}“ führt von dort kein Weg auf Pisten und Liften.', { n: esc(s[cur.bad].name) })) + '</p>' :
             '<div class="rsum num"><b>' + time(cur.secs) + '</b><span>' + T('{a} km, {b} m bergab, {c}', { a: I18n.num(cur.km, 1), b: UI.thou(cur.drop), c: cur.lifts === 1 ? T('1 Lift') : T('{n} Lifte', { n: cur.lifts }) }) + '</span></div>';
         $('routeStops').innerHTML = s.map(function (q, i) { return '<div class="rstop"><i class="num">' + (i + 1) + '</i>' + badge(q) + '<span><b>' + esc(q.name) + '</b><small>' + (cur.parts[i] ? T('nach {t}', { t: time(cur.parts[i].secs) }) : '') + '</small></span>' + (i ? '<button data-up="' + i + '" aria-label="' + esc(T('Früher')) + '">' + UI.icon('up') + '</button>' : '') + '<button data-off="' + i + '" aria-label="' + esc(T('Entfernen')) + '">' + UI.icon('x') + '</button></div>'; }).join('');
         [['routeEasy', plan.easy], ['routeVoice', plan.voice]].forEach(function (q) { $(q[0]).setAttribute('aria-pressed', q[1] ? 'true' : 'false'); });
@@ -166,5 +166,5 @@ var Route = (function () {
     function read(list) { var R = cfg.resort(); return !Array.isArray(list) || list.length > 20 ? [] : list.map(function (q) { if (!Array.isArray(q)) return null; var s = stop(R, String(q[0])), n = String(q[1]); if (s && s.name === n) return s; var l = R.lifts.concat(R.huts).filter(function (x) { return x.name === n; })[0] || R.groups.filter(function (g) { return UI.label(g) === n; })[0]; return l ? stop(R, l.id) : null; }).filter(Boolean); }
     function adopt(s, easy) { load(); plan.ids = s.map(function (x) { return x.id; }); plan.easy = !!easy; save(); }
 
-    return { init: init, open: open, compute: compute, edges: edges, stop: stop, guide: guide, word: word, time: time, go: go, update: update, skip: function () { if (nav) next(); }, end: function () { nav = null; said = ''; }, on: function () { return !!nav; }, ahead: ahead, say: say, read: read, adopt: adopt, add: function (id) { load(); plan.ids.push(id); save(); }, count: function () { load(); return plan.ids.length; }, redraw: function () { if (map) { map.relabel(); draw(); } } };
+    return { init: init, open: open, compute: compute, edges: edges, stop: stop, guide: guide, word: word, time: time, go: go, update: update, skip: function () { if (nav) next(); }, end: function () { nav = null; said = ''; }, on: function () { return !!nav; }, ahead: ahead, say: say, speak: speak, read: read, adopt: adopt, add: function (id) { load(); plan.ids.push(id); save(); }, count: function () { load(); return plan.ids.length; }, redraw: function () { if (map) { map.relabel(); draw(); } } };
 })();

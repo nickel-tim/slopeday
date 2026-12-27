@@ -164,7 +164,9 @@ var Resorts = (function () {
         from.forEach(function (f) { if (f[1] < t[f[0]]) { t[f[0]] = f[1]; push(f[0], f[1]); } });
         while (H.length) {
             var q = pop(), i = q[1]; if (q[0] > t[i]) continue;
-            R.E[i].forEach(function (e) { var c = q[0] + e.t * (weight && e.by ? weight(e.by) : 1); if (c < t[e.to]) { t[e.to] = c; prev[e.to] = i; by[e.to] = e; push(e.to, c); } });
+            R.E[i].forEach(function (e) {
+                var z = R.shut && e.by ? R.shut[e.by.id] ? Infinity : e.by.grp && R.shut[e.by.grp.id] ? 25 : 1 : 1; if (z === Infinity) return;      // marked as closed by the group: no lift, and a slope only if there is no other way out
+                var c = q[0] + e.t * z * (weight && e.by ? weight(e.by) : 1); if (c < t[e.to]) { t[e.to] = c; prev[e.to] = i; by[e.to] = e; push(e.to, c); } });
         }
         return { t: t, prev: prev, by: by };
     }

@@ -12,7 +12,7 @@
 var Season = (function () {
     'use strict';
 
-    var cfg = null, pick = null, tab = 'me', map = null, sheet = null, res = null, all = {}, tapped = null, cards = [];
+    var cfg = null, pick = null, tab = 'me', map = null, sheet = null, res = null, crewOf = null, all = {}, tapped = null, cards = [];
     function $(id) { return document.getElementById(id); }
     function esc(s) { return UI.escapeHtml(s); }
     function year(t) { var d = new Date(t); return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; }
@@ -76,7 +76,7 @@ var Season = (function () {
         document.querySelectorAll('[data-heat]').forEach(function (b) { b.classList.toggle('on', b.dataset.heat === tab); });
         var R = res, me = mine(R.key), n = got(R, me).length, sl = me, h = '', unit = '×'; $('slopeSub').textContent = T('{a} von {b} Pisten gesammelt', { a: n, b: whole(R).length });
         if (tab === 'me') h = n ? '' : T('Jede Piste, die du fährst, bekommt hier Farbe. Je öfter, desto kräftiger.');
-        else if (tab === 'group') { var g = group(R.key); sl = g.sl; h = g.n ? g.n === 1 ? T('Ihr alle zusammen, an einem Skitag.') : T('Ihr alle zusammen, an {n} Skitagen.', { n: g.n }) : T('Nach dem nächsten Skitag mit anderen siehst du hier, wo ihr am meisten fahrt.'); }
+        else if (tab === 'group') { var g = group(R.key), tg = Crew.together(cfg.room(), R); crewOf = tg; sl = {}; Object.keys(tg.all).concat(Object.keys(g.sl)).forEach(function (k) { sl[k] = g.sl[k] || 1; }); if (tg.who.length > 1) h = T('Zusammen habt ihr {a} von {b} Pisten.', { a: got(R, tg.all).length, b: whole(R).length }); else h = g.n ? g.n === 1 ? T('Ihr alle zusammen, an einem Skitag.') : T('Ihr alle zusammen, an {n} Skitagen.', { n: g.n }) : T('Nach dem nächsten Skitag mit anderen siehst du hier, wo ihr am meisten fahrt.'); }
         else {
             var a = all[R.key]; sl = a && a.g || {}; unit = '';
             if (a === undefined) { all[R.key] = 'wait'; Account.heat(R.key).then(function (v) { all[R.key] = v; if (tab === 'all' && res === R) show(); if (!v) delete all[R.key]; }); }
@@ -85,8 +85,8 @@ var Season = (function () {
         var l = got(R, sl).sort(function (x, y) { return sl[y.key] - sl[x.key]; }), w = warmth(R, sl); map.set({ heat: w });
         var t = tapped, tv = t && sl[t.key];
         $('slopeText').innerHTML = t ? '<span class="tapped">' + UI.badge(t) + '<b>' + esc(UI.label(t)) + '</b><em>' + (tab === 'all' ? tv ? T('beliebt: {n} von 10', { n: tv }) : T('noch keine Daten') : tv ? T('{n}× gefahren', { n: tv }) : T('noch nie gefahren')) + '</em></span>' : (h ? '<p>' + h + '</p>' : '') + (l.length ? '<span class="heatkey"><em>' + T('selten') + '</em>' + [0, 1, 2, 3, 4].map(function (i) { return '<i class="h' + i + '"></i>'; }).join('') + '<em>' + T('oft') + '</em></span>' : '');
-        var acc = Account.me();
-        $('slopeList').innerHTML = (tab === 'all' && Account.ready() ? acc ? '<button class="switchrow" data-heatin aria-pressed="' + (acc.heat ? 'true' : 'false') + '"><span><b>' + T('Mitmachen') + '</b><small>' + T('Zählt mit, welche Pisten du fährst. Ohne Namen, ohne Uhrzeit, ohne Spur.') + '</small></span><i class="switch"></i></button>' : '<button class="row" data-go="account"><span>' + T('Mitmachen') + '</span><b class="mut">' + T('mit Konto') + '</b></button>' : '') +
+        var acc = Account.me(), ppl = tab === 'group' && crewOf && crewOf.who.length > 1 ? '<div class="withwho">' + crewOf.who.map(function (p) { return '<div class="wind' + (p.me ? ' me' : '') + '"><span>' + esc(p.name) + '</span><i style="width:' + Math.round(100 * p.n / Math.max(1, crewOf.who[0].n)) + '%"></i><span class="num">' + p.n + '</span></div>'; }).join('') + '</div>' : '';
+        $('slopeList').innerHTML = ppl + (tab === 'all' && Account.ready() ? acc ? '<button class="switchrow" data-heatin aria-pressed="' + (acc.heat ? 'true' : 'false') + '"><span><b>' + T('Mitmachen') + '</b><small>' + T('Zählt mit, welche Pisten du fährst. Ohne Namen, ohne Uhrzeit, ohne Spur.') + '</small></span><i class="switch"></i></button>' : '<button class="row" data-go="account"><span>' + T('Mitmachen') + '</span><b class="mut">' + T('mit Konto') + '</b></button>' : '') +
             l.slice(0, 12).map(function (g, i) { return '<button class="lrun" data-slope="' + g.id + '"><span class="rank num">' + (i + 1) + '</span>' + UI.badge(g) + '<span class="grow"><b>' + esc(UI.label(g)) + '</b></span><span class="lv num">' + (unit ? sl[g.key] + unit : '<i class="heatbar"><i style="width:' + sl[g.key] * 10 + '%"></i></i>') + '</span></button>'; }).join('');
         sheet.fresh();
     }
@@ -100,5 +100,5 @@ var Season = (function () {
             else { b.disabled = true; Account.setHeat(!Account.me().heat).then(function (r) { if (r.error) alert(r.error); delete all[res.key]; show(); }); }
         });
     }
-    return { init: init, draw: draw, line: line, open: open, resort: function () { return res; }, first: first, progress: function (R) { return T('{a} von {b}', { a: got(R, mine(R.key)).length, b: whole(R).length }); }, redraw: function () { cards.forEach(function (m) { m.draw(); }); if (map) { map.relabel(); map.draw(); } } };
+    return { whole: whole, mine: mine, init: init, draw: draw, line: line, open: open, resort: function () { return res; }, first: first, progress: function (R) { return T('{a} von {b}', { a: got(R, mine(R.key)).length, b: whole(R).length }); }, redraw: function () { cards.forEach(function (m) { m.draw(); }); if (map) { map.relabel(); map.draw(); } } };
 })();

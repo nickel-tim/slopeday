@@ -12,6 +12,7 @@
  */
 import { DurableObject } from 'cloudflare:workers';
 import { handle, prepare } from './routes.js';
+import { now } from './now.js';
 import { HttpError, json } from './util.js';
 
 const APPS = ['https://localhost', 'capacitor://localhost'];              // origin inside the Android and the iPhone app
@@ -34,11 +35,12 @@ export class Accounts extends DurableObject {
 }
 
 export default {
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
         const url = new URL(request.url);
         if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
         if (request.method === 'OPTIONS') return cors(request, new Response(null, { status: 204 }));
         if (url.pathname === '/api/health') return cors(request, json({ ok: true, ready: !!env.ACCOUNTS && (env.DEV_MAIL === '1' || !!(env.RESEND_API_KEY && env.MAIL_FROM)), admin: !!env.ADMIN_EMAIL }));
+        if (url.pathname === '/api/now' && request.method === 'GET') { try { return cors(request, await now(request, env, ctx)); } catch (e) { return cors(request, json({ error: e.message }, e.status || 500)); } }
         if (!env.ACCOUNTS) return cors(request, json({ error: 'Konto nicht eingerichtet.' }, 503));
         const ns = env.LOCAL === '1' ? env.ACCOUNTS : env.ACCOUNTS.jurisdiction('eu');
         return cors(request, await ns.get(ns.idFromName('all')).fetch(request));

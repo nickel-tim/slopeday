@@ -41,7 +41,7 @@ var SkiMap = (function () {
         function Y(y) { return H / 2 - (y - cy) * k; }
         function size() {
             var w = root.clientWidth, h = root.clientHeight; if (!w || !h) return false;
-            D = Math.min(3, window.devicePixelRatio || 1);
+            D = o.ratio || Math.min(3, window.devicePixelRatio || 1);
             if (w !== W || h !== H || cv.width !== Math.round(w * D)) { W = w; H = h; cv.width = Math.round(w * D); cv.height = Math.round(h * D); if (last && Date.now() - user > 4000) fit(last.b, last.p, true); }
             return true;
         }
@@ -92,7 +92,7 @@ var SkiMap = (function () {
         function paint() {
             var R = d.resort; if (!R || !size()) return;
             limit(); cam = null;
-            var land = css(root, '--land'), ink = css(root, '--ink'), mut = css(root, '--mut'), me = css(root, '--me'), card = css(root, '--card'), dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            var land = css(root, '--land'), ink = css(root, '--ink'), mut = css(root, '--mut'), me = css(root, '--me'), card = css(root, '--card'), dark = !o.light && document.documentElement.getAttribute('data-theme') === 'dark';
             hits = []; g.setTransform(D, 0, 0, D, 0, 0); g.lineJoin = g.lineCap = 'round'; g.fillStyle = land; g.fillRect(0, 0, W, H);
             if (!img[R.key]) { img[R.key] = new Image(); img[R.key].onload = draw; img[R.key].src = R.relief.src; }
             var w = Math.max(1.8, Math.min(9, 1.2 + k * 26)) * (d.heat ? 1.35 : 1), faint = d.way || d.track || d.heat, warm = dark ? HEAT.dark : HEAT.light, cold = HEAT.none[dark ? 1 : 0];
@@ -159,6 +159,12 @@ var SkiMap = (function () {
             function width(s, px, wgt) { g.font = (wgt || 500) + ' ' + px + 'px ' + FONT; return g.measureText(s).width; }
 
             if (cam && k > (d.heat ? .07 : .028)) lifts3().forEach(function (l) { [l.pts[0], l.pts[l.pts.length - 1]].forEach(function (p) { var z = S(p.x, p.y, Math.max(p.h, R.ground(p.x, p.y)) + 9); if (z.off) return; g.beginPath(); g.arc(z.x, z.y, Math.min(5, 2 + k * 18) * Math.min(1.3, z.s), 0, 7); g.fillStyle = card; g.fill(); g.lineWidth = 2; g.strokeStyle = ink; g.stroke(); }); });
+            // closed today, as the group says: a cross on the line
+            if (R.shut) R.lifts.concat(R.runs).forEach(function (l) {
+                if (!(R.shut[l.id] || l.grp && R.shut[l.grp.id]) || l.len * k < 14) return; var half = l.len / 2, m = l.pts[0]; l.pts.some(function (p) { m = p; return p.s >= half; }); if (l.lift && l.pts.length === 2) m = { x: (l.pts[0].x + l.pts[1].x) / 2, y: (l.pts[0].y + l.pts[1].y) / 2, h: (l.pts[0].h + l.pts[1].h) / 2 };
+                var z = S(m.x, m.y, l.lift ? Math.max(m.h, R.ground(m.x, m.y)) + 9 : undefined); if (z.off) return; take({ x: z.x - 12, y: z.y - 12, w: 24, h: 24 });
+                g.beginPath(); g.arc(z.x, z.y, 11, 0, 7); g.fillStyle = '#e0262f'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); g.beginPath(); g.moveTo(z.x - 4, z.y - 4); g.lineTo(z.x + 4, z.y + 4); g.moveTo(z.x + 4, z.y - 4); g.lineTo(z.x - 4, z.y + 4); g.lineWidth = 2.4; g.stroke();
+            });
             // people last on the picture, but first in line for the space
             var ppl = d.people.map(function (p) { var q = R.frame.toXY(p.lat, p.lon), z = S(q.x, q.y, p.h); return { p: p, x: z.x, y: z.y, off: z.off, r: p.me ? 14 : 10 }; });
             ppl.forEach(function (q) { take({ x: q.x - q.r, y: q.y - q.r, w: 2 * q.r, h: 2 * q.r }); });
@@ -184,11 +190,11 @@ var SkiMap = (function () {
                 g.font = '650 13px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(q.ref, x, y + .5);
             });
             // lifts, huts, peaks, places by name
-            if (!o.bare && k > .05) lifts.forEach(function (l) {
+            if (!o.bare && !o.calm && k > .05) lifts.forEach(function (l) {
                 if (l.kind === 'carpet' || l.len * k < 60) return; var A = l.pts[0], B = l.pts[l.pts.length - 1], z = S((A.x + B.x) / 2, (A.y + B.y) / 2, Math.max((A.h + B.h) / 2, R.ground((A.x + B.x) / 2, (A.y + B.y) / 2)) + 9), x = z.x, y = z.y, px = 13, tw = width(l.name, px, 600), b2 = { x: x - tw / 2 - 7, y: y - 10, w: tw + 14, h: 20 };
                 if (z.off || !free(b2)) return; take(b2); g.beginPath(); g.roundRect(b2.x, b2.y, b2.w, b2.h, 6); g.fillStyle = ink; g.fill(); g.font = '600 ' + px + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = land; g.fillText(l.name, x, y + .5);
             });
-            if (!o.bare && k > .045) R.huts.forEach(function (h) {
+            if (!o.bare && !o.calm && k > .045) R.huts.forEach(function (h) {
                 var z = S(h.x, h.y); if (z.off) return; var x = z.x, y = z.y, b2 = { x: x - 9, y: y - 9, w: 18, h: 18 }; if (!free(b2)) return; take(b2);
                 g.beginPath(); g.moveTo(x - 7, y); g.lineTo(x, y - 7); g.lineTo(x + 7, y); g.lineTo(x + 5, y); g.lineTo(x + 5, y + 6); g.lineTo(x - 5, y + 6); g.lineTo(x - 5, y); g.closePath(); g.fillStyle = ink; g.lineWidth = 3; g.strokeStyle = land; g.stroke(); g.fill();
                 if (k < .085) return; var tw = width(h.name, 13, 500), b3 = { x: x + 10, y: y - 9, w: tw + 4, h: 18 }; if (!free(b3)) { b3.x = x - 14 - tw; if (!free(b3)) return; } take(b3); text(h.name, b3.x + 2, y, 13, ink, 500);
@@ -283,7 +289,10 @@ var SkiMap = (function () {
         if (o.tilt) { btn = document.createElement('button'); btn.className = 'map3d'; btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(goal ? !goal.p : undefined); }); root.appendChild(btn); label(); }
         if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(root);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-        return { set: function (n) { var was = d.resort; for (var q in n) d[q] = n[q]; if (was && was !== d.resort && pitch) { stopAnim(); h0 = null; bearing = Terrain.face(d.resort); } draw(); }, data: d, fit: fit, show: show, draw: draw, moved: function () { return user; }, free: function () { user = 0; }, what: what, tilt: toggle, look: function (p, b) { if (start3d()) { stopAnim(); pitch = p; bearing = b; label(); draw(); } }, relabel: label, view: function () { return { k: k, cx: cx, cy: cy, W: W, H: H, pitch: pitch, bearing: bearing, gl: !!ter }; }, at: function (p, h) { var q = cam && cam.to(p.x, p.y, h === undefined ? d.resort.ground(p.x, p.y) : h); return q || { x: X(p.x), y: Y(p.y) }; } };
+        return {
+            /* For the replay (js/replay.js): set the camera and draw at once. c: { x, y, k, p: tilt, b: direction, h: height of the ground } */
+            film: function (c) { if (!start3d()) c.p = 0; stopAnim(); cx = c.x; cy = c.y; k = c.k; pitch = c.p; bearing = c.b; h0 = c.h; if (raf) { cancelAnimationFrame(raf); raf = 0; } paint(); return { gl: pitch > 0 ? gc : null, top: cv }; },
+            set: function (n) { var was = d.resort; for (var q in n) d[q] = n[q]; if (was && was !== d.resort && pitch) { stopAnim(); h0 = null; bearing = Terrain.face(d.resort); } draw(); }, data: d, fit: fit, show: show, draw: draw, moved: function () { return user; }, free: function () { user = 0; }, what: what, tilt: toggle, look: function (p, b) { if (start3d()) { stopAnim(); pitch = p; bearing = b; label(); draw(); } }, relabel: label, view: function () { return { k: k, cx: cx, cy: cy, W: W, H: H, pitch: pitch, bearing: bearing, gl: !!ter }; }, at: function (p, h) { var q = cam && cam.to(p.x, p.y, h === undefined ? d.resort.ground(p.x, p.y) : h); return q || { x: X(p.x), y: Y(p.y) }; } };
     }
 
     return { mount: mount, RUN: RUN, HEAT: HEAT, heat: heat };

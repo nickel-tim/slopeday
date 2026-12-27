@@ -96,6 +96,7 @@ var Crypt = (function () {
         aesKey: aesKey,
         seal: seal,
         open: open,
-        b64urlEncode: b64urlEncode
+        b64urlEncode: b64urlEncode,
+        b64urlDecode: b64urlDecode
     };
 })();

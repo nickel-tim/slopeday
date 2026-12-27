@@ -30,6 +30,7 @@ var Summary = (function () {
         o.push('<div class="sumgrid">' + tile(I18n.num(c.dist / 1000, 1), T('Pisten-km')) + tile(c.count(), T('Abfahrten')) + tile(Math.round(c.top * 3.6), T('km/h Spitze')) + '</div>');
         var neu = demo ? [] : Season.first(d); if (neu.length) o.push('<button class="newrow" data-slopes="' + d.resort + '"><b>' + (neu.length === 1 ? T('1 neue Piste') : T('{n} neue Pisten', { n: neu.length })) + '</b><span>' + neu.slice(0, 7).map(function (g) { return UI.badge(g, true); }).join('') + (neu.length > 7 ? '<em>+' + (neu.length - 7) + '</em>' : '') + '</span></button>');
         o.push('<div class="summap" id="sumMap"></div>');
+        if (d.aw && d.aw.length) o.push('<h2>' + T('Auszeichnungen') + '</h2><div class="awards">' + d.aw.map(function (w) { return '<div' + (w.me ? ' class="me"' : '') + '><b>' + esc(w.me ? T('Du') : w.who) + '</b><span>' + esc(Crew.title(w)) + '</span><em class="num">' + esc(Crew.value(w)) + '</em></div>'; }).join('') + '</div>');
         if (ch.svg) o.push('<div class="sumgap"><h2>' + T('Dein Tag') + '</h2>' + ch.svg + '<input type="range" id="sumPos" min="0" max="' + N + '" value="' + N + '" aria-label="' + esc(T('Durch den Tag schieben')) + '"><div class="gapinfo num"><span id="sumT"></span><span id="sumW"></span></div></div>');
         var runs = c.descents(), far = runs.reduce(function (m, q) { return Math.max(m, q.drop); }, 0);
         if (runs.length) o.push('<h2>' + T('Abfahrten') + '</h2>' + fold(runs.map(function (q) {

@@ -22,6 +22,7 @@
     <section class="view active" id="v-home">
         <div class="vhead"><h1>Wo fahrt ihr heute?</h1><button class="avatar" id="btnMe" data-go="more" aria-label="Dein Profil"></button></div>
         <div class="tiles" id="tiles"></div>
+        <div class="chips hscroll" id="crewRow" hidden></div>
         <button class="btn me" id="btnQuick" hidden><span></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <button class="row" data-go="days"><span id="homeDay">Deine Skitage</span><b id="homeDayV"></b></button>
         <button class="row inapp" id="btnPaste"><span>Einladungslink einfügen</span><b class="mut">zur Gruppe</b></button>
@@ -41,6 +42,7 @@
                 </div>
             </div>
             <div class="more" id="resMore">
+                <button class="row" id="nowRow"></button>
                 <button class="row" data-go="route"><span>Route planen</span><b class="mut" id="routeN"></b></button>
                 <button class="row" id="btnSlopes"><span>Heatmap und Sammlung</span><b class="num" id="slopeN"></b></button>
                 <button class="row" data-go="list"><span>Pisten und Lifte</span><b id="resCount"></b></button>
@@ -84,6 +86,7 @@
     <!-- Before the start: who is here? -->
     <section class="view" id="v-lobby">
         <div class="vhead"><div><h1 id="lobbyTitle">Wer ist da?</h1><div class="sub1" id="lobbyRes"></div></div><button class="x" data-go="resort" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <button class="crewbtn" id="btnCrew" hidden><span></span><b class="mut">wechseln</b></button>
         <div class="lobbymap" id="lobbyMap"></div>
         <div class="lobbylist" id="lobbyList"></div>
         <div class="invitecard">
@@ -111,6 +114,7 @@
                 <div class="acts"><button class="act me" id="btnMeet">Treffpunkt</button><button class="act" id="btnMsg">Nachricht</button></div>
                 <div class="livenav">
                     <button data-go="route">Route</button>
+                    <button id="btnHome">Heimweg</button>
                     <button id="btnPocket" class="inweb">Einstecken</button>
                     <button id="btnStop">Beenden</button>
                 </div>
@@ -124,6 +128,12 @@
         <div id="season"></div>
         <div id="dayList"></div>
         <button class="row savehint" data-go="account" hidden><span>Skitage sichern</span><b class="mut">für das nächste Handy</b></button>
+    </section>
+
+    <!-- Weather, snow, avalanche danger, what is closed (js/weather.js) -->
+    <section class="view scroll" id="v-now">
+        <div class="vhead"><div><h1 id="nowName"></h1><div class="sub1 num" id="nowPlace"></div></div><button class="x" id="nowClose" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div id="nowBody"></div>
     </section>
 
     <!-- Collected slopes and heatmap of one resort (js/season.js) -->
@@ -156,6 +166,7 @@
         <label class="field" for="inName"><span>Name</span><input type="text" id="inName" maxlength="14" placeholder="Dein Name" autocomplete="off"></label>
         <div class="field"><span>Hell oder dunkel</span><div class="tabs" id="btnTheme" role="group" aria-label="Darstellung"><button data-th="auto">Auto</button><button data-th="sun">Hell</button><button data-th="dark">Dunkel</button></div></div>
         <div class="field"><span>Sprache</span><div class="tabs" id="btnLang" role="group" aria-label="Sprache"><button data-lang="de">Deutsch</button><button data-lang="en">English</button></div></div>
+        <button class="switchrow" id="btnFall" aria-pressed="false"><span><b>Sturzerkennung (Test)</b><small>Fragt nach einem harten Sturz, ob alles okay ist. Antwortest du nicht, ruft die App deine Gruppe.</small></span><i class="switch"></i></button>
         <button class="row" id="accRow" data-go="account" hidden><span>Konto</span><b class="mut" id="accLine"></b></button>
         <h2>Gut zu wissen</h2>
         <details class="fold"><summary>So funktioniert es</summary><div class="note">
@@ -167,7 +178,8 @@
             <p>Tippe auf einen Namen und dann auf „Hinführen“: Die App zeigt dir den Weg, auch wenn die Person weiterfährt.</p>
             <p>„Treffpunkt“ schlägt vor, wo alle am schnellsten sind, und zeigt jedem den Weg über Pisten und Lifte.</p></div></details>
         <details class="fold"><summary>Handy in der Tasche</summary><div class="note"><p class="inapp">Sperr das Handy und steck es ein. Die Gruppe sieht dich weiter, und Nachrichten kommen als Mitteilung an.</p><p class="inweb">Ist der Bildschirm aus, bekommt der Browser keinen Standort mehr. Tippe vor der Abfahrt auf „Einstecken“: Der Bildschirm wird schwarz und reagiert nicht auf Berührungen, bleibt aber an.</p><p>Kälte leert den Akku. Trag das Handy am Körper.</p></div></details>
-        <details class="fold"><summary>Standort und Datenschutz</summary><div class="note"><p>Dich sieht nur deine Gruppe, und nur bis du den Skitag beendest. Positionen verlassen das Handy verschlüsselt. Der Schlüssel steht hinter dem # des Gruppenlinks und geht nie an einen Server.</p><p>Skitage liegen nur auf diesem Handy, außer du legst ein Konto an.</p></div></details>
+        <details class="fold"><summary>Sturzerkennung</summary><div class="note"><p>Sie ist ein Versuch und kein Rettungssystem: Sie kann einen Sturz übersehen oder ohne Grund fragen. Sie ruft nie die Bergrettung, nur deine Gruppe, und braucht dafür Netz.</p><p class="inweb">Im Browser arbeitet sie nur, solange der Bildschirm an ist.</p><p class="inapp">In der App arbeitet sie auch bei gesperrtem Handy und braucht etwas mehr Akku. Fehlt deiner App dafür noch das Update, arbeitet sie nur bei eingeschaltetem Bildschirm.</p></div></details>
+        <details class="fold"><summary>Standort und Datenschutz</summary><div class="note"><p>Dich sieht nur deine Gruppe, und nur bis du den Skitag beendest. Positionen verlassen das Handy verschlüsselt. Der Schlüssel steht hinter dem # des Gruppenlinks und geht nie an einen Server.</p><p>Skitage liegen nur auf diesem Handy, außer du legst ein Konto an.</p><p>Für den Tag in 3D merkt sich dein Handy die Wege der Gruppe von den letzten fünf Skitagen. Deine Gruppe erfährt außerdem, welche Pisten du insgesamt gesammelt hast, ohne Datum.</p></div></details>
         <details class="fold"><summary>Karte und Notfall</summary><div class="note"><p>Pisten, Lifte und Hütten kommen aus OpenStreetMap (© Mitwirkende, ODbL), die Höhen aus freien Geländedaten. Die Karte sagt nicht, ob eine Piste oder ein Lift offen ist. Es gilt, was vor Ort steht.</p><p>Bergrettung in Österreich: 140. Euronotruf: 112.</p></div></details>
         <button class="row" id="btnNewRoom"><span>Neue Gruppe</span><b class="mut">neuer Link</b></button>
         <p class="note inapp" id="appVer"></p>
@@ -199,6 +211,27 @@
 
 <div id="endOverlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Skitag beenden?"><h1>Fertig für heute?</h1><p class="lead" id="endWhy" hidden></p>
     <button class="btn go" id="endYes"><span>Ja, beenden</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn line" id="endNo">Weiterfahren</button></div></div>
+
+<div id="homeOverlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Heimweg"><h1>Heimweg</h1><p class="lead" id="homeText"></p>
+    <label class="field" for="homeTime"><span>Letzter Lift fährt um</span><input type="time" id="homeTime"></label><p class="note">Die Zeit steht an der Talstation, die App kennt sie nicht. Sie erinnert dich, bevor es knapp wird.</p>
+    <button class="btn me" id="homeGo"><span>Jetzt heimführen</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn line" id="homeClose">Fertig</button></div></div>
+
+<!-- Your groups (js/crew.js) -->
+<div id="crewOverlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Deine Gruppen"><h1>Mit wem fährst du?</h1><div id="crewBox"></div>
+    <button class="btn line" id="crewNew">Neue Gruppe</button><button class="btn go mid" id="crewClose">Fertig</button></div></div>
+
+<!-- After a hard fall (js/fall.js) -->
+<div id="fallAsk" class="full" role="alertdialog" aria-modal="true" aria-labelledby="fallTitle" hidden>
+    <div class="mftop"><h1 id="fallTitle">Alles okay?</h1><p>Ohne Antwort ruft die App deine Gruppe.</p><b class="num falln" id="fallLeft">60</b></div>
+    <div><button class="btn go mid" id="fallOk">Ja, alles gut</button><button class="btn line" id="fallHelp">Hilfe rufen</button></div>
+</div>
+
+<!-- The day in 3D (js/replay.js) -->
+<div id="replay" class="replay" role="dialog" aria-modal="true" aria-label="Tag in 3D" hidden>
+    <div id="repMap" aria-hidden="true"></div><canvas id="repCanvas"></canvas>
+    <button class="x round" id="repClose" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="repbar"><div id="repState" role="status"></div><div class="repbtns"><button class="btn line" id="repAgain" hidden>Nochmal</button><button class="btn go" id="repShare"><span>Als Video teilen</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
+</div>
 
 <!-- Page of a day -->
 <div id="sum" class="page scroll" role="dialog" aria-modal="true" aria-label="Skitag" hidden>
@@ -245,6 +278,10 @@
 <script src="js/summary.js"></script>
 <script src="js/season.js"></script>
 <script src="js/account.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/crew.js"></script>
+<script src="js/replay.js"></script>
+<script src="js/fall.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

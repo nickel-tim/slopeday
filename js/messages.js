@@ -71,11 +71,11 @@ var Msg = (function () {
         var c = CODES[m.q], name = (typeof m.n === 'string' && m.n) ? m.n.slice(0, 14) : T('Mitfahrer');
         if (c.urgent) {
             fullFrom = m.i;
-            full(m.q, text(m.q), whereText(name, m.i),
+            full(m.q, m.a ? T('Sturz?') : text(m.q), whereText(name, m.i) + (m.a ? '<br><small class="mywhere">' + T('Nach einem Sturz antwortet niemand auf dem Handy. Ruft an oder fahrt hin.') + '</small>' : ''),
                  '<button class="btn go mid" data-mf="map">' + T('Auf der Karte zeigen') + '</button><button class="btn line" data-mf="close">' + T('Verstanden') + '</button>' + (m.q === 'help' ? '<a class="btn line" href="tel:140">' + T('Bergrettung 140 anrufen') + '</a>' : ''), m.q === 'help' ? 0 : FULL_MS);
         } else banner(name, text(m.q), c.i);
         if (cfg && cfg.log) cfg.log(m.i, name, m.q, now);
-        if (window.Native && Native.on) { Native.buzz(c.urgent); var at = cfg && cfg.place ? cfg.place(m.i) : ''; Native.notify(name, text(m.q) + (at ? '\n' + at : ''), c.urgent); }
+        if (window.Native && Native.on) { Native.buzz(c.urgent); var at = cfg && cfg.place ? cfg.place(m.i) : ''; Native.notify(name, (m.a ? T('Sturz? Antwortet nicht.') : text(m.q)) + (at ? '\n' + at : ''), c.urgent); }
         else if (navigator.vibrate) { try { navigator.vibrate(c.urgent ? [200, 80, 200, 80, 200] : [90]); } catch (x) {} }
         return true;
     }
@@ -99,11 +99,16 @@ var Msg = (function () {
         var res = cfg.send(code, newMid());                      // 'sent' | 'sim' | 'offline'
         $('msgPanel').hidden = true;
         if (code === 'help') {                                   // the group knows; an ambulance does not
-            full('help', T('Hilfe'), (res === 'offline' ? T('Kein Netz: Die Gruppe hat nichts bekommen.') : T('Deine Gruppe weiß Bescheid. Die Bergrettung rufst du selbst.')) + '<br><small class="mywhere">' + esc(cfg.mine ? cfg.mine() : '') + '</small>',
-                 (res === 'sim' ? '' : '<a class="btn go mid" href="tel:140">' + T('Bergrettung 140 anrufen') + '</a><a class="btn line" href="tel:112">' + T('112 anrufen') + '</a>') + '<button class="btn line" data-mf="close">' + T('Schließen') + '</button>', 0);
+            helpSent(res);
         } else if (res === 'offline') banner(T('Nicht gesendet'), T('Kein Netz'), 'off');
         else banner(res === 'sim' ? T('In der Demo geht nichts raus') : T('An alle gesendet'), text(code), c.i);
         if (res !== 'offline' && cfg.log) cfg.log(cfg.meId(), cfg.meName(), code, now);
+    }
+
+    /* What the one who calls for help sees. asked: he pressed it himself, otherwise it went out after a fall */
+    function helpSent(res) {
+        full('help', T('Hilfe'), (res === 'offline' ? T('Kein Netz: Die Gruppe hat nichts bekommen.') : T('Deine Gruppe weiß Bescheid. Die Bergrettung rufst du selbst.')) + '<br><small class="mywhere">' + esc(cfg.mine ? cfg.mine() : '') + '</small>',
+                 (res === 'sim' ? '' : '<a class="btn go mid" href="tel:140">' + T('Bergrettung 140 anrufen') + '</a><a class="btn line" href="tel:112">' + T('112 anrufen') + '</a>') + '<button class="btn line" data-mf="close">' + T('Schließen') + '</button>', 0);
     }
 
     /* ---------------- Tiles ---------------- */
@@ -132,6 +137,6 @@ var Msg = (function () {
     /* Take away what is still on screen (the ride is over) */
     function clear() { $('msgBanner').innerHTML = ''; hideFull(); $('msgPanel').hidden = true; }
 
-    return { note: banner, clear: clear, init: init, render: renderButtons, send: send, receive: receive, text: text, CODES: CODES,
+    return { note: banner, clear: clear, mine: helpSent, init: init, render: renderButtons, send: send, receive: receive, text: text, CODES: CODES,
              _reset: function () { seen = {}; lastFrom = {}; cooldownUntil = 0; disarm(); } };
 })();

@@ -62,6 +62,22 @@ var Native = (function () {
             .then(function (f) { return P.Share.share({ files: [f.uri] }); }).catch(gone);
     }
 
+    /* Any file, in pieces: a video is too large for one message to the native side */
+    async function shareFile(blob, name) {
+        var STEP = 768 * 1024, f = null;                                   // a multiple of 3, so that the pieces can be joined
+        for (var at = 0; at < blob.size; at += STEP) {
+            var b = await new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = no; r.readAsDataURL(blob.slice(at, at + STEP)); });
+            if (!at) f = await P.Filesystem.writeFile({ path: name, data: b, directory: 'CACHE' }); else await P.Filesystem.appendFile({ path: name, data: b, directory: 'CACHE' });
+        }
+        return P.Share.share({ files: [f.uri] }).catch(gone);
+    }
+    /* Blows and movement of the phone for js/fall.js. cb null: off. -> true if this app can do it (since 27 December 2026) */
+    var feel = null;
+    function motion(cb) {
+        if (feel) { feel.then(function (h) { h.remove(); }).catch(function () {}); feel = null; } if (!cb) { quiet(P.Phone.motionStop()); return Promise.resolve(false); }
+        return P.Phone.motionStart().then(function () { feel = Promise.resolve(P.Phone.addListener('motion', cb)); return true; }, function () { return false; });
+    }
+
     /* Status bar: dark signs on a light page and the other way round */
     function bar(color) {
         var m = on && String(color || '').match(/^#(..)(..)(..)$/) || String(color || '').match(/^rgba?\((\d+)[, ]+(\d+)[, ]+(\d+)/); if (!on || !m) return;
@@ -105,5 +121,5 @@ var Native = (function () {
     }
 
     return { on: on, away: function () { return away; }, base: function () { return on ? HOME : location.origin + location.pathname; }, gps: gps, pace: pace, stopGps: stopGps, settings: function () { return P.BackgroundGeolocation.openSettings(); },
-             apply: apply, booted: booted, build: function () { return build; }, ready: ready, notify: notify, buzz: buzz, speak: speak, shareLink: shareLink, sharePicture: sharePicture, bar: bar, invite: invite, init: init };
+             apply: apply, booted: booted, build: function () { return build; }, ready: ready, notify: notify, buzz: buzz, speak: speak, shareLink: shareLink, sharePicture: sharePicture, shareFile: shareFile, motion: motion, bar: bar, invite: invite, init: init };
 })();
