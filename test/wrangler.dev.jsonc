@@ -2,7 +2,7 @@
   // Only for tests on this computer (test/account.py). Never deploy: DEV_MAIL shows the sign-in code to everybody.
   "name": "slopeday-dev", "compatibility_date": "2026-01-01", "main": "../api/index.js",
   "assets": { "directory": "..", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
-  "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "Accounts" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Accounts"] }],
+  "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "Accounts" }, { "name": "LIVE", "class_name": "Live" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Accounts"] }, { "tag": "v2", "new_sqlite_classes": ["Live"] }],
   "vars": { "DEV_MAIL": "1", "LOCAL": "1", "MAIL_FROM": "x", "ADMIN_EMAIL": "tim@example.com", "SITE": "http://127.0.0.1:8790" }
 }

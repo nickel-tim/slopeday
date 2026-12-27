@@ -14,12 +14,12 @@ const sha = b => createHash('sha256').update(b).digest('hex'), files = new Map()
 const pkg = JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8')), native = pkg.version.split('.').slice(0, 2).join('.');
 /* The native version goes up when an update needs new native code: package.json, build.gradle and the Xcode project say the same */
 for (const [f, t] of [['android/app/build.gradle', `versionName "${native}"`], ['ios/App/App.xcodeproj/project.pbxproj', `MARKETING_VERSION = ${native};`]]) if (!fs.readFileSync(path.join(app, f), 'utf8').includes(t)) throw new Error(f + ' does not say ' + t);
-for (const [f, m] of [['capacitor.js', '@capacitor/core/dist/capacitor.js'], ['mqtt.min.js', 'mqtt/dist/mqtt.min.js']]) { const n = path.join(app, 'node_modules', m); if (fs.existsSync(n) && sha(fs.readFileSync(n)) !== sha(fs.readFileSync(path.join(app, 'vendor', f)))) throw new Error('app/vendor/' + f + ' is not the installed version, copy it from ' + n); files.set('js/' + f, fs.readFileSync(path.join(app, 'vendor', f))); }
+for (const [f, m] of [['capacitor.js', '@capacitor/core/dist/capacitor.js']]) { const n = path.join(app, 'node_modules', m); if (fs.existsSync(n) && sha(fs.readFileSync(n)) !== sha(fs.readFileSync(path.join(app, 'vendor', f)))) throw new Error('app/vendor/' + f + ' is not the installed version, copy it from ' + n); files.set('js/' + f, fs.readFileSync(path.join(app, 'vendor', f))); }
 
 for (const d of ['css', 'fonts', 'js', 'maps']) (function walk(p) { for (const e of fs.readdirSync(path.join(root, p), { withFileTypes: true })) { if (e.name.startsWith('.')) continue; const q = p + '/' + e.name; e.isDirectory() ? walk(q) : files.set(q, fs.readFileSync(path.join(root, q))); } })(d);
 files.set('icon.png', fs.readFileSync(path.join(root, 'icon.png')));
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'); const first = '<script src="js/native.js"></script>'; if (html.split(first).length !== 2) throw new Error('index.html: native.js not found');
-let before = '<script src="js/capacitor.js"></script>\n<script src="js/mqtt.min.js"></script>\n';
+let before = '<script src="js/capacitor.js"></script>\n';
 if (flag('--check')) { files.set('js/drive.js', Buffer.from(fs.readFileSync(path.join(app, 'check/drive.js'), 'utf8').replace('SLOPEDAY-CHECK-SECRET', process.env.CHECK_SECRET))); before = '<script src="js/drive.js"></script>\n' + before; }
 if (arg('--from')) { const s = files.get('js/native.js').toString(), a = "HOME + 'update/'"; if (s.split(a).length !== 2) throw new Error('native.js: update address not found'); files.set('js/native.js', Buffer.from(s.replace(a, JSON.stringify(arg('--from'))))); }
 if (arg('--mark')) before += '<!-- ' + arg('--mark') + ' -->\n';

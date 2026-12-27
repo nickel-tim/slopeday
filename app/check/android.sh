@@ -3,7 +3,7 @@
 set -u; cd "$(dirname "$0")/.."; O=check/out; mkdir -p $O; ID=de.nickeltim.slopeday.test
 adb install -r out/check.apk || exit 1
 # The emulator sometimes starts without internet; then nobody can hear the phone and the check says nothing
-for i in 1 2 3 4 5 6 7 8; do adb shell 'nc -w 5 -z broker.emqx.io 8084' && N=1 && break; adb shell svc wifi disable; sleep 2; adb shell svc wifi enable; sleep 8; done
+for i in 1 2 3 4 5 6 7 8; do adb shell 'nc -w 5 -z slopeday.nickeltim.de 443' && N=1 && break; adb shell svc wifi disable; sleep 2; adb shell svc wifi enable; sleep 8; done
 [ "${N:-}" ] || { echo "FAIL  the emulator has no internet, nothing checked"; exit 1; }
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $ID android.permission.$p; done
 adb shell dumpsys battery unplug; adb logcat -c; adb logcat -v time > $O/logcat.txt & L=$!

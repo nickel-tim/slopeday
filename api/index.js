@@ -1,9 +1,10 @@
-/* index.js -- the optional account (Cloudflare Worker)
+/* index.js -- the server part (Cloudflare Worker): the line between the phones of a group (live.js),
+ * weather (now.js) and the optional account (routes.js)
  *
- * Only /api/* ends up here, everything else is a static file. The app works completely without this part:
- * as long as /api/health does not say "ready", it does not even mention an account.
+ * Only /api/* ends up here, everything else is a static file. As long as /api/health does not say "ready",
+ * the app does not even mention an account.
  *
- * All data lives in one Durable Object with its own SQLite database, stored in the EU. It is created
+ * All account data lives in one Durable Object with its own SQLite database, stored in the EU. It is created
  * together with the worker, there is no database to set up.
  *
  * Secrets (dashboard: Workers > slopeday > Settings > Variables and Secrets):
@@ -13,6 +14,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { handle, prepare } from './routes.js';
 import { now } from './now.js';
+import { live } from './live.js';
 import { HttpError, json } from './util.js';
 
 const APPS = ['https://localhost', 'capacitor://localhost'];              // origin inside the Android and the iPhone app
@@ -23,6 +25,7 @@ function cors(request, res) {
     return r;
 }
 
+export { Live } from './live.js';
 export class Accounts extends DurableObject {
     constructor(ctx, env) { super(ctx, env); this.sql = ctx.storage.sql; prepare(this.sql); }
     async fetch(request) {
@@ -38,6 +41,7 @@ export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+        if (url.pathname === '/api/live') return live(request, env, APPS);
         if (request.method === 'OPTIONS') return cors(request, new Response(null, { status: 204 }));
         if (url.pathname === '/api/health') return cors(request, json({ ok: true, ready: !!env.ACCOUNTS && (env.DEV_MAIL === '1' || !!(env.RESEND_API_KEY && env.MAIL_FROM)), admin: !!env.ADMIN_EMAIL }));
         if (url.pathname === '/api/now' && request.method === 'GET') { try { return cors(request, await now(request, env, ctx)); } catch (e) { return cors(request, json({ error: e.message }, e.status || 500)); } }

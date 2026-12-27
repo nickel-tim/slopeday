@@ -9,9 +9,10 @@
   // The page is static. The worker only runs for /api/*, the optional account (api/index.js).
   "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
 
-  // The accounts live in this object's own database. Cloudflare creates it with the first deploy.
-  "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "Accounts" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Accounts"] }],
+  // ACCOUNTS holds the accounts in its own database, LIVE passes the positions on and stores nothing (api/live.js).
+  // Cloudflare creates both with the deploy.
+  "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "Accounts" }, { "name": "LIVE", "class_name": "Live" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Accounts"] }, { "tag": "v2", "new_sqlite_classes": ["Live"] }],
 
   // Secrets are not stored here: RESEND_API_KEY and ADMIN_EMAIL, see api/index.js.
   "vars": { "MAIL_FROM": "Slopeday <login@nickeltim.de>" },

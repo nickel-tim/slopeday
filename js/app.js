@@ -15,7 +15,7 @@
     'use strict';
 
     var GONE_MS = 1800000, LEAD = 900;
-    var me = { id: null, name: null }, secret = null, key = null, topic = null, roomId = null;
+    var me = { id: null, name: null }, secret = null, key = null, roomId = null;
     var R = null, running = false, sim = null, simTimer = null, warp = 1, simMe = null;
     var people = {}, track = [], myFix = null, lastSend = 0, meet = null, etas = {}, way = null, lastCalc = 0;
     var resortMap = null, liveMap = null, lobbyMap = null, tileMaps = [], area = null, listTab = 'lifts', follow = true, picking = false;
@@ -41,7 +41,7 @@
         await useSecret();
         if (invited && who !== store('rname')) showJoin(who);
     }
-    async function useSecret() { roomId = await Crypt.roomId(secret); topic = 'slopeday/v1/' + roomId; key = await Crypt.aesKey(secret); }
+    async function useSecret() { roomId = await Crypt.roomId(secret); key = await Crypt.aesKey(secret); }
     /* To another of your groups, or with k null to a new one */
     async function toRoom(k) { if (isLive()) return; var lobby = isView('lobby'); lobbyClose(true); stopNet(); secret = k || Crypt.newSecret(); store('ski:room', secret); await useSecret(); if (lobby) lobbyOpen(); if (isView('home')) home(); }
     function crewList() {
@@ -68,7 +68,7 @@
 
     /* ---------------- Network ---------------- */
     var netOn = false;
-    function startNet() { if (netOn || !key) return; netOn = true; Net.start({ topic: topic, relayUrl: new URLSearchParams(location.search).get('relay'), onMessage: onWire, onState: function (s, d) { UI.net(s === 'online' ? 'online' : s === 'error' ? 'err' : 'wait', s === 'error' ? d || T('Fehler') : s === 'online' ? '' : T('verbinde …')); } }); }
+    function startNet() { if (netOn || !key) return; netOn = true; Net.start({ group: roomId, server: Native.on ? Native.base() : location.origin, onMessage: onWire, onState: function (s) { UI.net(s === 'online' ? 'online' : 'wait', s === 'online' ? '' : T('verbinde …')); } }); }
     function stopNet() { netOn = false; Net.stop(); UI.net('off', ''); }
     function publish(m) { return key ? Crypt.seal(key, m).then(Net.publish) : Promise.resolve(); }
     async function onWire(str) { var m = await Crypt.open(key, str); if (m && m.i && m.i !== me.id) receive(m); }

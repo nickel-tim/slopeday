@@ -27,9 +27,7 @@
 <p>Their phones store your name, your numbers, the slopes you skied and who sat on the lift with whom. They keep your track of the last five ski days for the replay in 3D. <b>We cannot delete what is on other people’s phones.</b> So only give the link to people you want to show your location to.</p>
 <h2>How data reaches your group</h2>
 <p>Everything sent to the group is encrypted on your phone (AES-256) and only decrypted on the phones of the group. The key stands behind the # of the group link and is never sent to a server. We cannot read along either.</p>
-<p>The encrypted packets are passed on by three public relay servers:</p>
-<ul><li>broker.emqx.io (EMQ Technologies)</li><li>broker.hivemq.com (HiveMQ)</li><li>test.mosquitto.org (Eclipse Mosquitto)</li></ul>
-<p>For technical reasons they see your IP address, the times and a random identifier of the group, but no content. The app tells them not to keep the packets. The servers may be outside the EU. Legal basis: Art. 6(1)(b) and Art. 49(1)(b) GDPR, because without this transfer there is no shared ski day.</p>
+<p>The encrypted packets are passed on by our own server at Cloudflare, in a data centre in the EU. For technical reasons it sees your IP address, the times and a random identifier of the group, but no content. We store none of it: a packet goes straight to the phones that are connected at that moment and is then gone. Legal basis: Art. 6(1)(b) GDPR, because without this transfer there is no shared ski day. What applies to Cloudflare is described under “Website and app updates”.</p>
 <h2>What is on your phone</h2>
 <p>Your name, your settings, your groups, your ski days with your track and the details of your group mentioned above are kept in the storage of the app or browser. This is necessary for the functions you use. You delete single ski days in the app, and everything at once by uninstalling the app or clearing the website data in your browser.</p>
 <h2>Website and app updates</h2>

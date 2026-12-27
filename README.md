@@ -67,7 +67,8 @@ Statische Seite, HTTPS nötig (sonst kein GPS). Cloudflare Workers: Repo verbind
 | `js/season.js` | Saison, gesammelte Pisten, Heatmap (ich, Gruppe, alle) |
 | `js/sim.js` | Demo |
 | `js/app.js` | Verdrahtung, Netzwerk, Ansichten |
-| `js/net.js`, `js/crypto.js` … | unverändert aus der Gruppenausfahrt |
+| `js/net.js`, `api/live.js` | die Leitung zur Gruppe: eigener Vermittler bei Cloudflare |
+| `js/crypto.js` … | unverändert aus der Gruppenausfahrt |
 
 Prüfen: `python3 test/check.py` (braucht Playwright und Chrome).
 
@@ -86,9 +87,13 @@ Ohne diese beiden Geheimnisse zeigt die App kein Konto an. Cloudflare-Dashboard:
 
 Test: `python3 test/account.py`.
 
+## Verbindung der Gruppe
+
+Die Handys einer Gruppe hängen per WebSocket an unserem eigenen Server (`api/live.js`, Durable Object `LIVE`, EU). Er reicht verschlüsselte Pakete weiter, kann sie nicht lesen und speichert nichts. Ein Objekt für alle Gruppen, damit es im kostenlosen Tarif von Cloudflare bleibt: 100.000 Anfragen am Tag, 20 Meldungen zählen als eine, das reicht für rund 400 Leute, die den ganzen Tag fahren. Darüber hilft der Workers-Paid-Tarif, am Code ändert sich nichts. Test: `python3 test/live.py`.
+
 ## Akku
 
-`js/pace.js`: beim Fahren meldet sich ein Handy alle 5 Sekunden, im Lift alle 15, bei einer Pause jede Minute; GPS läuft in den Apps ebenso langsamer (`app/patch.mjs`). Eingesteckt wird nichts gezeichnet. Alle treffen sich auf dem ersten MQTT-Server, die anderen springen nur ein (`node test/net.js`).
+`js/pace.js`: beim Fahren meldet sich ein Handy alle 5 Sekunden, im Lift alle 15, bei einer Pause jede Minute; GPS läuft in den Apps ebenso langsamer (`app/patch.mjs`). Eingesteckt wird nichts gezeichnet. Bricht die Verbindung ab, wählt sich das Handy von selbst neu ein (`node test/net.js`).
 
 ## Apps
 

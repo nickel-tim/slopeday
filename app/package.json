@@ -18,8 +18,7 @@
     "@capacitor/ios": "^9.2.1",
     "@capacitor/local-notifications": "^9.0.1",
     "@capacitor/share": "^9.0.3",
-    "@capgo/capacitor-updater": "^9.1.9",
-    "mqtt": "^5.16.0"
+    "@capgo/capacitor-updater": "^9.1.9"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.1"
