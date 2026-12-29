@@ -6,7 +6,7 @@ on:
     branches: [apps]
   workflow_dispatch:
     inputs:
-      check: { description: 'What to try out in the simulator', type: choice, options: [updates, ski-day], default: updates }
+      check: { description: 'What to try out in the simulator', type: choice, options: [updates, ski-day, video], default: updates }
 permissions:
   contents: write      # pictures and the test app go to refs/checks/*, which is no branch
 concurrency:
@@ -42,6 +42,11 @@ jobs:
           S=$(python3 -c "import secrets;print(secrets.token_urlsafe(32))"); echo "::add-mask::$S"; echo "CHECK_SECRET=$S" >> "$GITHUB_ENV"
           CHECK_SECRET=$S node bundle.mjs --check && npx cap copy android
           (cd android && ./gradlew --no-daemon assembleDebug) && cp android/app/build/outputs/apk/debug/app-debug.apk out/check.apk
+      - name: Version that exports a video
+        if: inputs.check == 'video'
+        run: |
+          node bundle.mjs --check-video && npx cap copy android
+          (cd android && ./gradlew --no-daemon assembleDebug) && cp android/app/build/outputs/apk/debug/app-debug.apk out/check.apk
       - name: Version that updates itself from this computer
         if: inputs.check == 'updates'
         run: |
@@ -61,7 +66,7 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           working-directory: app
-          script: bash check/${{ inputs.check == 'updates' && 'updates.sh android' || 'android.sh' }}
+          script: bash check/${{ inputs.check == 'updates' && 'updates.sh android' || inputs.check == 'video' && 'video.sh' || 'android.sh' }}
       - uses: actions/upload-artifact@v4
         if: always() && inputs.check
         with: { name: android-check, path: app/check/out }
@@ -73,6 +78,7 @@ jobs:
           git add -A && git commit -qm "Ergebnis" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/checks/android
 
   iphone:
+    if: inputs.check != 'video'
     runs-on: macos-26
     timeout-minutes: 60
     defaults: { run: { working-directory: app } }

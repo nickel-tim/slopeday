@@ -23,12 +23,19 @@ class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "PhonePlugin"
     let jsName = "Phone"
     let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "awake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "motionStart", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "motionStop", returnType: CAPPluginReturnPromise)
     ]
     private let manager = CMMotionManager()
     private var lastBlow = Date.distantPast
     private var lastStir = Date.distantPast
+
+    /* Keeps the display on while a video is made (js/replay.js) */
+    @objc func awake(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? false
+        DispatchQueue.main.async { UIApplication.shared.isIdleTimerDisabled = on; call.resolve() }
+    }
 
     @objc func motionStart(_ call: CAPPluginCall) {
         guard manager.isAccelerometerAvailable else { return call.reject("No accelerometer.") }

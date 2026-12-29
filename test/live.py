@@ -36,11 +36,16 @@ try:
         cb, B = phone(link.replace('https://slopeday.de/', 'https://slopeday.nickeltim.de/'), .002); B.fill('#joinName', 'Ben'); B.click('#btnJoin'); check('both see each other in the lobby', until(A, "document.querySelector('#lobbyList').innerText.includes('Ben')") and until(B, "document.querySelector('#lobbyList').innerText.includes('Tim')"))
         A.click('#btnStart'); B.click('#btnStart'); t = until(A, "document.querySelector('#who').innerText.includes('Ben')"); check('after the start as well', t and until(B, "document.querySelector('#who').innerText.includes('Tim')"), t)
         for i in range(8): move(cb, .002 + i * .00004); move(ca, i * .00004); A.wait_for_timeout(700)
+        print('--- A dead spot in the middle of the day is filled in afterwards'); [q.evaluate("Days._slot(10000)") for q in (A, B)]; D = {'n': 0}
+        def go(sec):
+            t = time.time()
+            while time.time() - t < sec: D['n'] += 1; move(ca, D['n'] * .00008); move(cb, .002 + D['n'] * .00008); A.wait_for_timeout(900)
+        go(14); B.evaluate("window.keep = Net.publish; Net.publish = () => {}"); go(26); B.evaluate("Net.publish = keep"); go(62)
         check('nobody is told that there is no net', not A.locator('#net').is_visible() and not B.locator('#net').is_visible(), A.inner_text('#net'))
         if not LIVE:
             print('--- The server goes away and comes back'); halt(srv); check('the phones notice', until(A, "!Net.online()", 60) and until(B, "!Net.online()", 60)); move(ca, .001); A.wait_for_timeout(1500); check('and say so', A.locator('#net').is_visible())
             srv = serve(); t = until(A, "Net.online()", 30); check('both come back by themselves', t and until(B, "Net.online()", 30), t); move(ca, .0011); A.wait_for_timeout(1500); move(ca, .0012); check('and the notice is gone', until(A, "document.querySelector('#net').hidden"))
         print('--- The end')
-        A.click('#btnStop'); A.click('#endYes'); A.wait_for_timeout(700); check('after the day the line is closed', not A.evaluate("Net.online()")); check('no JavaScript errors', not errs, errs[:3]); b.close()
+        A.click('#btnStop'); A.click('#endYes'); A.wait_for_timeout(700); check('after the day the line is closed', not A.evaluate("Net.online()")); q = A.evaluate("(() => { const t = Days.tracks(Days.list()[0].id)[0]; return t ? [t.name, t.pts.length, Math.max(...t.pts.slice(1).map((p, i) => p.t - t.pts[i].t)) / 1000] : null; })()"); check('Ben was silent for 26 s, his way is complete', q and q[0] == 'Ben' and q[2] < 21, q); d = A.evaluate("(() => { const d = Days.get(Days.list()[0].id); return [d.km, d.others[0].km]; })()"); check('same way, same kilometres', d[0] > .5 and abs(d[0] - d[1]) < .15 * d[0] + .1, d); check('no JavaScript errors', not errs, errs[:3]); b.close()
 finally: halt(srv)
 print('\n%d of %d checks passed' % (sum(ok), len(ok))); sys.exit(0 if all(ok) else 1)

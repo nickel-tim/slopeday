@@ -110,3 +110,7 @@ Für die Stores: Datenschutz `/datenschutz` (`/privacy`), Support `/hilfe` (`/he
 ## Aperol-Knopf
 
 Der Link steht in `js/ui.js` (`APEROL`), zum Beispiel `https://paypal.me/name`. Solange er leer ist, bedankt sich der Knopf nur. Apple und Google erlauben solche Links in Store-Apps nicht ohne Weiteres, deshalb zeigen ihn nur die Website und die Test-App (`de.nickeltim.slopeday.test`).
+
+## Kilometer und Lifte der anderen
+
+Jedes Handy zählt selbst und schickt seine Summen mit. Dazu gibt es seinen Weg alle fünf Minuten noch einmal als Stück weiter, und wer in einem Funkloch war, fragt nach dem, was ihm fehlt (`js/day.js`: piece, `js/app.js`: slots). Fehlt der Standort selbst (Browser bei gesperrtem Handy), zählt der kürzeste Weg über Pisten und Lifte. Nachgestellt mit GPS-Fehlern und Funklöchern in `test/truth.js`.

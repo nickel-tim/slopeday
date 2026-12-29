@@ -52,13 +52,16 @@ var Crew = (function () {
     }
 
     /* ---- Who sat in the lift with whom? Same lift, same moment, same place on the rope. The next chair is some 30 m
-       behind, a cabin more, a T-bar less: so much may two phones in one seat differ (metres, the middle of all samples) ---- */
-    var SEAT = { chair: 16, gondola: 25, cable: 30, drag: 9 };
+       behind, a cabin more, a T-bar less. GPS is wrong by that much too, but to both sides: what counts is the distance
+       over the whole ride (lim), a single sample may be further off ---- */
+    var SEAT = { chair: 17, gondola: 28, cable: 40, drag: 9 };
+    /* Two T-bars side by side: GPS cannot tell which one it was */
+    function same(a, b) { return a === b || a.kind === b.kind && a.kind === 'drag' && Math.abs(a.len - b.len) < 30 && [0, 1].every(function (e) { var p = a.pts[e ? a.pts.length - 1 : 0], q = b.pts[e ? b.pts.length - 1 : 0]; return Math.hypot(p.x - q.x, p.y - q.y) < 15; }); }
     function shared(a, b) {                                              // two rides -> milliseconds together, 0 if not
-        var lim = SEAT[a.lift.kind], x = a.q, y = b.q; if (!lim || a.lift !== b.lift || a.up !== b.up || x.length < 3 || y.length < 3) return 0;
-        if (y.length > x.length) { var z = x; x = y; y = z; } var t0 = Math.max(x[0][0], y[0][0]), t1 = Math.min(x[x.length - 1][0], y[y.length - 1][0]), len = Math.min(x[x.length - 1][0] - x[0][0], y[y.length - 1][0] - y[0][0]); if (t1 - t0 < 35000 || t1 - t0 < .6 * len) return 0;
-        var d = [], j = 0; x.forEach(function (p) { if (p[0] < t0 || p[0] > t1) return; while (j < y.length - 2 && y[j + 1][0] < p[0]) j++; var u = y[j], v = y[j + 1], f = v[0] > u[0] ? (p[0] - u[0]) / (v[0] - u[0]) : 0; d.push(Math.abs(u[1] + f * (v[1] - u[1]) - p[1])); });
-        d.sort(function (m, n) { return m - n; }); return d.length > 2 && d[d.length >> 1] < lim && d[Math.floor(d.length * .8)] < lim * 1.8 ? t1 - t0 : 0;
+        var lim = SEAT[a.lift.kind], x = a.q, y = b.q; if (!lim || !same(a.lift, b.lift) || a.up !== b.up || x.length < 3 || y.length < 3) return 0;
+        if (y.length > x.length) { var z = x; x = y; y = z; } var t0 = Math.max(x[0][0], y[0][0]), t1 = Math.min(x[x.length - 1][0], y[y.length - 1][0]), len = Math.min(x[x.length - 1][0] - x[0][0], y[y.length - 1][0] - y[0][0]); if (t1 - t0 < 30000 || t1 - t0 < .5 * len) return 0;
+        var d = [], j = 0; x.forEach(function (p) { if (p[0] < t0 || p[0] > t1) return; while (j < y.length - 2 && y[j + 1][0] < p[0]) j++; var u = y[j], v = y[j + 1], f = v[0] > u[0] ? (p[0] - u[0]) / (v[0] - u[0]) : 0; if (v[0] - u[0] > 45000) return; d.push(u[1] + f * (v[1] - u[1]) - p[1]); });
+        d.sort(function (m, n) { return m - n; }); if (d.length < 3) return 0; var cut = Math.floor(d.length * .15), mid = d.slice(cut, d.length - cut), av = mid.reduce(function (m, n) { return m + n; }, 0) / mid.length, off = d.map(function (n) { return Math.abs(n - av); }).sort(function (m, n) { return m - n; }); return Math.abs(av) < lim && off[off.length >> 1] < Math.max(15, lim) ? t1 - t0 : 0;
     }
     /* people: [{ name, me, c }] -> { pairs: [{ a, b, me, n, ms }], alone: your rides without anybody, all: your rides } */
     function lifts(people) {

@@ -76,15 +76,40 @@
         if (m.sh) { shutHeard(m); return; } if (m.co) { if (R) Crew.heard(roomId, secret, String(m.i), UI.nick(typeof m.n === 'string' ? m.n : '') || T('Gast'), m.co); return; }
         if (m.q) { Msg.receive(m); return; }
         if (m.rt) { if (running) offered(m); return; }
+        if (m.hk !== undefined || m.ask) { if (running) pieces(m); return; }
         if (!isLive()) { lobbyGet(m); return; }
         if (m.p === 1 || m.p !== 0 && !people[m.i]) { answer(); tellSoon(); }
         if (typeof m.la !== 'number' || typeof m.lo !== 'number') return;
         heard(m.i, UI.nick(typeof m.n === 'string' ? m.n : '') || T('Gast'), { lat: m.la, lon: m.lo, speed: typeof m.v === 'number' ? m.v : null, ele: typeof m.e === 'number' ? m.e : null, t: typeof m.t === 'number' ? m.t : Date.now() });
         people[m.i].wait = Pace.lost(m.w);
+        if (Array.isArray(m.hc) && m.hc.length === 2 && m.hc.every(function (v) { return Number.isInteger(v) && v > 0; }) && m.hc[1] - m.hc[0] < 200) people[m.i].hc = m.hc;
         if (Array.isArray(m.s) && m.s.length === 4 && m.s.every(function (v) { return typeof v === 'number' && v >= 0 && v < 1e6; })) people[m.i].sum = m.s;
         if (m.m && typeof m.m.t === 'number' && (!meet || m.m.t > meet.t)) { setMeet(m.m.n ? { lat: m.m.la, lon: m.m.lo, name: String(m.m.n).slice(0, 34), t: m.m.t } : { off: true, t: m.m.t }, m.n); }
     }
-    function sendMine() { if (!running || !myFix) return; var c = myFix.coords, o = { i: me.id, n: me.name, la: +c.latitude.toFixed(5), lo: +c.longitude.toFixed(5), v: Math.round((c.speed || 0) * 10) / 10, e: c.altitude !== null && !isNaN(c.altitude) ? Math.round(c.altitude) : null, t: idle ? Date.now() : myFix.timestamp || Date.now(), w: Math.round(pace.send / 1000) }; lastSend = Date.now(); var c0 = people[me.id] && people[me.id].count; if (c0) o.s = [Math.round(c0.drop), Math.round(c0.dist), c0.count(), Math.round(c0.top * 10)]; if (meet) o.m = meet.off ? { la: 0, lo: 0, n: '', t: meet.t } : { la: +meet.lat.toFixed(5), lo: +meet.lon.toFixed(5), n: meet.name, t: meet.t }; publish(o); }
+    function sendMine() { if (!running || !myFix) return; var c = myFix.coords, o = { i: me.id, n: me.name, la: +c.latitude.toFixed(5), lo: +c.longitude.toFixed(5), v: Math.round((c.speed || 0) * 10) / 10, e: c.altitude !== null && !isNaN(c.altitude) ? Math.round(c.altitude) : null, t: idle ? Date.now() : myFix.timestamp || Date.now(), w: Math.round(pace.send / 1000) }; lastSend = Date.now(); var c0 = people[me.id] && people[me.id].count; if (c0 && track.length) o.hc = [slotOf(track[0].t), slotOf(Date.now()) - 1]; if (c0) o.s = [Math.round(c0.drop), Math.round(c0.dist), c0.count(), Math.round(c0.top * 10)]; if (meet) o.m = meet.off ? { la: 0, lo: 0, n: '', t: meet.t } : { la: +meet.lat.toFixed(5), lo: +meet.lon.toFixed(5), n: meet.name, t: meet.t }; publish(o); slots(); }
+
+    /* ---------------- Closing the gaps (js/day.js, piece): everybody sends each finished piece of five minutes once;
+       every report says from when to when he has pieces (hc), and who misses one asks for it ---------------- */
+    var sentTo = 0, gave = {}, askAt = 0, tries = {};
+    function slotOf(t) { return Math.floor(t / Days.SLOT); }
+    function give(k) { if (Date.now() - (gave[k] || 0) < 15000) return; gave[k] = Date.now(); publish({ i: me.id, n: me.name, t: Date.now(), hk: k, h: Days.piece(track, k) }); }
+    function slots() {
+        if (sim || !running || !track.length || !Net.online()) return; var t = Date.now(), last = slotOf(t - 4000) - 1;
+        if (!sentTo) sentTo = slotOf(track[0].t) - 1; if (sentTo < last) { if (last - sentTo > 1) sentTo = last - 1; give(++sentTo); }      // after a long dead spot only the latest: the others ask for the rest
+        if (t - askAt < 25000) return; askAt = t; var ask = [], from = slotOf(track[0].t);
+        Object.keys(people).forEach(function (id) {
+            var p = people[id]; if (id === me.id || !p.hc || ask.length > 3) return; var l = []; for (var k = Math.max(from, p.hc[0]); k <= p.hc[1] && l.length < 6; k++) { var q = id + '|' + k; if ((p.slots && p.slots[k]) || t < (k + 1) * Days.SLOT + 25000 || (tries[q] || 0) > 5) continue; tries[q] = (tries[q] || 0) + 1; l.push(k); }
+            if (l.length) ask.push([id, l]);
+        });
+        if (ask.length) publish({ i: me.id, n: me.name, t: t, ask: ask });
+    }
+    function pieces(m) {
+        if (Array.isArray(m.ask)) { var n = 0; m.ask.slice(0, 8).forEach(function (a) { if (!Array.isArray(a) || a[0] !== me.id || !Array.isArray(a[1]) || !track.length) return; a[1].slice(0, 6).forEach(function (k) { if (Number.isInteger(k) && k >= slotOf(track[0].t) && k < slotOf(Date.now())) setTimeout(function () { if (running) give(k); }, 200 + 350 * n++); }); }); return; }
+        var p = people[m.i]; if (!p || !Number.isInteger(m.hk) || Math.abs(m.hk - slotOf(Date.now())) > 200) return; var l = Days.unpiece(m.h, m.hk); if (l) (p.slots || (p.slots = {}))[m.hk] = l;
+    }
+    /* Somebody's whole way today, and counted from it */
+    function wayOf(p) { return Days.whole(p.trk || [], p.slots || {}); }
+    function counted(p) { if (sim || !p.trk) return p.count; var l = wayOf(p); return l.length > 5 ? Days.settle(Days.analyse(R, l), p.sum) : Days.settle(p.count, p.sum); }
     function sendMsg(code, mid, auto, own) { if (sim) return 'sim'; if (!running || !Net.online()) return 'offline'; var p = { i: me.id, n: me.name, t: Date.now(), q: code, mid: mid }; if (auto) p.a = 1; if (own) p.x = own; publish(p); setTimeout(function () { publish(p); }, 1500); if (auto) [8000, 25000].forEach(function (d) { setTimeout(function () { publish(p); }, d); }); return 'sent'; }
 
     /* ---------------- Marked as closed: by you or somebody of your group, until midnight ---------------- */
@@ -107,7 +132,7 @@
     function heard(id, name, f) {
         var p = people[id]; if (!p) p = people[id] = { id: id, count: Days.counter(R) };
         p.name = name; p.seen = f.t; p.st = p.count.feed(f); p.lat = f.lat; p.lon = f.lon;
-        if (id !== me.id) { var l = p.trk || (p.trk = []), z = l[l.length - 1]; if (!z || f.t - z.t > 12000) l.push({ t: f.t, lat: f.lat, lon: f.lon }); } return p;             // for the replay in the evening
+        if (id !== me.id) { var l = p.trk || (p.trk = []), z = l[l.length - 1]; if (!z || f.t - z.t > (sim ? 12000 : 3000)) l.push({ t: f.t, lat: f.lat, lon: f.lon }); } return p;             // for the replay in the evening
     }
     function lost(p, t) { return t - p.seen > (p.wait || 45000); }
     /* Nobody looks at the screen: draw nothing, only keep what the voice needs */
@@ -121,6 +146,10 @@
         idle = !((myFix.coords.speed || 0) > 1) && people[me.id] && people[me.id].st && people[me.id].st.mode !== 'lift'; var old = pace.gps;
         if (idle) { pace = pacer.feed({ x: lastPace.x, y: lastPace.y, t: Date.now(), acc: 0, speed: 0 }, null); if (pace.gps !== old) Sensors.pace(pace.gps); }
         if (Date.now() - lastSend > pace.send - 400) { Net.poke(); sendMine(); }
+    }
+    /* A browser stops when the phone is locked, the installed app does not. Say so once it is back. */
+    function slept() {
+        if (Native.on || sim || !running || document.hidden || !track.length) return; var g = Date.now() - track[track.length - 1].t; if (g > 90000) Msg.note(T('Dein Browser hat {n} Min. geschlafen', { n: UI.mins(g / 1000) }), T('Mit „Einstecken“ läuft die App in der Tasche weiter.'), 'wait');
     }
     function answer() { if (running && !sim && Date.now() - lastSend > 4000) { lastSend = Date.now(); setTimeout(sendMine, 300 + Math.random() * 1200); } }      // somebody new: do not let him wait for the next report
     function onFix(pos) {
@@ -348,7 +377,7 @@
     function syncWarp() { document.querySelectorAll('[data-warp]').forEach(function (b) { b.classList.toggle('on', +b.dataset.warp === warp); }); }
 
     /* ---------------- A day from start to end ---------------- */
-    function fresh() { people = {}; track = []; meet = null; etas = {}; way = null; follow = true; open = null; rs = null; chase = null; cs = null; lastOn = asked = 0; homeAt = null; homeSaid = 0; warned = ''; endAsk(false); Route.end(); $('livePick').hidden = true; if (liveMap) { liveMap.free(); liveMap.set({ pick: null, way: null, meet: null }); } }
+    function fresh() { people = {}; track = []; sentTo = askAt = 0; gave = {}; tries = {}; meet = null; etas = {}; way = null; follow = true; open = null; rs = null; chase = null; cs = null; lastOn = asked = 0; homeAt = null; homeSaid = 0; warned = ''; endAsk(false); Route.end(); $('livePick').hidden = true; if (liveMap) { liveMap.free(); liveMap.set({ pick: null, way: null, meet: null }); } }
     /* Android app: say what the position is for, in the app and right before the phone asks (Google Play insists).
        Only the button counts as a yes. Without one the day runs on, just without a position. */
     function gpsOn() { if (Native.on && document.documentElement.getAttribute('data-app') === 'android' && store('ski:place') !== '1') { $('placeOverlay').hidden = false; return true; } return Sensors.startGps(onFix, onGpsError); }
@@ -360,8 +389,9 @@
         if (pending) { var q = pending; pending = null; Route.go(R, q.stops, q.easy); render(); }
     }
     function stop() {
-        var demoRun = !!sim, t = now(), mine = people[me.id], others = Object.keys(people).filter(function (id) { return id !== me.id; }).map(function (id) { return Days.other(people[id].name, people[id].count); });
-        var ppl = Object.keys(people).filter(function (id) { return people[id].st; }).map(function (id) { return { name: people[id].name, me: id === me.id, c: people[id].count }; }), trk = Object.keys(people).filter(function (id) { return id !== me.id && people[id].trk; }).map(function (id) { return { name: people[id].name, pts: people[id].trk }; });
+        var demoRun = !!sim, t = now(), mine = people[me.id], cs = {}; Object.keys(people).forEach(function (id) { cs[id] = id === me.id ? people[id].count : counted(people[id]); });
+        var others = Object.keys(people).filter(function (id) { return id !== me.id; }).map(function (id) { return Days.other(people[id].name, cs[id]); });
+        var ppl = Object.keys(people).filter(function (id) { return people[id].st; }).map(function (id) { return { name: people[id].name, me: id === me.id, c: cs[id] }; }), trk = Object.keys(people).filter(function (id) { return id !== me.id && people[id].trk; }).map(function (id) { return { name: people[id].name, pts: wayOf(people[id]) }; });
         clearInterval(simTimer); simTimer = null; sim = null; running = false; Fall.stop(); $('simbar').hidden = true; Msg.clear(); Meet.hide(); wake();
         Sensors.stopGps(); Sensors.keepAwake(false); if (!demoRun) stopNet(); $('v-live').classList.remove('up'); document.body.classList.remove('riding');
         // counted from what is stored, so that the page of the day, the season and the awards say the same
@@ -377,7 +407,7 @@
     }
     /* Your own numbers while you are still out: the page of the day, up to this moment */
     function today() {
-        if (track.length < 6 || !people[me.id]) return; var c = people[me.id].count; c = Object.assign({}, c, { prof: c.prof.slice() }); var d = Days.make({ resort: R.key, pts: track, c: c, others: Object.keys(people).filter(function (id) { return id !== me.id; }).map(function (id) { return Days.other(people[id].name, people[id].count); }) });
+        if (track.length < 6 || !people[me.id]) return; var c = people[me.id].count; c = Object.assign({}, c, { prof: c.prof.slice() }); var d = Days.make({ resort: R.key, pts: track, c: c, others: Object.keys(people).filter(function (id) { return id !== me.id; }).map(function (id) { return Days.other(people[id].name, counted(people[id])); }) });
         openDay(d, !!sim, c);                                             // the same count as on the card, not worked out again
     }
     function drawDay() {
@@ -453,6 +483,8 @@
         if (!back) hist(v === 'home' ? 'home' : 'page');
     }
     function hist(w) { if (w === 'page' && !(history.state && history.state.gr)) history.pushState({ gr: 1 }, ''); }
+    document.addEventListener('visibilitychange', slept);
+    setTimeout(function () { var b = JSON.stringify(Season.line()); Days.known(); if (isView('home') && JSON.stringify(Season.line()) !== b) redraw(); }, 1200);      // days counted the old way
     Native.init({ idle: function () { return isView('home') && !isLive() && $('sum').hidden && $('joinView').hidden; }, invited: invited, back: function () { if (!$('placeOverlay').hidden) { placeNo(); return true; } if (!$('endOverlay').hidden || !$('qrOverlay').hidden || !$('crewOverlay').hidden || !$('homeOverlay').hidden) { $('endOverlay').hidden = $('qrOverlay').hidden = $('crewOverlay').hidden = $('homeOverlay').hidden = true; return true; } if (!(history.state && history.state.gr)) return false; history.back(); return true; }, awake: function () { if (running) { Net.calm(false); Net.poke(); render(); } } });
     window.addEventListener('popstate', function () {
         if (history.state && history.state.gr) return; var stay = true;
