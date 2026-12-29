@@ -153,7 +153,7 @@ var Resorts = (function () {
 
     /* from: [[node, seconds until there]] -> { t: seconds per node, by: edge that led there }
        weight(line): personal taste, makes slopes longer or shorter (demo) */
-    function reach(R, from, weight) {
+    function reach(R, from, weight, open) {                                // open: ignore what is marked as closed (looking back)
         var n = R.N.length, t = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), by = new Array(n), H = [];
         function push(i, c) { var k = H.length; H.push([c, i]); while (k) { var p = (k - 1) >> 1; if (H[p][0] <= H[k][0]) break; var z = H[p]; H[p] = H[k]; H[k] = z; k = p; } }
         function pop() {
@@ -165,7 +165,7 @@ var Resorts = (function () {
         while (H.length) {
             var q = pop(), i = q[1]; if (q[0] > t[i]) continue;
             R.E[i].forEach(function (e) {
-                var z = R.shut && e.by ? R.shut[e.by.id] ? Infinity : e.by.grp && R.shut[e.by.grp.id] ? 25 : 1 : 1; if (z === Infinity) return;      // marked as closed by the group: no lift, and a slope only if there is no other way out
+                var z = !open && R.shut && e.by ? R.shut[e.by.id] ? Infinity : e.by.grp && R.shut[e.by.grp.id] ? 25 : 1 : 1; if (z === Infinity) return;      // marked as closed by the group: no lift, and a slope only if there is no other way out
                 var c = q[0] + e.t * z * (weight && e.by ? weight(e.by) : 1); if (c < t[e.to]) { t[e.to] = c; prev[e.to] = i; by[e.to] = e; push(e.to, c); } });
         }
         return { t: t, prev: prev, by: by };

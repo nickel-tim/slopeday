@@ -62,6 +62,8 @@ var Native = (function () {
             .then(function (f) { return P.Share.share({ files: [f.uri] }); }).catch(gone);
     }
 
+    /* Display on while a video is made. Apps built before 29 December 2026 do not know it */
+    function awake(v) { if (P.Phone) quiet(P.Phone.awake({ on: !!v })); }
     /* Any file, in pieces: a video is too large for one message to the native side */
     async function shareFile(blob, name) {
         var STEP = 768 * 1024, f = null;                                   // a multiple of 3, so that the pieces can be joined
@@ -121,5 +123,5 @@ var Native = (function () {
     }
 
     return { on: on, away: function () { return away; }, base: function () { return on ? HOME : location.origin + location.pathname; }, gps: gps, pace: pace, stopGps: stopGps, settings: function () { return P.BackgroundGeolocation.openSettings(); },
-             apply: apply, booted: booted, build: function () { return build; }, ready: ready, notify: notify, buzz: buzz, speak: speak, shareLink: shareLink, sharePicture: sharePicture, shareFile: shareFile, motion: motion, bar: bar, invite: invite, init: init };
+             apply: apply, booted: booted, build: function () { return build; }, ready: ready, notify: notify, buzz: buzz, speak: speak, shareLink: shareLink, sharePicture: sharePicture, shareFile: shareFile, awake: awake, motion: motion, bar: bar, invite: invite, init: init };
 })();

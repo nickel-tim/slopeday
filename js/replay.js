@@ -3,7 +3,7 @@
  * ============================================================
  * Half a minute: the camera circles the mountain while the group skis its day. Hours in which nobody moves fly past.
  * Everything is drawn onto one canvas (720 x 1280): the map (js/skimap.js, js/terrain.js), then names of the resort, clock
- * and numbers. Sharing plays it once more and records that canvas; nothing leaves the phone before you share it.
+ * and numbers. Sharing draws it once more into a video file; nothing leaves the phone before you share it.
  *
  *   Replay.open({ R, d: day, others: [{ name, pts }], awards, demo })
  * ============================================================ */
@@ -66,35 +66,88 @@ var Replay = (function () {
 
     function play(done) {
         cancelAnimationFrame(raf); q.h = null; q.from = performance.now(); $('repAgain').hidden = true;
-        (function step(t) { if (!q) return; var s = (t - q.from) / 1000; draw(Math.max(0, s)); if (rec) $('repState').textContent = T('Video wird aufgenommen … {n} %', { n: Math.min(99, Math.round(100 * s / (SECS + END))) }); if (s < SECS + END) raf = requestAnimationFrame(step); else { $('repAgain').hidden = !!rec; if (done) done(); } })(q.from);
+        (function step(t) { if (!q) return; var s = (t - q.from) / 1000; draw(Math.max(0, s)); if (rec) $('repState').textContent = T('Video wird erstellt … {n} %', { n: Math.min(99, Math.round(100 * s / (SECS + END))) }); if (s < SECS + END) raf = requestAnimationFrame(step); else { $('repAgain').hidden = busy; if (done) done(); } })(q.from);
     }
     function open(o) {
-        close(); q = prepare(o); $('replay').hidden = false; $('repState').textContent = ''; $('repShare').hidden = !type();
+        close(); q = prepare(o); $('replay').hidden = false; $('repState').textContent = ''; $('repShare').hidden = !type() && !codecs();
         if (!map) { cv = $('repCanvas'); cv.width = W; cv.height = H; g = cv.getContext('2d', { alpha: false }); map = SkiMap.mount($('repMap'), { ratio: S, tilt: true, calm: true, light: true, reserve: function () { return [[0, 0, 0, 92], [0, 616, 0, 40]]; } }); }
         map.set({ resort: o.R, people: [], track: null, way: null, meet: null, pick: null });
         // the first picture needs the relief image
         setTimeout(function () { if (q) play(); }, 350);
     }
-    function close() { cancelAnimationFrame(raf); raf = 0; cancelled = true; if (rec) { var r = rec; rec = null; try { r.stop(); } catch (e) {} } q = null; $('replay').hidden = true; }
+    function close() { cancelAnimationFrame(raf); raf = 0; cancelled = true; job++; if (rec) { var r = rec; rec = null; try { r.stop(); } catch (e) {} } q = null; $('replay').hidden = true; }
 
-    /* ---- Recording. MP4 where the phone can (iPhone, newer Android), otherwise WebM ---- */
+    /* ---- The video ----
+       Drawn picture by picture and encoded by the phone (WebCodecs), not filmed while it plays: a slow phone needs longer but
+       the film stays smooth, and when the display goes off it waits and goes on afterwards. H.264 in MP4, which every
+       messenger takes. Phones without WebCodecs film the canvas as before. */
+    var FPS = 30, job = 0, busy = false, lock = null;
     function type() { if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null; return ['video/mp4;codecs=avc1.42E01F', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0] || null; }
-    function record() {
-        var t = type(); if (!q || rec || !t) return; var ext = t.indexOf('mp4') > 0 ? 'mp4' : 'webm'; chunks = []; cancelled = false;
-        try { rec = new MediaRecorder(cv.captureStream(30), { mimeType: t, videoBitsPerSecond: 6000000 }); } catch (e) { rec = null; $('repState').textContent = T('Dieses Handy kann hier kein Video aufnehmen.'); return; }
-        var r = rec; $('repShare').disabled = true; r.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-        r.onstop = function () { $('repShare').disabled = false; if (rec === r) rec = null; if (cancelled || !chunks.length) { $('repState').textContent = ''; return; } $('repAgain').hidden = false; deliver(new Blob(chunks, { type: t.split(';')[0] }), 'slopeday.' + ext); };
-        r.start(1000); play(function () { if (rec === r) r.stop(); });
+    function codecs() { return !!(window.VideoEncoder && window.VideoFrame); }
+    function say(s) { $('repState').textContent = s; }
+    function nap(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+    function shown() { return !document.hidden ? Promise.resolve() : new Promise(function (ok) { document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); ok(); } }); }); }
+    async function awake(on) {
+        if (window.Native && Native.on) Native.awake(on);
+        try { if (on && navigator.wakeLock && !document.hidden) lock = await navigator.wakeLock.request('screen'); else if (!on && lock) { lock.release(); lock = null; } } catch (e) {}
+    }
+    function script() { return window.Mp4Muxer ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'js/mp4-muxer.js'; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('mp4-muxer')); }; document.head.appendChild(s); }); }
+    async function configs() {
+        var l = []; for (var c of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.42001f']) for (var h of ['no-preference', 'prefer-software']) {
+            var o = { codec: c, width: W, height: H, bitrate: 6000000, framerate: FPS, hardwareAcceleration: h, avc: { format: 'avc' } };
+            try { if ((await VideoEncoder.isConfigSupported(o)).supported) l.push(o); } catch (e) {}
+        }
+        return l;
+    }
+    async function encode(o, mine) {
+        var mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: FPS }, fastStart: 'in-memory' }), bad = null, n = Math.round((SECS + END) * FPS), step = 1, t0 = 0;
+        var enc = new VideoEncoder({ output: function (c, m) { try { mux.addVideoChunk(c, m); } catch (e) { bad = bad || e; } }, error: function (e) { bad = bad || e; } }); q.h = null;
+        try {
+            enc.configure(o);
+            for (var i = 0, k = 0; i < n; i += step, k++) {
+                if (document.hidden) { await shown(); awake(true); } if (job !== mine || !q) throw new Error('closed'); if (bad) throw bad;
+                draw(i / FPS); var f = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(step * 1e6 / FPS) }); enc.encode(f, { keyFrame: k % 60 === 0 }); f.close();
+                if (k === 3) t0 = performance.now(); if (k === 15 && (performance.now() - t0) / 12 > 70) step = 2;          // a slow phone: 15 pictures a second
+                say(T('Video wird erstellt … {n} %', { n: Math.min(99, Math.round(100 * i / n)) }));
+                do await nap(0); while (enc.encodeQueueSize > 3 && !bad && job === mine);
+            }
+            await enc.flush(); if (bad) throw bad; mux.finalize(); return new Blob([mux.target.buffer], { type: 'video/mp4' });
+        } finally { try { if (enc.state !== 'closed') enc.close(); } catch (e) {} }
+    }
+    async function make() {
+        if (!q || busy) return; busy = true; var mine = ++job, why = ''; cancelled = false; ready = null; cancelAnimationFrame(raf); $('repShare').disabled = true; $('repAgain').hidden = true; say(T('Video wird erstellt … {n} %', { n: 0 })); awake(true);
+        try {
+            var b = null, l = []; if (codecs()) { try { await script(); l = await configs(); if (!l.length) why = 'H.264'; } catch (e) { why = e.message; } }
+            for (var i = 0; i < l.length && !b && job === mine; i++) { try { b = await encode(l[i], mine); } catch (e) { why = String(e && e.message || e); console.log('Video ' + l[i].codec + ' ' + l[i].hardwareAcceleration + ': ' + why); } }
+            if (job !== mine || !q) return;
+            if (!b) { try { b = await film(mine); } catch (e) { why = why || String(e && e.message || e); } } if (job !== mine || !q) return;
+            if (!b || b.size < 1000) { say(T('Das Video hat nicht geklappt.') + (why ? ' (' + why.slice(0, 80) + ')' : '')); return; }
+            window.Replay._last = b; await deliver(b, 'slopeday.' + (b.type.indexOf('mp4') > 0 ? 'mp4' : 'webm'));
+        } finally { busy = false; awake(false); $('repShare').disabled = false; $('repAgain').hidden = false; }
+    }
+    /* Without WebCodecs: play it once more and film the canvas */
+    function film(mine) {
+        return new Promise(function (ok, no) {
+            var t = type(); if (!t) { no(new Error(T('Dieses Handy kann hier kein Video aufnehmen.'))); return; } chunks = []; rec = new MediaRecorder(cv.captureStream(30), { mimeType: t, videoBitsPerSecond: 6000000 }); var r = rec;
+            r.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); }; r.onerror = function (e) { if (rec === r) rec = null; no(e.error || new Error('MediaRecorder')); };
+            r.onstop = function () { if (rec === r) rec = null; if (cancelled && job === mine) no(new Error(T('Der Bildschirm ist ausgegangen.'))); else ok(chunks.length && !cancelled ? new Blob(chunks, { type: t.split(';')[0] }) : null); };
+            r.start(1000); play(function () { if (rec === r) r.stop(); });
+        });
     }
     var ready = null;
-    function deliver(b, name) {
-        $('repState').textContent = ''; if (window.Native && Native.on) { Native.shareFile(b, name).catch(function () { $('repState').textContent = T('Teilen nicht möglich.'); }); return; }
-        ready = new File([b], name, { type: b.type }); if (navigator.canShare && navigator.canShare({ files: [ready] })) { $('repState').innerHTML = '<button class="btn me" id="repSend"><span>' + T('Video ist fertig: teilen') + '</span>' + UI.icon('arrow') + '</button>'; return; }      // a browser only opens the share sheet right after a tap
-        var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000); $('repState').textContent = T('Video gespeichert.');
+    async function deliver(b, name) {
+        ready = new File([b], name, { type: b.type }); var btn = '<button class="btn me" id="repSend"><span>' + T('Video ist fertig: teilen') + '</span>' + UI.icon('arrow') + '</button>';
+        if (window.Native && Native.on || navigator.canShare && navigator.canShare({ files: [ready] })) { $('repState').innerHTML = btn; if (window.Native && Native.on) await send(); return; }      // a browser only opens the share sheet right after a tap
+        var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 4000); say(T('Video gespeichert.'));
+    }
+    async function send() {
+        if (!ready) return; var f = ready;
+        try { if (window.Native && Native.on) await Native.shareFile(f, f.name); else await navigator.share({ files: [f] }); }
+        catch (e) { if (e && e.name === 'AbortError') return; $('repState').insertAdjacentHTML('beforeend', '<p class="note">' + T('Teilen nicht möglich.') + ' ' + UI.escapeHtml(String(e && e.message || e).slice(0, 90)) + '</p>'); }
     }
     function init() {
-        $('repClose').onclick = close; $('repAgain').onclick = function () { play(); }; $('repShare').onclick = record;
-        $('repState').addEventListener('click', function (e) { if (e.target.closest('#repSend') && ready) navigator.share({ files: [ready] }).then(function () { $('repState').textContent = ''; }, function () {}); });
+        $('repClose').onclick = close; $('repAgain').onclick = function () { if (!busy) play(); }; $('repShare').onclick = make;
+        $('repState').addEventListener('click', function (e) { var n = e.target.closest('#repSend'); if (!n) return; n.disabled = true; send().then(function () { n.disabled = false; }); });
         document.addEventListener('visibilitychange', function () { if (document.hidden && rec) { cancelled = true; try { rec.stop(); } catch (e) {} } });
     }
     return { init: init, open: open, close: close, isOpen: function () { return !!q; }, _draw: function (t) { cancelAnimationFrame(raf); draw(t); }, _q: function () { return q; } };

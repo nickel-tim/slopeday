@@ -37,8 +37,8 @@ var Summary = (function () {
             return '<div class="srow run"><span><b>' + (q.g.slice(0, 5).map(function (g) { return g.ref ? UI.badge(g, true) : ''; }).join('') || T('Abseits der Pisten')) + '</b><small class="num">' + UI.clock(q.t) + ', ' + I18n.num(q.dist / 1000, 1) + ' km' + (q.ms > 20000 ? ', ' + T('{n} km/h im Schnitt', { n: Math.round(q.dist / q.ms * 3600) }) : '') + '</small></span><div><b class="num">' + UI.thou(q.drop) + ' m</b>' + (runs.length > 2 && q.drop === far ? '<small class="best">' + T('Längste') + '</small>' : '') + '</div></div>';
         }), 4, T('Alle {n} Abfahrten', { n: runs.length })));
         if (d.others.length) {
-            var all = d.others.concat([{ me: true, name: T('Du'), drop: c.drop }]).sort(function (a, b) { return b.drop - a.drop; }), mx = Math.max(1, all[0].drop);
-            o.push('<h2>' + T('Die Gruppe') + '</h2>' + all.map(function (q) { return '<div class="wind' + (q.me ? ' me' : '') + '"><span>' + esc(q.name) + '</span><i style="width:' + Math.round(100 * q.drop / mx) + '%"></i><span class="num">' + UI.thou(q.drop) + ' m</span></div>'; }).join(''));
+            var all = d.others.concat([{ me: true, name: T('Du'), drop: c.drop, km: c.dist / 1000 }]).sort(function (a, b) { return b.drop - a.drop; }), mx = Math.max(1, all[0].drop);
+            o.push('<h2>' + T('Die Gruppe') + '</h2>' + all.map(function (q) { return '<div class="wind' + (q.me ? ' me' : '') + '"><span>' + esc(q.name) + '</span><i style="width:' + Math.round(100 * q.drop / mx) + '%"></i><span class="num">' + UI.thou(q.drop) + ' m' + (q.km !== undefined ? '<small>' + I18n.num(q.km, 1) + ' km</small>' : '') + '</span></div>'; }).join(''));
         }
         var sl = Object.keys(c.slopes).map(function (k) { return c.slopes[k]; }).filter(function (q) { return q.d > 250; }).sort(function (a, b) { return b.d - a.d; });
         if (sl.length) {
@@ -53,6 +53,7 @@ var Summary = (function () {
             var own = lw.pairs.filter(function (q) { return q.me; }), rest = lw.pairs.filter(function (q) { return !q.me; }), row = function (q) { return '<div class="srow pair"><span><b>' + (q.me ? T('Du und {n}', { n: esc(q.b) }) : T('{a} und {b}', { a: esc(q.a), b: esc(q.b) })) + '</b><small class="num">' + T('{n} Min. zusammen', { n: UI.mins(q.ms / 1000) }) + '</small></span><div><b class="num">' + q.n + '×</b></div></div>'; };
             o.push('<h2>' + T('Zusammen im Lift') + '</h2>' + own.map(row).join('') + (lw.alone ? '<div class="srow pair"><span><b>' + T('Du allein') + '</b></span><div><b class="num">' + lw.alone + '×</b></div></div>' : '') + (own.length ? fold(rest.map(row), 0, T('Und die anderen')) : rest.map(row).join('')));
         }
+        if (c.gapMs > 180000) o.push('<p class="note">' + T('Für {n} Min. fehlt der Standort. Dort zählt der kürzeste Weg über Pisten und Lifte.', { n: UI.mins(c.gapMs / 1000) }) + '</p>');
         o.push('<h2>' + T('Zeit') + '</h2><div class="srow"><span><b>' + T('Auf der Piste') + '</b></span><div><b class="num">' + UI.hours(c.skiMs) + '</b></div></div><div class="srow"><span><b>' + T('Im Lift') + '</b></span><div><b class="num">' + UI.hours(c.liftMs) + '</b></div></div><div class="srow"><span><b>' + T('Pause') + '</b></span><div><b class="num">' + UI.hours(c.restMs) + '</b></div></div>');
         return o.join('');
     }

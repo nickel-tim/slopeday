@@ -5,7 +5,7 @@
  *   node app/bundle.mjs --site    -> update/app.zip and update/app.json, fetched by installed apps to update
  *                                    themselves. Cloudflare runs this with every deploy (wrangler.jsonc: build).
  * Both have the same content and the same version, which is a fingerprint of that content.
- * Needs nothing but Node. For the tests in app/check: --check, --mark <text>, --broken, --from <address>.
+ * Needs nothing but Node. For the tests in app/check: --check, --check-video, --mark <text>, --broken, --from <address>.
  */
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { createHash } from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const app = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(app), arg = n => { const i = process.argv.indexOf(n); return i < 0 ? null : process.argv[i + 1] || ''; }, flag = n => process.argv.includes(n);
@@ -21,6 +21,7 @@ files.set('icon.png', fs.readFileSync(path.join(root, 'icon.png')));
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'); const first = '<script src="js/native.js"></script>'; if (html.split(first).length !== 2) throw new Error('index.html: native.js not found');
 let before = '<script src="js/capacitor.js"></script>\n';
 if (flag('--check')) { files.set('js/drive.js', Buffer.from(fs.readFileSync(path.join(app, 'check/drive.js'), 'utf8').replace('SLOPEDAY-CHECK-SECRET', process.env.CHECK_SECRET))); before = '<script src="js/drive.js"></script>\n' + before; }
+if (flag('--check-video')) { files.set('js/drive.js', fs.readFileSync(path.join(app, 'check/drive-video.js'))); before = '<script src="js/drive.js"></script>\n' + before; }
 if (arg('--from')) { const s = files.get('js/native.js').toString(), a = "HOME + 'update/'"; if (s.split(a).length !== 2) throw new Error('native.js: update address not found'); files.set('js/native.js', Buffer.from(s.replace(a, JSON.stringify(arg('--from'))))); }
 if (arg('--mark')) before += '<!-- ' + arg('--mark') + ' -->\n';
 if (flag('--broken')) files.set('js/app.js', Buffer.from('this is not JavaScript('));

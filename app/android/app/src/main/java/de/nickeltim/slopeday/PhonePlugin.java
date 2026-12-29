@@ -77,6 +77,17 @@ public class PhonePlugin extends Plugin {
     private long lastBlow = 0, lastStir = 0;
 
     /** Fall detection (js/fall.js): reports hard blows and whether the phone is being moved, also with the screen off. */
+    /* Keeps the display on while a video is made (js/replay.js) */
+    @PluginMethod
+    public void awake(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            if (on) getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            call.resolve();
+        });
+    }
+
     @PluginMethod
     public void motionStart(PluginCall call) {
         SensorManager m = (SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE);

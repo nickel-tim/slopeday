@@ -420,3 +420,4 @@ body[data-view="lobby"]:has(#net:not([hidden])) #v-lobby { padding-top: calc(var
 .aperol svg { flex: none; width: 48px; height: 64px; fill: none; stroke: #0b0d0f; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .aperol .ad { fill: #e8420c; stroke: none; } .aperol .as { fill: #ffd166; }
 .aperol b { display: block; font-size: 24px; line-height: 1.1; font-weight: 600; letter-spacing: -.03em; } .aperol small { display: block; margin-top: 5px; font-size: 16px; line-height: 1.3; }
 html[data-app]:not([data-testapp]) .aperol { display: none; }
+.wind .num small { display: block; margin-top: 1px; font-size: 14px; color: var(--mut); }
