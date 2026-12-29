@@ -124,7 +124,7 @@
 
     <!-- All ski days -->
     <section class="view scroll" id="v-days">
-        <div class="vhead"><h1 id="daysTitle"></h1><button class="x" data-go="home" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="vhead"><h1 id="daysTitle"></h1><button class="x" id="daysClose" data-go="home" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div id="season"></div>
         <div id="dayList"></div>
         <button class="row savehint" data-go="account" hidden><span>Skitage sichern</span><b class="mut">für das nächste Handy</b></button>
@@ -163,11 +163,13 @@
     <!-- Profile -->
     <section class="view scroll" id="v-more">
         <div class="vhead"><div><h1 id="meTitle"></h1><div class="sub1">so sehen dich die anderen</div></div><button class="x" data-go="home" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-        <label class="field" for="inName"><span>Name</span><input type="text" id="inName" maxlength="14" placeholder="Dein Name" autocomplete="off"></label>
+        <button class="mecard" id="meStats" data-go="days"></button>
+        <label class="field" for="inName"><span>Name</span><input type="text" id="inName" maxlength="24" placeholder="Dein Name" autocomplete="off"></label>
         <div class="field"><span>Hell oder dunkel</span><div class="tabs" id="btnTheme" role="group" aria-label="Darstellung"><button data-th="auto">Auto</button><button data-th="sun">Hell</button><button data-th="dark">Dunkel</button></div></div>
         <div class="field"><span>Sprache</span><div class="tabs" id="btnLang" role="group" aria-label="Sprache"><button data-lang="de">Deutsch</button><button data-lang="en">English</button></div></div>
         <button class="switchrow" id="btnFall" aria-pressed="false"><span><b>Sturzerkennung (Test)</b><small>Fragt nach einem harten Sturz, ob alles okay ist. Antwortest du nicht, ruft die App deine Gruppe.</small></span><i class="switch"></i></button>
         <button class="row" id="accRow" data-go="account" hidden><span>Konto</span><b class="mut" id="accLine"></b></button>
+        <a class="aperol" id="btnAperol" role="button" tabindex="0" target="_blank" rel="noopener"><svg viewBox="0 0 48 64" aria-hidden="true"><path class="ag" d="M8 12h32c0 14-5 24-16 24S8 26 8 12zM24 36v20M14 58h20"/><path class="ad" d="M10.2 18h27.6C36.500 27 32 33.500 24 33.500S11.500 27 10.200 18z"/><circle class="as" cx="37" cy="12" r="8"/><path class="al" d="M37 4v16M29 12h16M31.300 6.300l11.400 11.400M42.700 6.300L31.300 17.700M16 24.500v.01M23 28v.01M28 23v.01M29 6L23 26"/></svg><span><b>Send me an Aperol</b><small>Slopeday ist kostenlos. Gefällt’s dir, freu ich mich über einen Aperol.</small></span></a>
         <h2>Gut zu wissen</h2>
         <details class="fold"><summary>So funktioniert es</summary><div class="note">
             <p>Wähle dein Skigebiet und tippe auf „Skitag starten“. Schick den anderen den Link. Wer ihn öffnet, ist dabei, ohne Konto.</p>
@@ -176,7 +178,9 @@
             <p>„3D“ auf der Karte stellt den Berg auf. Zwei Finger nach oben oder unten kippen ihn, eine Drehung dreht ihn.</p>
             <p>„Route“ plant deinen Tag: Tippe Lifte, Pisten und Hütten an. Unterwegs zeigt und sagt dir die App, wo es weitergeht. Fährst du woanders, rechnet sie neu.</p>
             <p>Tippe auf einen Namen und dann auf „Hinführen“: Die App zeigt dir den Weg, auch wenn die Person weiterfährt.</p>
-            <p>„Treffpunkt“ schlägt vor, wo alle am schnellsten sind, und zeigt jedem den Weg über Pisten und Lifte.</p></div></details>
+            <p>„Treffpunkt“ schlägt vor, wo alle am schnellsten sind, und zeigt jedem den Weg über Pisten und Lifte.</p>
+            <p>„Nachricht“ geht an alle: mit einem Tipp oder selbst geschrieben.</p>
+            <p>„Du“ unter der Karte zeigt deinen Tag bis jetzt. Alle Tage zusammen stehen unter „Deine Statistik“.</p></div></details>
         <details class="fold"><summary>Handy in der Tasche</summary><div class="note"><p class="inapp">Sperr das Handy und steck es ein. Die Gruppe sieht dich weiter, und Nachrichten kommen als Mitteilung an.</p><p class="inweb">Ist der Bildschirm aus, bekommt der Browser keinen Standort mehr. Tippe vor der Abfahrt auf „Einstecken“: Der Bildschirm wird schwarz und reagiert nicht auf Berührungen, bleibt aber an.</p><p>Kälte leert den Akku. Trag das Handy am Körper.</p></div></details>
         <details class="fold"><summary>Sturzerkennung</summary><div class="note"><p>Sie ist ein Versuch und kein Rettungssystem: Sie kann einen Sturz übersehen oder ohne Grund fragen. Sie ruft nie die Bergrettung, nur deine Gruppe, und braucht dafür Netz.</p><p class="inweb">Im Browser arbeitet sie nur, solange der Bildschirm an ist.</p><p class="inapp">In der App arbeitet sie auch bei gesperrtem Handy und braucht etwas mehr Akku. Fehlt deiner App dafür noch das Update, arbeitet sie nur bei eingeschaltetem Bildschirm.</p></div></details>
         <details class="fold"><summary>Standort und Datenschutz</summary><div class="note"><p>Dich sieht nur deine Gruppe, und nur bis du den Skitag beendest. Positionen verlassen das Handy verschlüsselt. Der Schlüssel steht hinter dem # des Gruppenlinks und geht nie an einen Server.</p><p>Skitage liegen nur auf diesem Handy, außer du legst ein Konto an.</p><p>Für den Tag in 3D merkt sich dein Handy die Wege der Gruppe von den letzten fünf Skitagen. Deine Gruppe erfährt außerdem, welche Pisten du insgesamt gesammelt hast, ohne Datum.</p></div></details>
@@ -195,9 +199,12 @@
     <div class="mftop"><span id="mfIcon"></span><h1 id="mfTitle"></h1><p id="mfText"></p></div>
     <div id="mfActs"></div>
 </div>
-<div id="msgPanel" class="page" role="dialog" aria-modal="true" aria-label="Nachricht an die Gruppe" hidden>
+<div id="msgPanel" class="page scroll" role="dialog" aria-modal="true" aria-label="Nachricht an die Gruppe" hidden>
     <div class="vhead"><h1>An alle</h1><button class="x" id="msgClose" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <form class="ownmsg" id="msgForm"><input type="text" id="msgText" maxlength="60" placeholder="Eigene Nachricht" aria-label="Eigene Nachricht" autocomplete="off" enterkeyhint="send"><button class="sendbtn" aria-label="Senden"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+    <div class="ownlist hscroll" id="msgOwn" hidden></div>
     <div class="msggrid" id="msgGrid"></div>
+    <div class="msglog" id="msgLog" hidden></div>
 </div>
 
 <!-- Choose a meeting point -->
@@ -252,7 +259,7 @@
 <div id="joinView" class="page join" role="dialog" aria-modal="true" aria-label="Einladung" hidden>
     <div class="joinart" id="joinArt"></div>
     <div class="joinform"><h1 id="joinTitle"></h1><p class="lead" id="joinLead"></p>
-        <label for="joinName">Wie heißt du?</label><input type="text" id="joinName" maxlength="14" placeholder="Dein Name" autocomplete="nickname">
+        <label for="joinName">Wie heißt du?</label><input type="text" id="joinName" maxlength="24" placeholder="Dein Name" autocomplete="nickname">
         <button class="btn me" id="btnJoin"><span>Mitfahren</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <div class="note">Deinen Standort sieht nur diese Gruppe, bis du den Skitag beendest.</div></div>
 </div>

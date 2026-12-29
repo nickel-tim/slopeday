@@ -27,7 +27,7 @@ var Replay = (function () {
     function smooth(a, r) { var o = [], s = 0, n = 0; for (var i = 0; i < a.length + r; i++) { if (i < a.length) { s += a[i]; n++; } if (i - 2 * r - 1 >= 0) { s -= a[i - 2 * r - 1]; n--; } if (i >= r) o.push(s / n); } return o; }
 
     function prepare(o) {
-        var R = o.R, pts = Days.points(o.d), t0 = pts[0].t, t1 = pts[pts.length - 1].t, n = Math.max(20, Math.ceil((t1 - t0) / 1000 / STEP)), P = [{ me: true, name: T('Du'), s: sample(R, pts, t0, n) }].concat((o.others || []).filter(function (x) { return x.pts.length > 5; }).map(function (x) { return { name: x.name, s: sample(R, x.pts, t0, n) }; }));
+        var R = o.R, pts = Days.points(o.d), t0 = pts[0].t, t1 = pts[pts.length - 1].t, n = Math.max(20, Math.ceil((t1 - t0) / 1000 / STEP)), P = [{ me: true, name: T('Du'), s: sample(R, pts, t0, n) }].concat((o.others || []).filter(function (x) { return x.pts.length > 5; }).map(function (x) { return { name: UI.short(x.name), s: sample(R, x.pts, t0, n) }; }));
         // how much film every moment gets: pauses hardly any
         var w = [], cx = [], cy = [], ex = [], i;
         for (i = 0; i < n; i++) {

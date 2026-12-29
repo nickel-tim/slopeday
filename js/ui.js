@@ -6,6 +6,7 @@ var UI = (function () {
     'use strict';
 
     var ICON = {
+        chat: 'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 11v.01M12 11v.01M16 11v.01',
         wait: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2', danger: 'M12 4L3 20h18zM12 10v4.5M12 17v.01',
         drink: 'M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10.5h2a2 2 0 0 1 0 4.5h-2M8.5 3v2.5M12.5 3v2.5',
         where: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5', last: 'M4 5l7 7-7 7M12 5l7 7-7 7', flag: 'M6 21V4h12l-3 4 3 4H6',
@@ -17,6 +18,10 @@ var UI = (function () {
     };
     function icon(k) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICON[k] + '"/></svg>'; }
     function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    /* What somebody calls himself: up to 24 characters (emojis stay whole). short(): for the map and the video, "Maximilian M." */
+    function nick(s) { return Array.from(String(s === null || s === undefined ? '' : s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 24).join('').trim(); }
+    function short(s) { var l = Array.from(s); if (l.length <= 15) return s; var w = s.split(' '), a = Array.from(w[0]); return w.length > 1 && a.length <= 13 ? w[0] + ' ' + Array.from(w[w.length - 1])[0] + '.' : l.slice(0, 13).join('') + '…'; }
 
     /* 1.655: with a point in German, a comma in English */
     function thou(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, I18n.lang() === 'de' ? '.' : ','); }
@@ -42,5 +47,9 @@ var UI = (function () {
     var PAGES = { hilfe: 'help', datenschutz: 'privacy', 'konto-loeschen': 'delete-account', impressum: 'imprint' };
     function page(k) { return (window.Native && Native.on ? 'https://slopeday.nickeltim.de' : '') + '/' + (I18n.lang() === 'en' ? PAGES[k] : k); }
 
-    return { page: page, icon: icon, escapeHtml: esc, thou: thou, dist: dist, mins: mins, hours: hours, clock: clock, together: together, day: day, kind: kind, color: color, badge: badge, label: label, net: net };
+    /* "Send me an Aperol": the PayPal.Me link goes in here, e.g. 'https://paypal.me/name/6EUR'. Empty: the button only says thanks.
+       Apple and Google do not allow such a link in their stores, so the installed app shows the button only in the test build (css: .aperol). */
+    var APEROL = '';
+
+    return { nick: nick, short: short, aperol: APEROL, page: page, icon: icon, escapeHtml: esc, thou: thou, dist: dist, mins: mins, hours: hours, clock: clock, together: together, day: day, kind: kind, color: color, badge: badge, label: label, net: net };
 })();

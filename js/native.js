@@ -113,7 +113,7 @@ var Native = (function () {
     function invite(u) { var m = String(u || '').match(/#(k=[^\s]{20,})/); return m ? m[1] : null; }
 
     function init(o) {                                                   // o: { invited(hash), back() -> true if there was something to close, awake() }
-        if (!on) return; var left = 0;
+        if (!on) return; var left = 0; quiet(P.App.getInfo().then(function (i) { if (/\.test$/.test(i.id)) document.documentElement.setAttribute('data-testapp', '1'); }));
         P.App.addListener('backButton', function () { if (!o.back()) P.App.minimizeApp(); });
         P.App.addListener('appUrlOpen', function (e) { var h = invite(e && e.url); if (h) o.invited(h); });
         quiet(P.App.getLaunchUrl().then(function (e) { var h = invite(e && e.url); if (h) o.invited(h); }));

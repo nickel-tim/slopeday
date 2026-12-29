@@ -302,7 +302,7 @@ html:not([data-app]) .inapp, html[data-app] .inweb { display: none !important; }
 .who em.ln { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
 
 /* Account */
-.switchrow { width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; min-height: 60px; padding: 18px 0; } .switchrow > span { flex: 1; } .switchrow b { display: block; font-size: 18px; font-weight: 550; } .switchrow small { display: block; font-size: 15px; line-height: 1.4; color: var(--mut); margin-top: 3px; }
+.switchrow { flex: none; width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; min-height: 60px; padding: 18px 0; } .switchrow > span { flex: 1; } .switchrow b { display: block; font-size: 18px; font-weight: 550; } .switchrow small { display: block; font-size: 15px; line-height: 1.4; color: var(--mut); margin-top: 3px; }
 #accRoot .lead { margin-bottom: 18px; } #accRoot .btn { width: 100%; margin: 8px 0 14px; } #accRoot .btn[disabled] { opacity: .5; } .accmsg { margin: 0 0 18px; padding: 14px 18px; border-radius: 20px; background: var(--card); font-size: 17px; line-height: 1.4; } .accmsg.err { color: var(--warn); }
 .savehint { margin-top: 24px; } .dayrow.wait { opacity: .5; }
 #usersRoot .btn { width: 100%; margin: 18px 0 10px; } .urow { padding: 14px 0; border-top: 1px solid var(--line); } .urow b { display: block; font-size: 18px; } .urow span { display: block; font-size: 16px; overflow-wrap: anywhere; } .urow small { display: block; font-size: 15px; color: var(--mut); }
@@ -396,3 +396,27 @@ body[data-view="lobby"]:has(#net:not([hidden])) #v-lobby { padding-top: calc(var
 #placeOverlay .lead { margin-bottom: 12px; }
 #placeOverlay .gap { margin-bottom: 22px; }
 #placeOverlay .plain { display: block; text-align: center; padding: 16px 0 0; font-size: 15px; color: inherit; text-underline-offset: 3px; }
+
+/* ---------------- Own messages, own numbers, Aperol ---------------- */
+#msgPanel.scroll { overflow-y: auto; }
+.ownmsg { display: flex; align-items: center; gap: 10px; margin: 0 -8px 12px; padding: 6px 6px 6px 22px; border-radius: 34px; background: var(--card); }
+.ownmsg input[type=text] { flex: 1; min-width: 0; min-height: 52px; border: 0; font-size: 20px; } .ownmsg input:focus { outline: 0; } .ownmsg:focus-within { box-shadow: 0 0 0 2px var(--ink); }
+.sendbtn { flex: none; width: 52px; height: 52px; border-radius: 26px; background: var(--me); color: var(--onme); display: flex; align-items: center; justify-content: center; } .sendbtn:active { opacity: .75; }
+.ownlist { display: flex; gap: 8px; overflow-x: auto; margin: 0 -24px 12px; padding: 0 16px; scrollbar-width: none; } .ownlist::-webkit-scrollbar { display: none; }
+.ownlist button { flex: none; max-width: 76vw; min-height: 48px; padding: 0 18px; border-radius: 24px; border: 1.5px solid var(--ink); font-size: 17px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#msgPanel .msggrid { grid-template-rows: repeat(3, minmax(104px, 17dvh)); } #msgPanel .msggrid button { padding: 16px 18px; }
+.mline { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 18px; } .mline span { min-width: 0; overflow-wrap: anywhere; } .mline b { font-weight: 600; } .mline small { flex: none; font-size: 15px; color: var(--mut); }
+.msgi > span { min-width: 0; overflow-wrap: anywhere; }
+.who b { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wind { grid-template-columns: 108px 1fr 74px; }
+.mecard { flex: none; width: calc(100% + 16px); margin: 0 -8px 18px; padding: 16px 20px 18px; border-radius: 28px; background: var(--card); text-align: left; } .mecard:active { opacity: .8; }
+.mecard em { display: flex; justify-content: space-between; align-items: center; font-style: normal; font-size: 18px; font-weight: 600; } .mecard > small { display: block; margin-top: 4px; font-size: 16px; color: var(--mut); }
+.mecard div { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin-top: 12px; } .mecard b { display: block; font-size: 30px; line-height: 1; font-weight: 500; letter-spacing: -.04em; } .mecard span small { display: block; margin-top: 5px; font-size: 15px; color: var(--mut); }
+#season .sumgrid { row-gap: 20px; }
+.daybars { display: flex; align-items: flex-end; gap: 4px; height: 132px; } .daybars button { flex: 1; max-width: 60px; height: 100%; display: flex; align-items: flex-end; } .daybars i { display: block; width: 100%; border-radius: 5px; background: var(--ink); } .daybars .top i { background: var(--me); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.barends { display: flex; justify-content: space-between; margin-top: 8px; font-size: 15px; color: var(--mut); }
+#season .mix + .note { margin-bottom: 0; }
+.aperol { flex: none; display: flex; align-items: center; gap: 16px; margin: 22px -8px 0; padding: 16px 20px; border-radius: 28px; background: #ff8a2b; color: #0b0d0f; text-decoration: none; cursor: pointer; } .aperol:active { opacity: .85; }
+.aperol svg { flex: none; width: 48px; height: 64px; fill: none; stroke: #0b0d0f; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .aperol .ad { fill: #e8420c; stroke: none; } .aperol .as { fill: #ffd166; }
+.aperol b { display: block; font-size: 24px; line-height: 1.1; font-weight: 600; letter-spacing: -.03em; } .aperol small { display: block; margin-top: 5px; font-size: 16px; line-height: 1.3; }
+html[data-app]:not([data-testapp]) .aperol { display: none; }

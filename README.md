@@ -106,3 +106,7 @@ Ein Push auf den Branch `apps` baut beide Apps. Von Hand gestartet (Actions > Ap
 Texte in `tools/pages.py`, Name und Adresse in `tools/owner.json`. `python3 tools/pages.py` schreibt daraus die acht Seiten (deutsch und englisch). Ändert sich, welche Daten die App nutzt oder an wen sie gehen, zuerst dort anpassen und das Datum hochsetzen.
 
 Für die Stores: Datenschutz `/datenschutz` (`/privacy`), Support `/hilfe` (`/help`), Konto löschen `/konto-loeschen` (`/delete-account`).
+
+## Aperol-Knopf
+
+Der Link steht in `js/ui.js` (`APEROL`), zum Beispiel `https://paypal.me/name`. Solange er leer ist, bedankt sich der Knopf nur. Apple und Google erlauben solche Links in Store-Apps nicht ohne Weiteres, deshalb zeigen ihn nur die Website und die Test-App (`de.nickeltim.slopeday.test`).

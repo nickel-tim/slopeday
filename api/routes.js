@@ -84,7 +84,7 @@ async function verify(c) {
     if (!safeEqual(row.hash, hash)) { c.run('UPDATE codes SET tries = tries + 1 WHERE id = ?', row.id); throw bad('Der Code stimmt nicht.', { code: 'wrong' }); }
     c.run("UPDATE codes SET hash = '' WHERE email = ?", email);            // used up; the rows stay for the limits above
     let acc = c.one('SELECT * FROM accounts WHERE email = ?', email); const created = !acc;
-    if (!acc) c.run('INSERT INTO accounts(id, email, name, created, seen, unsub, lang) VALUES(?,?,?,?,?,?,?)', randomId(12), email, cleanText(c.body.name, 14) || 'Gast', c.now, c.now, randomId(18), c.body.lang === 'en' ? 'en' : 'de');
+    if (!acc) c.run('INSERT INTO accounts(id, email, name, created, seen, unsub, lang) VALUES(?,?,?,?,?,?,?)', randomId(12), email, cleanText(c.body.name, 24) || 'Gast', c.now, c.now, randomId(18), c.body.lang === 'en' ? 'en' : 'de');
     if (c.body.news === true) c.run('UPDATE accounts SET news_at = COALESCE(news_at, ?), news_text = ? WHERE email = ?', c.now, NEWS_TEXT, email);
     acc = c.one('SELECT * FROM accounts WHERE email = ?', email);
     c.run('INSERT INTO devices(pubkey, account, label, created) VALUES(?,?,?,?) ON CONFLICT(pubkey) DO UPDATE SET account = excluded.account', c.key, acc.id, cleanText(c.body.label, 20), c.now);
@@ -96,7 +96,7 @@ const view = (c, a) => ({ email: a.email, name: a.name, since: a.created, news: 
 function me(c) { return { account: view(c, c.acc) }; }
 function change(c) {
     const b = c.body;
-    if (b.name !== undefined) c.run('UPDATE accounts SET name = ? WHERE id = ?', cleanText(b.name, 14) || c.acc.name, c.acc.id);
+    if (b.name !== undefined) c.run('UPDATE accounts SET name = ? WHERE id = ?', cleanText(b.name, 24) || c.acc.name, c.acc.id);
     if (b.lang === 'de' || b.lang === 'en') c.run('UPDATE accounts SET lang = ? WHERE id = ?', b.lang, c.acc.id);
     if (b.news === true && !c.acc.news_at) c.run('UPDATE accounts SET news_at = ?, news_text = ? WHERE id = ?', c.now, NEWS_TEXT, c.acc.id);
     if (b.news === false) c.run('UPDATE accounts SET news_at = NULL, news_text = NULL WHERE id = ?', c.acc.id);

@@ -23,7 +23,7 @@ var Crew = (function () {
     /* names: who was there today, without you */
     function met(id, key, res, names) {
         if (!id || !names.length) return; var l = read(), c = l.filter(function (q) { return q.id === id; })[0]; if (!c) { c = { id: id, k: key, name: '', who: [], last: 0, res: res, col: {} }; l.push(c); }
-        c.last = Date.now(); c.res = res; names.forEach(function (n) { n = String(n).slice(0, 14); if (c.who.indexOf(n) < 0) c.who.push(n); }); c.who = c.who.slice(-12);
+        c.last = Date.now(); c.res = res; names.forEach(function (n) { n = UI.nick(n); c.who = c.who.filter(function (o) { return !(o.length > 12 && o.length <= 14 && n !== o && n.indexOf(o) === 0); }); if (c.who.indexOf(n) < 0) c.who.push(n); }); c.who = c.who.slice(-12);
         write(l.sort(function (a, b) { return b.last - a.last; }).slice(0, MAX));
     }
     function names(c) { return c.who.length > 3 ? T('{a} und {n} weitere', { a: c.who.slice(0, 2).join(', '), n: c.who.length - 2 }) : c.who.join(', '); }
