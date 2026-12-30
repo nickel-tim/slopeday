@@ -1,0 +1,6 @@
+  de.nickeltim.slopeday.test:
+    ID: b6c232a9-731b-40d3-8021-f01ad7d82010
+    Signatures: [D7:D8:C5:7B:63:BB:80:11:37:4D:C2:7B:20:1F:66:1F:07:1C:7A:80:91:BE:EA:73:3C:F9:AF:84:F3:8F:F5:20]
+    Domain verification state:
+      slopeday.nickeltim.de: verified
+      slopeday.de: verified

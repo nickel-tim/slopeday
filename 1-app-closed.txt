@@ -1,0 +1,8 @@
+Starting: Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://slopeday.de/... }
+Status: ok
+LaunchState: COLD
+Activity: de.nickeltim.slopeday.test/de.nickeltim.slopeday.MainActivity
+TotalTime: 5975
+WaitTime: 6063
+Complete
+    topResumedActivity=ActivityRecord{23a94d4 u0 de.nickeltim.slopeday.test/de.nickeltim.slopeday.MainActivity t8}
