@@ -20,7 +20,7 @@
 var Days = (function () {
     'use strict';
 
-    var IDX = 'ski:days', PFX = 'ski:day:', STEP_M = 20, GAP_MS = 40000, VER = 2;
+    var IDX = 'ski:days', PFX = 'ski:day:', STEP_M = 20, GAP_MS = 40000, VER = 3;
     function read(k) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
     function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
@@ -30,7 +30,7 @@ var Days = (function () {
     /* Adds up while somebody skis; the same code serves the live screen and the page of the day */
     function counter(R) {
         var tr = Tracker.create(R), o = { drop: 0, dist: 0, runs: 0, top: 0, lifts: [], by: { b: 0, r: 0, s: 0 }, slopes: {}, high: -1e9, liftMs: 0, skiMs: 0, restMs: 0, prof: [], list: [], gapMs: 0 };
-        var last = null, peak = null, down = 0, inLift = null, vs = [], lastProf = 0, sm = null, desc = 0, cr = null, an = null;
+        var last = null, peak = null, down = 0, inLift = null, ts = topper(), lastProf = 0, sm = null, desc = 0, cr = null, an = null;
         /* One descent: from leaving a lift to the next one */
         function close() { if (cr && desc > 40) { cr.drop = desc; o.list.push(cr); } cr = null; }
         function slope(g, d, c) {                                        // d metres on slope g
@@ -61,7 +61,7 @@ var Days = (function () {
                 if (!e.by) continue; var d = Math.hypot(B.x - A.x, B.y - A.y), dn = A.h - B.h; begin(t); o.dist += d; cr.dist += d; cr.ms += ms; o.skiMs += ms; cr.end = t; if (dn > 0) { o.drop += dn; desc += dn; } if (e.by.grp) slope(e.by.grp, d, e.by.d);
             }
             if (best.l) { board(best.l, f.t - best.ride, best.up, true); inLift = best.l.id; }
-            sm = peak = null; an = null; vs = []; return true;
+            sm = peak = null; an = null; ts.clear(); return true;
         }
         o.tracker = tr;
         o.feed = function (f) {
@@ -83,9 +83,9 @@ var Days = (function () {
                 else if (last) {
                     o.skiMs += dt; begin(last.t); cr.ms += dt; cr.end = s.t; if (!an) an = { t: last.t, x: last.x, y: last.y };
                     var d = Math.hypot(s.x - an.x, s.y - an.y); if (d >= STEP_M) { if (d < 45 * Math.max(1, Math.min(20, (s.t - an.t) / 1000))) { o.dist += d; cr.dist += d; if (s.run) slope(s.run.grp, d, s.run.d); } an = { t: s.t, x: s.x, y: s.y }; }
-                    vs.push(s.speed); if (vs.length > 5) vs.shift(); var m = vs.slice().sort(function (a, b) { return a - b; })[vs.length >> 1]; if (vs.length > 3 && m < 45) { o.top = Math.max(o.top, m); cr.top = Math.max(cr.top, m); }    // median of five: one bad fix makes no record
                 }
             }
+            if (s.mode === 'lift') ts.clear(); else { var m = ts.feed({ t: s.t, x: s.x, y: s.y, h: h, v: typeof f.speed === 'number' && f.speed >= 0 ? f.speed : null, acc: f.acc || 0 }); if (m > o.top) o.top = m; if (cr && m > cr.top) cr.top = m; }
             if (s.t - lastProf > 8000) { lastProf = s.t; o.prof.push({ t: s.t, h: sm, up: s.mode === 'lift', lat: s.lat, lon: s.lon, lift: s.lift, run: s.run }); }
             last = { t: s.t, x: s.x, y: s.y };
             return s;
@@ -94,6 +94,30 @@ var Days = (function () {
         o.sl = function () { var r = {}; Object.keys(o.slopes).forEach(function (k) { var q = o.slopes[k]; if (q.n && named(q.g)) r[q.g.key] = q.n; }); return r; };
         o.count = function () { return o.runs + (desc > 40 ? 1 : 0); };
         return o;
+    }
+    /* ---- Top speed. GPS now and then runs away for some seconds and reports 120 km/h with it. A record counts if
+         - it was held for three seconds,
+         - the way covered fits to it (or it is worked out from the way, over eight seconds, if the phone gives no speed),
+         - nothing jumped six seconds before and after: nobody speeds up by more than 5 m/s in a second,
+         - the slope allows it: the height lost since then has to be enough for the speed (energy, 15 m to spare).
+       Judged six seconds later, because a glitch shows when the position jumps back. ---- */
+    function topper() {
+        var b = [], SURE = 6000, KEEP = 40000;
+        function clear() { b = []; }
+        function feed(p) {
+            var l = b[b.length - 1]; if (l && p.t - l.t > 15000) { b = []; l = null; }
+            if (l && (p.v === null || p.t - l.t > 4000) && p.t - l.t < 3900) return 0;            // from positions alone: every four seconds
+            var dt = l ? (p.t - l.t) / 1000 : 0, d = l ? Math.hypot(p.x - l.x, p.y - l.y) : 0; p.own = p.v !== null && dt <= 4; p.s = p.own ? p.v : dt ? d / dt : p.v || 0;
+            p.bad = p.acc > 25 || p.s > 45 || !!l && (d > (Math.max(p.s, l.s) + 4) * dt + 12 || p.s - l.s > (p.own ? 5 : 2) * dt + 2.5 || l.s - p.s > (p.own ? 9 : 5) * dt + 4);
+            b.push(p); while (p.t - b[0].t > KEEP + SURE) b.shift();
+            var e = b.length - 1; while (e >= 0 && p.t - b[e].t < SURE) e--; if (e < 2) return 0; if (b[e].seen) return 0; b[e].seen = true;
+            var z = b[e], a = e, own = true; while (a > 0 && (z.t - b[a].t < (own ? 3000 : 7500) || own && e - a < 2)) { own = own && b[a].own; a--; } var A = b[a], T = (z.t - A.t) / 1000; if (T < (own ? 2.9 : 7.4) || T > 14) return 0;
+            var way = Math.hypot(z.x - A.x, z.y - A.y) / T, v = way; if (own) { v = 0; for (var i = a; i <= e; i++) v += b[i].s / (e - a + 1); if (way < .7 * v - 2) return 0; }
+            else { var y0 = Math.max(0, a - 1), y1 = Math.min(b.length - 1, e + 1), Y = b[y0], X = b[y1]; v = Math.min(v, 1.2 * Math.hypot(X.x - Y.x, X.y - Y.y) / ((X.t - Y.t) / 1000)); }      // there and back again is no speed
+            for (var k = 0; k < b.length; k++) { var q = b[k]; if (q.bad && q.t > A.t - SURE && q.t < z.t + SURE) return 0; if (k < a && z.t - q.t < KEEP && v * v > q.s * q.s + 19.62 * (Math.max(0, q.h - (A.h + z.h) / 2) + 15)) return 0; }
+            return v;
+        }
+        return { feed: feed, clear: clear };
     }
     function analyse(R, pts) { var c = counter(R); pts.forEach(function (p) { c.feed(p); }); return c; }
 
@@ -117,8 +141,9 @@ var Days = (function () {
         var o = live.filter(function (p) { var s = slots[Math.floor(p.t / SLOT)]; return !s || !s.length; }); Object.keys(slots).forEach(function (k) { o = o.concat(slots[k]); });
         o.sort(function (a, b) { return a.t - b.t; }); return o.filter(function (p, i) { return !i || p.t > o[i - 1].t; });
     }
-    /* His own phone counts every second, ours what arrived. sum: [drop, dist, runs, top * 10] as he sent it */
-    function settle(c, sum) { if (sum) { c.drop = Math.max(c.drop, sum[0]); c.dist = Math.max(c.dist, sum[1]); c.top = Math.max(c.top, sum[3] / 10); } return c; }
+    /* His own phone counts every second, ours what arrived. His top speed is the better one, as long as his way does not speak against it (older versions).
+       sum: [drop, dist, runs, top * 10] as he sent it */
+    function settle(c, sum) { if (sum) { c.drop = Math.max(c.drop, sum[0]); c.dist = Math.max(c.dist, sum[1]); var v = sum[3] / 10; c.top = c.top > 3 && c.dist > .8 * sum[1] ? Math.min(v, c.top * 1.3) : v; } return c; }
     function thin(pts, ms) { var z = 0; return pts.filter(function (p) { if (p.t - z < ms) return false; z = p.t; return true; }); }
 
     function other(name, c) { return { name: name, drop: Math.round(c.drop), km: Math.round(c.dist / 100) / 10, sl: c.sl() }; }
@@ -156,6 +181,7 @@ var Days = (function () {
         var l = read(IDX) || [], ch = false;
         l.forEach(function (d) {
             if (d.v >= VER && d.sl || !Resorts.has(d.resort)) return; var b = read(PFX + d.id); if (!b) return; var R = Resorts.get(d.resort), c = analyse(R, unpack(d.start, b.p)), n = make({ resort: d.resort, pts: unpack(d.start, b.p), c: c });
+            if (!(d.top <= n.top * 1.25)) d.top = n.top;                 // a glitch, not a record
             ['drop', 'km', 'runs', 'best', 'sl', 'v'].forEach(function (k) { d[k] = n[k]; }); ch = true;
             // the others of the last days: count them again too, and who sat in the lift with whom
             var tk = tracks(d.id); if (!tk.length) return; var ppl = tk.map(function (x) { return { name: x.name, me: false, c: analyse(R, x.pts) }; });
@@ -171,7 +197,7 @@ var Days = (function () {
     function takeDraft() { var d = read('ski:draft'); try { localStorage.removeItem('ski:draft'); } catch (e) {} return d ? { resort: d.resort, pts: unpack(d.start, d.p) } : null; }
     function dropDraft() { try { localStorage.removeItem('ski:draft'); } catch (e) {} }
 
-    return { get SLOT() { return SLOT; }, _slot: function (ms) { SLOT = ms; }, piece: piece, unpiece: unpiece, whole: whole, settle: settle, pack: pack, saveTracks: saveTracks, tracks: tracks, named: named, trim: trim, other: other, known: known, counter: counter, analyse: analyse, make: make, save: save, list: list, get: get, remove: remove, merge: merge, body: body, points: function (d) { return unpack(d.start, d.p); }, draft: draft, takeDraft: takeDraft, dropDraft: dropDraft };
+    return { get SLOT() { return SLOT; }, _slot: function (ms) { SLOT = ms; }, _topper: topper, piece: piece, unpiece: unpiece, whole: whole, settle: settle, pack: pack, saveTracks: saveTracks, tracks: tracks, named: named, trim: trim, other: other, known: known, counter: counter, analyse: analyse, make: make, save: save, list: list, get: get, remove: remove, merge: merge, body: body, points: function (d) { return unpack(d.start, d.p); }, draft: draft, takeDraft: takeDraft, dropDraft: dropDraft };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = Days;

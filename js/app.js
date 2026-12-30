@@ -155,7 +155,7 @@
     function onFix(pos) {
         myFix = pos; idle = false; UI.net(Net.online() || !isLive() ? 'online' : 'wait', T('kein Netz, nur eigene Daten'));
         if (!running) { lobbyDraw(); return; }
-        var c = pos.coords, t = pos.timestamp || Date.now(), f = { lat: c.latitude, lon: c.longitude, speed: c.speed !== null && !isNaN(c.speed) ? c.speed : null, ele: c.altitude, t: t };
+        var c = pos.coords, t = pos.timestamp || Date.now(), f = { lat: c.latitude, lon: c.longitude, speed: c.speed !== null && !isNaN(c.speed) ? c.speed : null, ele: c.altitude, t: t, acc: c.accuracy || 0 };
         if (c.accuracy > 120) return;                                  // in a cabin made of metal GPS sometimes only guesses
         heard(me.id, me.name, f); var l = track[track.length - 1]; if (!l || t - l.t > 3500) track.push({ lat: f.lat, lon: f.lon, t: t });
         if (!pacer) pacer = Pace.create(); var xy = R.frame.toXY(f.lat, f.lon), old = pace.gps; pace = pacer.feed({ x: xy.x, y: xy.y, t: Date.now(), acc: c.accuracy || 0, speed: f.speed }, people[me.id].st);
@@ -395,14 +395,14 @@
         clearInterval(simTimer); simTimer = null; sim = null; running = false; Fall.stop(); $('simbar').hidden = true; Msg.clear(); Meet.hide(); wake();
         Sensors.stopGps(); Sensors.keepAwake(false); if (!demoRun) stopNet(); $('v-live').classList.remove('up'); document.body.classList.remove('riding');
         // counted from what is stored, so that the page of the day, the season and the awards say the same
-        var d = null; if (mine && track.length > 20) { var pts = Days.trim(R, track); var ca = Days.analyse(R, Days.points({ start: pts[0].t, p: Days.pack(pts) })); d = Days.make({ resort: R.key, pts: pts, c: ca, others: others }); ppl.forEach(function (q) { if (q.me) q.c = ca; }); d.aw = Crew.awards(ppl); d.lw = Crew.lifts(ppl); d.mate = {}; d.lw.pairs.forEach(function (q) { if (q.me) d.mate[q.b] = q.n; }); d.trk = trk; if (!demoRun) { if (others.length) Crew.met(roomId, secret, R.key, others.map(function (o) { return o.name; })); if (Days.save(d)) { Days.saveTracks(d.id, trk); Days.dropDraft(); Account.sync(); } else alert(T('Speicher voll. Lösche alte Skitage.')); } }
+        var d = null; if (mine && track.length > 20) { var pts = Days.trim(R, track); var ca = Days.analyse(R, Days.points({ start: pts[0].t, p: Days.pack(pts) })); if (mine.count.top) ca.top = mine.count.top; d = Days.make({ resort: R.key, pts: pts, c: ca, others: others }); ppl.forEach(function (q) { if (q.me) q.c = ca; }); d.aw = Crew.awards(ppl); d.lw = Crew.lifts(ppl); d.mate = {}; d.lw.pairs.forEach(function (q) { if (q.me) d.mate[q.b] = q.n; }); d.trk = trk; if (!demoRun) { if (others.length) Crew.met(roomId, secret, R.key, others.map(function (o) { return o.name; })); if (Days.save(d)) { Days.saveTracks(d.id, trk); Days.dropDraft(); Account.sync(); } else alert(T('Speicher voll. Lösche alte Skitage.')); } }
         go(demoRun ? 'resort' : 'home'); if (d) openDay(d, demoRun);
     }
     function recover() { var d = Days.takeDraft(); if (!d || !Resorts.has(d.resort) || d.pts.length < 40) return; var q = Resorts.get(d.resort), pts = Days.trim(q, d.pts); Days.save(Days.make({ resort: d.resort, pts: pts, c: Days.analyse(q, pts), others: [] })); }
 
     var cur = null;
     function openDay(d, isDemo, live) {
-        var res = Resorts.get(d.resort); if (!res) return; var pts = Days.points(d), c = live || Days.analyse(res, pts); cur = { d: d, c: c, R: res, demo: isDemo, pts: pts, live: !!live };
+        var res = Resorts.get(d.resort); if (!res) return; var pts = Days.points(d), c = live || Days.analyse(res, pts); if (!live && d.top !== undefined) c.top = d.top; cur = { d: d, c: c, R: res, demo: isDemo, pts: pts, live: !!live };
         $('sum').hidden = false; $('sum').scrollTop = 0; drawDay(); hist('page'); chrome();
     }
     /* Your own numbers while you are still out: the page of the day, up to this moment */
