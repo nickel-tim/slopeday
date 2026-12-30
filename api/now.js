@@ -25,7 +25,7 @@ const r1 = v => Math.round(v * 10) / 10, num = v => typeof v === 'number' && Num
 const day = t => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna' }).format(new Date(t));
 
 async function load(env, url) {
-    const r = await fetch((env.MOCK || '') + url, { headers: { 'user-agent': 'Slopeday (https://slopeday.nickeltim.de)', accept: 'application/json' }, signal: AbortSignal.timeout(9000) });
+    const r = await fetch((env.MOCK || '') + url, { headers: { 'user-agent': 'Slopeday (https://slopeday.de)', accept: 'application/json' }, signal: AbortSignal.timeout(9000) });
     if (!r.ok) throw new Error(url.split('?')[0] + ' ' + r.status); return r.json();
 }
 

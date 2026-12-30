@@ -45,7 +45,7 @@ var UI = (function () {
 
     /* Pages outside the app (tools/pages.py): always the ones on the website, the installed app does not carry them */
     var PAGES = { hilfe: 'help', datenschutz: 'privacy', 'konto-loeschen': 'delete-account', impressum: 'imprint' };
-    function page(k) { return (window.Native && Native.on ? 'https://slopeday.nickeltim.de' : '') + '/' + (I18n.lang() === 'en' ? PAGES[k] : k); }
+    function page(k) { return (window.Native && Native.on ? 'https://slopeday.de' : '') + '/' + (I18n.lang() === 'en' ? PAGES[k] : k); }
 
     /* "Send me an Aperol": the PayPal.Me link goes in here, e.g. 'https://paypal.me/name/6EUR'. Empty: the button only says thanks.
        Google Play allows it because all of it goes to one person and nobody gets anything digital for it: never unlock a feature,

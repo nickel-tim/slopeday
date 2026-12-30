@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "de.nickeltim.slopeday.test",
+      "sha256_cert_fingerprints": ["D7:D8:C5:7B:63:BB:80:11:37:4D:C2:7B:20:1F:66:1F:07:1C:7A:80:91:BE:EA:73:3C:F9:AF:84:F3:8F:F5:20"]
+    }
+  }
+]

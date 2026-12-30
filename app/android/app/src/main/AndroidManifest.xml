@@ -23,13 +23,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Invitation links. They open the app by themselves once .well-known/assetlinks.json
-                 on the site names the key of the store version. -->
+            <!-- Invitation links. They open the app by themselves because .well-known/assetlinks.json on the
+                 site names the key of the test version. For the store: add the key of the store version there and
+                 take the one of the test version out (its key is public). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="slopeday.nickeltim.de" android:pathPattern="/" />
+                <data android:scheme="https" />
+                <data android:host="slopeday.de" />
+                <data android:host="slopeday.nickeltim.de" />
+                <data android:pathPattern="/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

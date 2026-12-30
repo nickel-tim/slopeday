@@ -4,7 +4,7 @@ import fs from 'node:fs'; import vm from 'node:vm'; import { webcrypto } from 'n
 const root = new URL('../../', import.meta.url), secs = +process.argv[2] || 600, SECRET = process.env.CHECK_SECRET, out = process.argv[3] || 'peer.log';
 const ctx = vm.createContext({ crypto: webcrypto, window: { crypto: webcrypto }, self: {}, TextEncoder, TextDecoder, btoa, atob, console, Uint8Array });
 vm.runInContext(fs.readFileSync(new URL('js/crypto.js', root), 'utf8'), ctx); const Crypt = vm.runInContext('Crypt', ctx);
-const url = (process.env.LIVE || 'wss://slopeday.nickeltim.de') + '/api/live?g=' + await Crypt.roomId(SECRET), key = await Crypt.aesKey(SECRET), t0 = Date.now(), seen = new Set();
+const url = (process.env.LIVE || 'wss://slopeday.de') + '/api/live?g=' + await Crypt.roomId(SECRET), key = await Crypt.aesKey(SECRET), t0 = Date.now(), seen = new Set();
 const say = (...a) => { const s = Math.round((Date.now() - t0) / 1000) + ' ' + a.join(' '); console.log(s); fs.appendFileSync(out, s + '\n'); };
 let ws = null;
 (function dial() {

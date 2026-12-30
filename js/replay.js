@@ -60,7 +60,7 @@ var Replay = (function () {
         if (out > 0) {
             var y0 = H - out * 760; g.fillStyle = ME; g.beginPath(); g.moveTo(0, y0 + 90); [[.18, 20], [.34, 100], [.5, 0], [.66, 78], [.8, 34], [1, 104]].forEach(function (p) { g.lineTo(p[0] * W, y0 + p[1]); }); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
             g.save(); g.translate(0, y0 - (H - 760)); var b = H - 760 + 290; text(UI.thou(q.c.drop), 40, b, 170, { w: 400, ls: -.06 }); text(T('Höhenmeter') + ', ' + I18n.num(q.c.dist / 1000, 1) + ' km, ' + (q.c.count() === 1 ? T('1 Abfahrt') : T('{n} Abfahrten', { n: q.c.count() })), 48, b + 50, 30, { c: '#2c3504' });
-            q.aw.forEach(function (w, i) { var yy = b + 116 + i * 58; text(Crew.title(w), 48, yy, 30, { c: '#2c3504' }); text((w.me ? T('Du') : w.who) + ', ' + Crew.value(w), W - 48, yy, 30, { al: 'right', w: 650 }); }); text('slopeday.nickeltim.de', 48, H - 44, 28, { w: 600 }); g.restore();
+            q.aw.forEach(function (w, i) { var yy = b + 116 + i * 58; text(Crew.title(w), 48, yy, 30, { c: '#2c3504' }); text((w.me ? T('Du') : w.who) + ', ' + Crew.value(w), W - 48, yy, 30, { al: 'right', w: 650 }); }); text('slopeday.de', 48, H - 44, 28, { w: 600 }); g.restore();
         }
     }
 

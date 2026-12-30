@@ -5,7 +5,7 @@ Change the text here and the date below, never in the finished pages. The text h
 import json, pathlib, html, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent; F = ROOT / 'tools/owner.json'
 O = json.loads(F.read_text()) if F.exists() else {'name': '[NAME]', 'street': '[STRASSE]', 'city': '[ORT]', 'country': '[LAND]', 'country_en': '[COUNTRY]', 'mail': 'mail@example.com'}
-O = {k: html.escape(str(v)) for k, v in O.items()}; SITE = 'https://slopeday.nickeltim.de'; DATE = ('30. Dezember 2026', '30 December 2026')
+O = {k: html.escape(str(v)) for k, v in O.items()}; SITE = 'https://slopeday.de'; DATE = ('30. Dezember 2026', '30 December 2026')
 MAIL = f'<a href="mailto:{O["mail"]}">{O["mail"]}</a>'; TEL = {l: (f'<br>{t}: {O["phone"]}' if O.get('phone') else '') for l, t in (('de', 'Telefon'), ('en', 'Phone'))}
 def who(l): return f'<div class="box"><p><b>{O["name"]}</b><br>{O["street"]}<br>{O["city"]}<br>{O["country" if l == "de" else "country_en"]}</p><p>{"E-Mail" if l == "de" else "Email"}: {MAIL}{TEL[l]}</p></div>'
 def faq(*q): return ''.join(f'<details><summary>{a}</summary>{b}</details>' for a, b in q)

@@ -5,7 +5,7 @@ Web-App für Gruppen im Skigebiet. Ein Link, kein Konto, keine Installation. Sch
 
 **Skigebiete:** Kitzbühel (KitzSki) und Schladming (4-Berge-Skischaukel), mit Pisten, Liften, Hütten, Gipfeln und Höhen.
 
-**Adresse:** https://slopeday.nickeltim.de
+**Adresse:** https://slopeday.de (die alte, slopeday.nickeltim.de, bleibt erreichbar: Wer sie im Browser benutzt hat, hat dort seine Skitage)
 
 ## Was sie zeigt
 
@@ -114,3 +114,9 @@ Der Link steht in `js/ui.js` (`APEROL`), zum Beispiel `https://paypal.me/name`. 
 ## Kilometer und Lifte der anderen
 
 Jedes Handy zählt selbst und schickt seine Summen mit. Dazu gibt es seinen Weg alle fünf Minuten noch einmal als Stück weiter, und wer in einem Funkloch war, fragt nach dem, was ihm fehlt (`js/day.js`: piece, `js/app.js`: slots). Fehlt der Standort selbst (Browser bei gesperrtem Handy), zählt der kürzeste Weg über Pisten und Lifte. Nachgestellt mit GPS-Fehlern und Funklöchern in `test/truth.js`.
+
+## Einladungslinks öffnen die App
+
+Android prüft beim Installieren `.well-known/assetlinks.json`. Dort steht im Moment die Test-App. **Vor dem Play Store:** den Fingerabdruck der Store-Version eintragen (Play Console > App-Signatur) und den der Test-App herausnehmen, denn deren Schlüssel liegt offen im Repo. Prüfen: Actions > Apps > links.
+
+iPhone: braucht die Team-ID in `.well-known/apple-app-site-association` und das Recht „Associated Domains" in der App. Noch nicht eingerichtet.

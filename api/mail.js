@@ -3,7 +3,7 @@
  */
 import { HttpError } from './util.js';
 
-export const site = env => env.SITE || 'https://slopeday.nickeltim.de';
+export const site = env => env.SITE || 'https://slopeday.de';
 const TEXTS = {
     de: { s: c => c + ' ist dein Code für Slopeday', t: c => 'Dein Code: ' + c + '\n\nGib ihn in Slopeday ein. Er gilt 10 Minuten.\nDu hast keinen Code angefordert? Dann ignorier diese E-Mail.\n' },
     en: { s: c => c + ' is your Slopeday code', t: c => 'Your code: ' + c + '\n\nEnter it in Slopeday. It works for 10 minutes.\nDidn\'t ask for a code? Then ignore this email.\n' }

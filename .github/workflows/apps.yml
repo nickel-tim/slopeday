@@ -6,7 +6,7 @@ on:
     branches: [apps]
   workflow_dispatch:
     inputs:
-      check: { description: 'What to try out in the simulator', type: choice, options: [updates, ski-day, video], default: updates }
+      check: { description: 'What to try out in the simulator', type: choice, options: [updates, ski-day, video, links], default: updates }
 permissions:
   contents: write      # pictures and the test app go to refs/checks/*, which is no branch
 concurrency:
@@ -66,7 +66,7 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           working-directory: app
-          script: bash check/${{ inputs.check == 'updates' && 'updates.sh android' || inputs.check == 'video' && 'video.sh' || 'android.sh' }}
+          script: bash check/${{ inputs.check == 'updates' && 'updates.sh android' || inputs.check == 'video' && 'video.sh' || inputs.check == 'links' && 'links.sh' || 'android.sh' }}
       - uses: actions/upload-artifact@v4
         if: always() && inputs.check
         with: { name: android-check, path: app/check/out }
@@ -78,7 +78,7 @@ jobs:
           git add -A && git commit -qm "Ergebnis" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/checks/android
 
   iphone:
-    if: inputs.check != 'video'
+    if: inputs.check != 'video' && inputs.check != 'links'
     runs-on: macos-26
     timeout-minutes: 60
     defaults: { run: { working-directory: app } }

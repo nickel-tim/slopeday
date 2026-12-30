@@ -11,7 +11,7 @@ var Native = (function () {
     'use strict';
 
     var C = window.Capacitor, on = !!(C && C.isNativePlatform && C.isNativePlatform() && C.registerPlugin);
-    var HOME = 'https://slopeday.nickeltim.de/';                         // links go to people who may not have the app
+    var HOME = 'https://slopeday.de/';                                   // links go to people who may not have the app
     var P = {}, away = false, watch = null, want = false, nid = Date.now() % 1000000;
     if (on) ['App', 'BackgroundGeolocation', 'LocalNotifications', 'Share', 'Filesystem', 'Haptics', 'SystemBars', 'Phone', 'CapacitorUpdater'].forEach(function (n) { P[n] = C.registerPlugin(n); });
     if (on) document.documentElement.setAttribute('data-app', C.getPlatform());
@@ -122,6 +122,6 @@ var Native = (function () {
         P.App.addListener('appStateChange', function (s) { away = !s.isActive; if (away) { left = Date.now(); return; } clearNotes(); if (Date.now() - left > 120000 && o.idle() && apply()) return; o.awake(); freshen(); });
     }
 
-    return { on: on, away: function () { return away; }, base: function () { return on ? HOME : location.origin + location.pathname; }, gps: gps, pace: pace, stopGps: stopGps, settings: function () { return P.BackgroundGeolocation.openSettings(); },
+    return { on: on, away: function () { return away; }, base: function () { return on || location.hostname === 'slopeday.nickeltim.de' ? HOME : location.origin + location.pathname; }, gps: gps, pace: pace, stopGps: stopGps, settings: function () { return P.BackgroundGeolocation.openSettings(); },
              apply: apply, booted: booted, build: function () { return build; }, ready: ready, notify: notify, buzz: buzz, speak: speak, shareLink: shareLink, sharePicture: sharePicture, shareFile: shareFile, awake: awake, motion: motion, bar: bar, invite: invite, init: init };
 })();
