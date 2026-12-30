@@ -49,7 +49,7 @@ var UI = (function () {
 
     /* "Send me an Aperol": the PayPal.Me link goes in here, e.g. 'https://paypal.me/name/6EUR'. Empty: the button only says thanks.
        Apple and Google do not allow such a link in their stores, so the installed app shows the button only in the test build (css: .aperol). */
-    var APEROL = '';
+    var APEROL = 'https://www.paypal.com/paypalme/NickelTim/7.50EUR';
 
     return { nick: nick, short: short, aperol: APEROL, page: page, icon: icon, escapeHtml: esc, thou: thou, dist: dist, mins: mins, hours: hours, clock: clock, together: together, day: day, kind: kind, color: color, badge: badge, label: label, net: net };
 })();

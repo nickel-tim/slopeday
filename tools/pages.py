@@ -5,7 +5,7 @@ Change the text here and the date below, never in the finished pages. The text h
 import json, pathlib, html, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent; F = ROOT / 'tools/owner.json'
 O = json.loads(F.read_text()) if F.exists() else {'name': '[NAME]', 'street': '[STRASSE]', 'city': '[ORT]', 'country': '[LAND]', 'country_en': '[COUNTRY]', 'mail': 'mail@example.com'}
-O = {k: html.escape(str(v)) for k, v in O.items()}; SITE = 'https://slopeday.nickeltim.de'; DATE = ('29. Dezember 2026', '29 December 2026')
+O = {k: html.escape(str(v)) for k, v in O.items()}; SITE = 'https://slopeday.nickeltim.de'; DATE = ('30. Dezember 2026', '30 December 2026')
 MAIL = f'<a href="mailto:{O["mail"]}">{O["mail"]}</a>'; TEL = {l: (f'<br>{t}: {O["phone"]}' if O.get('phone') else '') for l, t in (('de', 'Telefon'), ('en', 'Phone'))}
 def who(l): return f'<div class="box"><p><b>{O["name"]}</b><br>{O["street"]}<br>{O["city"]}<br>{O["country" if l == "de" else "country_en"]}</p><p>{"E-Mail" if l == "de" else "Email"}: {MAIL}{TEL[l]}</p></div>'
 def faq(*q): return ''.join(f'<details><summary>{a}</summary>{b}</details>' for a, b in q)
@@ -48,6 +48,8 @@ DATENSCHUTZ = f'''<p>Diese Erklärung gilt für die Website slopeday.de (auch er
 <p>Kontodaten bleiben gespeichert, bis du sie löschst. „Konto löschen“ in der App entfernt das Konto und alle Skitage darin sofort aus der Datenbank. In Sicherungen bei Cloudflare können sie noch bis zu 30 Tage liegen, dann verschwinden sie auch dort. <a href="/konto-loeschen">So löschst du dein Konto</a>, auch ohne App.</p>
 <h2>Wenn du uns schreibst</h2>
 <p>Schreibst du uns eine E-Mail, nutzen wir deine Adresse und deine Nachricht, um dir zu antworten. Die E-Mail läuft über Cloudflare und den Anbieter unseres Postfachs. Wir löschen sie, sobald dein Anliegen erledigt ist und kein Gesetz verlangt, dass wir sie aufheben. Rechtsgrundlage: Art. 6 Abs. 1 lit. b und f DSGVO.</p>
+<h2>Aperol-Knopf</h2>
+<p>Der Knopf „Send me an Aperol“ ist ein Link zu PayPal. Erst wenn du ihn antippst, öffnet sich die Seite von PayPal, vorher geht nichts dorthin. Für die Zahlung ist PayPal (Europe) S.à r.l. et Cie, S.C.A., Luxemburg, verantwortlich. Zahlst du, erfahren wir von PayPal deinen Namen, deine E-Mail-Adresse und den Betrag. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.</p>
 <h2>App Store und Google Play</h2>
 <p>Lädst du die App aus einem Store, verarbeitet dessen Betreiber (Apple oder Google) Daten in eigener Verantwortung. Es gilt die Datenschutzerklärung des Stores.</p>
 <h2>Kinder und Jugendliche</h2>
@@ -94,6 +96,8 @@ PRIVACY = f'''<p>This policy covers the website slopeday.de (also available at s
 <p>Account data stays until you delete it. “Delete account” in the app removes the account and all ski days in it from the database immediately. They can remain in backups at Cloudflare for up to 30 more days and then disappear there too. <a href="/delete-account">How to delete your account</a>, also without the app.</p>
 <h2>When you write to us</h2>
 <p>If you send us an email, we use your address and your message to answer you. The email passes through Cloudflare and the provider of our mailbox. We delete it once your request is settled and no law requires us to keep it. Legal basis: Art. 6(1)(b) and (f) GDPR.</p>
+<h2>Aperol button</h2>
+<p>The button “Send me an Aperol” is a link to PayPal. The PayPal page only opens when you tap it, nothing is sent there before. PayPal (Europe) S.à r.l. et Cie, S.C.A., Luxembourg, is responsible for the payment. If you pay, PayPal tells us your name, your email address and the amount. Legal basis: Art. 6(1)(b) GDPR.</p>
 <h2>App Store and Google Play</h2>
 <p>If you download the app from a store, its operator (Apple or Google) processes data under its own responsibility. The privacy policy of the store applies.</p>
 <h2>Children and teenagers</h2>
