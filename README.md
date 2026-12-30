@@ -109,7 +109,7 @@ Für die Stores: Datenschutz `/datenschutz` (`/privacy`), Support `/hilfe` (`/he
 
 ## Aperol-Knopf
 
-Der Link steht in `js/ui.js` (`APEROL`), zum Beispiel `https://paypal.me/name`. Der Betrag steht am Ende (`/7.50EUR`). Ist er leer, bedankt sich der Knopf nur. Apple und Google erlauben solche Links in Store-Apps nicht ohne Weiteres, deshalb zeigen ihn nur die Website und die Test-App (`de.nickeltim.slopeday.test`).
+Der Link steht in `js/ui.js` (`APEROL`), zum Beispiel `https://paypal.me/name`. Der Betrag steht am Ende (`/7.50EUR`). Ist er leer, bedankt sich der Knopf nur. Website und Android-App zeigen ihn. Google erlaubt das, solange das Trinkgeld ganz bei dir ankommt und nichts in der App freischaltet. Apple verlangt dafür einen In-App-Kauf, deshalb ist der Knopf in der iPhone-App ausgeblendet.
 
 ## Kilometer und Lifte der anderen
 
